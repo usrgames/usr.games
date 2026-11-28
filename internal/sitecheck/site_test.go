@@ -418,15 +418,24 @@ func TestThePolicyAllowsWhatThePagesLoad(t *testing.T) {
 	}
 
 	// A page that plays takes the policy off and sets it again with one word more, so that the
-	// browser compiles the game's WebAssembly. No other page has a rule of its own.
+	// browser compiles the game's WebAssembly, and one more for a game played over the net: the
+	// studio's relay, which answers pages of the site. No other page has a rule of its own.
 	game := strings.Replace(all["Content-Security-Policy"], "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
+	net := map[string]bool{}
+	for _, g := range list(t) {
+		net[g.Name] = strings.Contains(g.Players, "net")
+	}
 	for _, name := range pages {
 		path := "/" + strings.TrimSuffix(name, ".html")
 		got := rule(t, path)
 		switch {
 		case plays(read(t, "site", name)):
-			if _, off := got["! Content-Security-Policy"]; !off || got["Content-Security-Policy"] != game || len(got) != 2 {
-				t.Errorf("_headers: %s plays its game, so wanted it to take the policy off and set it again with 'wasm-unsafe-eval' and nothing else, got %v", path, got)
+			want, also := game, ""
+			if net[strings.TrimSuffix(name, ".html")] {
+				want, also = strings.Replace(game, "connect-src 'self'", "connect-src 'self' https://relay.usr.games", 1), " and https://relay.usr.games"
+			}
+			if _, off := got["! Content-Security-Policy"]; !off || got["Content-Security-Policy"] != want || len(got) != 2 {
+				t.Errorf("_headers: %s plays its game, so wanted it to take the policy off and set it again with 'wasm-unsafe-eval'%s and nothing else, got %v", path, also, got)
 			}
 		case len(got) != 0 && path != "/install.sh":
 			t.Errorf("_headers: %s does not play a game, so wanted no rule of its own, got %v", path, got)
