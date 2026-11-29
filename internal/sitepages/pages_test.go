@@ -22,6 +22,7 @@ import (
 	"html/template"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -49,7 +50,6 @@ type page struct {
 	Example  string            // a game to name in the launcher's examples
 	Notes    []plan.Note       // the devlog, newest first
 	Contact  template.HTML     // where the notices say to write
-	Rec      map[string]bool   // the games whose screens show their recording
 	Play     map[string]string // the version of each game that can be played in its page
 	Player   string            // the folder of glonk's player, /play/glonk/VERSION/
 	Man      map[string]string // the section of each program with a manual page on the site
@@ -184,7 +184,8 @@ func body(t *testing.T, file string, raw []byte) template.HTML {
 // is passed as a value because html/template drops a comment written in a template.
 const contact = template.HTML("<!--email_off-->hello@usr.games<!--/email_off-->")
 
-// goTags returns one go-import tag for every module and, on a module's own page, its go-source.
+// goTags returns one go-import tag for every module and, on a module's own page, its go-source:
+// the games' pages have none, since their source is private.
 // They are built here and not in a template because html/template will not fill in the content
 // of a meta tag.
 func goTags(modules []string, source string) template.HTML {
@@ -192,7 +193,7 @@ func goTags(modules []string, source string) template.HTML {
 	for _, m := range modules {
 		fmt.Fprintf(&b, "<meta name=\"go-import\" content=\"usr.games/%s git https://github.com/usrgames/%s\">\n", m, m)
 	}
-	if source != "" {
+	if slices.Contains(modules, source) {
 		repo := "https://github.com/usrgames/" + source
 		fmt.Fprintf(&b, "<meta name=\"go-source\" content=\"usr.games/%s %s %s/tree/main{/dir} %s/blob/main{/dir}/{file}#L{line}\">\n", source, repo, repo, repo)
 	}
@@ -280,21 +281,27 @@ func feed(t *testing.T, notes []plan.Note) string {
 }
 
 // listing returns the list of games as tty1 reads it, at /etc/games.json: every game from A to
-// Z, with what a listing shows of it. The launcher's `tty1 ls` is this file, so a game is on the
-// floor and in the launcher from the same line of games.json.
-func listing(t *testing.T, sorted []games.Game) string {
+// Z, with what a listing shows of it and the release the site pins. The launcher's `tty1 ls` is
+// this file, so a game is on the floor and in the launcher from the same line of games.json, and
+// tty1 refuses to install a release older than the pinned one (usrgames/tty1#16).
+func listing(t *testing.T, sorted []games.Game, pins []games.Pin) string {
 	t.Helper()
+	pinned := map[string]string{}
+	for _, p := range pins {
+		pinned[p.Name] = p.Version
+	}
 	type game struct {
 		Name    string `json:"name"`
 		Players string `json:"players"`
 		Blurb   string `json:"blurb"`
+		Version string `json:"version"`
 	}
 	doc := struct {
 		Schema int    `json:"schema"`
 		Games  []game `json:"games"`
 	}{Schema: 1}
 	for _, g := range sorted {
-		doc.Games = append(doc.Games, game{g.Name, g.Players, g.Blurb})
+		doc.Games = append(doc.Games, game{g.Name, g.Players, g.Blurb, pinned[g.Name]})
 	}
 	out, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
@@ -314,14 +321,6 @@ func pages(t *testing.T) map[string]string {
 	tmpl, err := template.New("").Funcs(template.FuncMap{
 		// The width a drawn name is given in a page: ten units a cell, six cells a letter.
 		"namew": func(name string, more int) int { return (len(name) + more) * 60 },
-		// What the screen template is given: a game, or a pointer to one, and whether its
-		// recording is pinned.
-		"screen": func(g any, rec bool) any {
-			return struct {
-				Game any
-				Rec  bool
-			}{g, rec}
-		},
 	}).ParseGlob(filepath.Join("templates", "*.tmpl"))
 	if err != nil {
 		t.Fatal(err)
@@ -332,12 +331,12 @@ func pages(t *testing.T) map[string]string {
 		t.Fatal(err)
 	}
 
-	modules, sorted := games.Modules(list), games.ByName(list)
+	names, sorted := games.Names(list), games.ByName(list)
 	count := fmt.Sprintf("%d games.", len(list))
 	if len(list) == 1 {
 		count = "1 game."
 	}
-	pins, err := games.LoadLock(root("games.lock.json"), modules)
+	pins, err := games.LoadLock(root("games.lock.json"), names)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -347,9 +346,10 @@ func pages(t *testing.T) map[string]string {
 		t.Fatalf("wanted one version of glonk's player in site/play/glonk (scripts/player.sh keeps it), got %v %v", kept, err)
 	}
 	player := "/play/glonk/" + filepath.Base(kept[0]) + "/"
+	// A game's screens show its recording and nothing else, so a game without one is not listed.
 	for _, g := range list {
-		if rec[g.Name] && g.Recording == "" {
-			t.Fatalf("games.json: %s: its recording is pinned, so it needs a recording: what the recording shows, for anyone who cannot see it", g.Name)
+		if !rec[g.Name] {
+			t.Fatalf("games.json: %s has no recording pinned: list a game once a release with its recording is pinned (scripts/pin.sh)", g.Name)
 		}
 	}
 	man := map[string]string{}
@@ -357,7 +357,7 @@ func pages(t *testing.T) map[string]string {
 		man[m.Name] = m.Section
 	}
 	base := func(title, text, source string) page {
-		return page{Title: title, GoTags: goTags(modules, source), Describe: describe(title, text, false), Games: sorted, Count: count, Example: list[0].Name, Rec: rec, Play: play, Player: player, Man: man}
+		return page{Title: title, GoTags: goTags(games.GoModules, source), Describe: describe(title, text, false), Games: sorted, Count: count, Example: list[0].Name, Play: play, Player: player, Man: man}
 	}
 
 	out := map[string]string{}
@@ -406,11 +406,11 @@ func pages(t *testing.T) map[string]string {
 	devlog.Notes = notes
 	render("plan.html", "plan", devlog)
 	out["plan.xml"] = feed(t, notes)
-	out["etc/games.json"] = listing(t, sorted)
+	out["etc/games.json"] = listing(t, sorted, pins)
 	privacy := base("Privacy: usr.games", "What usr.games keeps about its visitors and players: almost nothing.", "")
 	privacy.Contact = contact
 	render("privacy.html", "privacy", privacy)
-	terms := base("Terms: usr.games", "The house rules of usr.games: free games, open code, and a relay for playing matches.", "")
+	terms := base("Terms: usr.games", "The house rules of usr.games: free games, what you may do with them, and a relay for playing matches.", "")
 	terms.Contact = contact
 	render("terms.html", "terms", terms)
 	missing := base("No such file or directory: usr.games", "Nothing lives at this address.", "")

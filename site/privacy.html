@@ -2,11 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="go-import" content="usr.games/rustwake git https://github.com/usrgames/rustwake">
-<meta name="go-import" content="usr.games/skyspear git https://github.com/usrgames/skyspear">
-<meta name="go-import" content="usr.games/breakshot git https://github.com/usrgames/breakshot">
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
-<meta name="go-import" content="usr.games/arcade git https://github.com/usrgames/arcade">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy: usr.games</title>
 <meta name="description" content="What usr.games keeps about its visitors and players: almost nothing.">
@@ -32,16 +28,17 @@
     <h2>On these pages</h2>
     <p>These pages set no cookies and keep nothing in your browser. Cloudflare serves them, and sees each request the way any host does: your address, your browser and the page you asked for.</p>
     <p>We count visits with Cloudflare Web Analytics. Cloudflare adds one small script to each page for it. It tells us how many people came, which pages they opened, which site sent them, their country, what kind of browser and device they used, and how fast the page loaded. It uses no cookies, and Cloudflare says it does not fingerprint anyone.</p>
+    <p>A game you play on its page is downloaded from this site and runs in your browser. It saves nothing there: what you do in it is gone when you leave the page.</p>
   </section>
   <section>
     <h2>In a match over the net</h2>
     <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes.</p>
-    <p>The relay asks for no name, writes nothing to disk and keeps no log of who played. DigitalOcean hosts it, and sees the addresses that connect to it.</p>
+    <p>The relay asks for no name, writes nothing to disk and keeps no log of who played. So that nobody can take every room, it counts, in memory, the rooms each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
     <p class="dim note">Outside a match over the net, the games make no network connections at all.</p>
   </section>
   <section>
     <h2>Taking a game home</h2>
-    <p>Installing a game downloads it from GitHub, or through Go's module proxy, which Google runs. Those requests go to them, under their own policies.</p>
+    <p>The installer comes from this site and downloads tty1 from GitHub. tty1 asks this site for the list of games, and downloads each game from GitHub. Installing tty1 with Go goes through Go's module proxy, which Google runs. Requests to GitHub and Google go to them, under their own policies.</p>
   </section>
   <section>
     <h2>Who runs this</h2>
@@ -50,7 +47,7 @@
   <section>
     <h2>Changes</h2>
     <p>Accounts, scores and tickets are coming. Before each one opens, this page will say what it keeps.</p>
-    <p class="dim">Last changed <time datetime="2026-11-21">2026-11-21</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-11-24">2026-11-24</time>.</p>
   </section>
 </main>
 <footer class="foot">

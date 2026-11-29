@@ -83,7 +83,7 @@ func metas(page, name string) []string {
 // The tests below go over every page that is found. This one fails if a page was not.
 func TestTheSiteHasItsPages(t *testing.T) {
 	want := []string{"index.html", "404.html", "terminals.html", "plan.html", "privacy.html", "terms.html"}
-	for _, m := range games.Modules(list(t)) {
+	for _, m := range games.Names(list(t)) {
 		want = append(want, m+".html")
 	}
 	for _, name := range want {
@@ -93,13 +93,14 @@ func TestTheSiteHasItsPages(t *testing.T) {
 	}
 }
 
-// `go install usr.games/rustwake@latest` asks https://usr.games/rustwake?go-get=1 where the code
-// is, and reads the answer whatever its status. For a sub-path, or a name that is not a page,
-// the answer is the not-found page. So every page carries one go-import tag for every module,
-// and the command picks the one whose prefix fits. A module's own page also says where its
-// source can be read.
+// `go install usr.games/tty1@latest` asks https://usr.games/tty1?go-get=1 where the code is,
+// and reads the answer whatever its status. For a sub-path, or a name that is not a page, the
+// answer is the not-found page. So every page carries one go-import tag for every module the
+// site answers for, and the command picks the one whose prefix fits. A module's own page also
+// says where its source can be read. tty1 is the only one: the games' and the arcade's source is
+// private (#33).
 func TestEveryPageCarriesTheTagsTheGoCommandReads(t *testing.T) {
-	modules := games.Modules(list(t))
+	modules := games.GoModules
 	var want []string
 	for _, m := range modules {
 		want = append(want, fmt.Sprintf("usr.games/%s git https://github.com/usrgames/%s", m, m))
@@ -121,6 +122,20 @@ func TestEveryPageCarriesTheTagsTheGoCommandReads(t *testing.T) {
 	}
 }
 
+// A page offers `go install` only of a module the site answers the go command for. For a game
+// or the arcade the command would fail, since their source is private (#33).
+func TestAPageOffersGoInstallOnlyOfWhatTheSiteAnswersFor(t *testing.T) {
+	install := regexp.MustCompile(`go install (\S+?)(@|<|\s)`)
+	for _, name := range pages {
+		for _, m := range install.FindAllStringSubmatch(read(t, "site", name), -1) {
+			module, ok := strings.CutPrefix(m[1], "usr.games/")
+			if !ok || !slices.Contains(games.GoModules, module) {
+				t.Errorf("%s: offers go install %s, which the site does not answer the go command for", name, m[1])
+			}
+		}
+	}
+}
+
 // The go command reads the head with a restricted parser and the reference asks for the tags
 // early, before any CSS or script.
 func TestTheTagsComeBeforeAnythingTheParserMightStopAt(t *testing.T) {
@@ -138,10 +153,10 @@ func TestTheTagsComeBeforeAnythingTheParserMightStopAt(t *testing.T) {
 	}
 }
 
-// A module's page is a flat file, site/rustwake.html. As a folder with an index.html, Cloudflare
-// would answer usr.games/rustwake?go-get=1 with a redirect to add the slash.
+// A module's page is a flat file, site/tty1.html. As a folder with an index.html, Cloudflare
+// would answer usr.games/tty1?go-get=1 with a redirect to add the slash.
 func TestAModulesPageIsAFlatFile(t *testing.T) {
-	for _, m := range games.Modules(list(t)) {
+	for _, m := range games.GoModules {
 		if _, err := os.Stat(filepath.Join(site, m, "index.html")); err == nil {
 			t.Errorf("wanted site/%s.html and no site/%s/index.html", m, m)
 		}
@@ -149,7 +164,7 @@ func TestAModulesPageIsAFlatFile(t *testing.T) {
 }
 
 // wrangler.jsonc tells Cloudflare which folder to serve and what to send for a path with no
-// file. Without the 404 page a request for usr.games/arcade/relay?go-get=1 would get an empty
+// file. Without the 404 page a request for usr.games/tty1/internal/cli?go-get=1 would get an empty
 // 404 with no tags. Cloudflare builds every pull request branch with `wrangler preview`, which
 // stops with an error unless the file has a previews block, even an empty one. The file must
 // stay plain JSON, with no comments, for this test to read it.
@@ -411,15 +426,24 @@ func TestThePolicyAllowsWhatThePagesLoad(t *testing.T) {
 	}
 
 	// A page that plays takes the policy off and sets it again with one word more, so that the
-	// browser compiles the game's WebAssembly. No other page has a rule of its own.
+	// browser compiles the game's WebAssembly, and one more for a game played over the net: the
+	// studio's relay, which answers pages of the site. No other page has a rule of its own.
 	game := strings.Replace(all["Content-Security-Policy"], "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
+	net := map[string]bool{}
+	for _, g := range list(t) {
+		net[g.Name] = strings.Contains(g.Players, "net")
+	}
 	for _, name := range pages {
 		path := "/" + strings.TrimSuffix(name, ".html")
 		got := rule(t, path)
 		switch {
 		case plays(read(t, "site", name)):
-			if _, off := got["! Content-Security-Policy"]; !off || got["Content-Security-Policy"] != game || len(got) != 2 {
-				t.Errorf("_headers: %s plays its game, so wanted it to take the policy off and set it again with 'wasm-unsafe-eval' and nothing else, got %v", path, got)
+			want, also := game, ""
+			if net[strings.TrimSuffix(name, ".html")] {
+				want, also = strings.Replace(game, "connect-src 'self'", "connect-src 'self' https://relay.usr.games", 1), " and https://relay.usr.games"
+			}
+			if _, off := got["! Content-Security-Policy"]; !off || got["Content-Security-Policy"] != want || len(got) != 2 {
+				t.Errorf("_headers: %s plays its game, so wanted it to take the policy off and set it again with 'wasm-unsafe-eval'%s and nothing else, got %v", path, also, got)
 			}
 		case len(got) != 0 && path != "/install.sh":
 			t.Errorf("_headers: %s does not play a game, so wanted no rule of its own, got %v", path, got)
@@ -882,7 +906,8 @@ func TestTheRootVouchesForTheReleaseKey(t *testing.T) {
 }
 
 // tty1 reads this file to know which games there are. It holds each game of games.json once,
-// from A to Z, in a shape the launcher refuses if it does not know it.
+// from A to Z, in a shape the launcher refuses if it does not know it, with the release the
+// site pins, older than which tty1 installs nothing.
 func TestTheLauncherIsServedEveryGame(t *testing.T) {
 	var doc struct {
 		Schema int `json:"schema"`
@@ -890,6 +915,7 @@ func TestTheLauncherIsServedEveryGame(t *testing.T) {
 			Name    string `json:"name"`
 			Players string `json:"players"`
 			Blurb   string `json:"blurb"`
+			Version string `json:"version"`
 		} `json:"games"`
 	}
 	if err := json.Unmarshal([]byte(read(t, "site", "etc", "games.json")), &doc); err != nil {
@@ -899,9 +925,20 @@ func TestTheLauncherIsServedEveryGame(t *testing.T) {
 	if doc.Schema != 1 || len(doc.Games) != len(want) {
 		t.Fatalf("site/etc/games.json: wanted schema 1 and %d games, got schema %d and %d", len(want), doc.Schema, len(doc.Games))
 	}
+	pins, err := games.LoadLock(filepath.Join("..", "..", "games.lock.json"), games.Names(want))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned := map[string]string{}
+	for _, p := range pins {
+		pinned[p.Name] = p.Version
+	}
 	for i, g := range want {
 		if got := doc.Games[i]; got.Name != g.Name || got.Players != g.Players || got.Blurb != g.Blurb {
 			t.Errorf("site/etc/games.json: wanted %s (%s) at %d, as games.json has it, got %+v", g.Name, g.Players, i, got)
+		}
+		if got := doc.Games[i].Version; got == "" || got != pinned[g.Name] {
+			t.Errorf("site/etc/games.json: wanted %s at %s, the release games.lock.json pins, got %q", g.Name, pinned[g.Name], got)
 		}
 	}
 }

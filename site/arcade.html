@@ -2,12 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="go-import" content="usr.games/rustwake git https://github.com/usrgames/rustwake">
-<meta name="go-import" content="usr.games/skyspear git https://github.com/usrgames/skyspear">
-<meta name="go-import" content="usr.games/breakshot git https://github.com/usrgames/breakshot">
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
-<meta name="go-import" content="usr.games/arcade git https://github.com/usrgames/arcade">
-<meta name="go-source" content="usr.games/arcade https://github.com/usrgames/arcade https://github.com/usrgames/arcade/tree/main{/dir} https://github.com/usrgames/arcade/blob/main{/dir}/{file}#L{line}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>arcade: the usr.games server</title>
 <meta name="description" content="What the arcade&#39;s server does, and what it keeps.">
@@ -31,7 +26,7 @@
   </div>
   <section>
     <h2>What it does today</h2>
-    <p>It passes the moves of an online breakshot match between its two players, and keeps nothing once the match is over.</p>
+    <p>It passes the moves of an online breakshot match between its two players, and keeps nothing once the match is over. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
   </section>
   <section>
     <h2>What comes next</h2>

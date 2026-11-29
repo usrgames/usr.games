@@ -102,7 +102,9 @@
   <dd>The signature has to be the studio's, made for this program. The one key
       <b>tty1</b> trusts is built into it.</dd>
   <dt>2.</dt>
-  <dd>The release must not be older than the one installed.</dd>
+  <dd>The release must not be older than the one installed, nor than the one the
+      list of games names. If the list cannot be read, the install goes ahead
+      and says so.</dd>
   <dt>3.</dt>
   <dd>The archive for this machine is downloaded to its end and has to have the
       size and the SHA-256 the manifest gives.</dd>
@@ -113,9 +115,9 @@
   <dd>The game is unpacked beside where it will live and moved into place
     whole.</dd>
 </dl>
-<p class="Pp">The list of games is not trusted. It says what to offer. Whatever
-    name it is given, <b>tty1</b> installs only what the studio signed under
-    that exact name.</p>
+<p class="Pp">The list of games is not trusted. It says what to offer, and how
+    old a release may be at least. Whatever name it is given, <b>tty1</b>
+    installs only what the studio signed under that exact name.</p>
 </section>
 <section class="Sh">
 <h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
@@ -144,7 +146,9 @@
   <dt id="TTY1_SITE"><a class="permalink" href="#TTY1_SITE"><b>TTY1_SITE</b></a></dt>
   <dd>Where the list of games is asked for, instead of https://usr.games.</dd>
   <dt id="TTY1_RELEASES"><a class="permalink" href="#TTY1_RELEASES"><b>TTY1_RELEASES</b></a></dt>
-  <dd>Where releases are asked for, instead of https://github.com/usrgames.</dd>
+  <dd>Where the release repositories are asked for, instead of
+      https://github.com/usrgames. A game's releases are in its repository named
+      <i>NAME</i>.6 there, and tty1's own in <i>tty1</i>.</dd>
   <dt id="XDG_DATA_HOME"><a class="permalink" href="#XDG_DATA_HOME"><b>XDG_DATA_HOME</b></a></dt>
   <dd>Where programs keep their data, if not in <i>~/.local/share</i>.</dd>
   <dt id="COLORTERM"><a class="permalink" href="#COLORTERM"><b>COLORTERM</b>,

@@ -7,15 +7,15 @@
 {{end}}    <p class="hint dim">{{.Count}} Up and down to choose, return to play.<span class="cursor blink"></span></p>
   </div>
   <div class="preview">
-{{if .Rec}}    <input type="checkbox" id="hold" class="hold">
-{{end}}{{range $i, $g := .Games}}    <div class="att"{{if $i}} hidden{{end}}>
-      {{template "screen" (screen $g (index $.Rec $g.Name))}}
+    <input type="checkbox" id="hold" class="hold">
+{{range $i, $g := .Games}}    <div class="att"{{if $i}} hidden{{end}}>
+      {{template "screen" $g}}
       <img class="name" src="/media/{{$g.Name}}/name.svg" alt="{{$g.Name}}(6)" width="{{namew $g.Name 3}}" height="80">
       <p class="dim">{{$g.Blurb}}</p>
       <p><a class="rev" href="/{{$g.Name}}{{if index $.Play $g.Name}}#play{{end}}">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
-{{end}}{{if .Rec}}    <label for="hold" class="hold">pause</label>
-{{end}}  </div>
+{{end}}    <label for="hold" class="hold">pause</label>
+  </div>
   <div class="homecol">
     <section>
       <h2>Play it here, or take it home.</h2>
@@ -37,7 +37,7 @@
   {{template "games" .}}
 </nav>
 <main id="main" class="page">
-  <div class="att" id="play"{{with index .Play .Game.Name}} data-name="{{$.Game.Name}}" data-game="/play/{{$.Game.Name}}/{{.}}/{{$.Game.Name}}.wasm.gz" data-exec="/play/{{$.Game.Name}}/{{.}}/wasm_exec.js" data-player="{{$.Player}}" data-cols="{{index $.Game.PlaySize 0}}" data-rows="{{index $.Game.PlaySize 1}}"{{end}}>{{if index .Rec .Game.Name}}<input type="checkbox" id="hold" class="hold">{{end}}{{template "screen" (screen .Game (index .Rec .Game.Name))}}{{if index .Rec .Game.Name}}<label for="hold" class="hold">pause</label>{{end}}</div>
+  <div class="att" id="play"{{with index .Play .Game.Name}} data-name="{{$.Game.Name}}" data-game="/play/{{$.Game.Name}}/{{.}}/{{$.Game.Name}}.wasm.gz" data-exec="/play/{{$.Game.Name}}/{{.}}/wasm_exec.js" data-player="{{$.Player}}" data-cols="{{index $.Game.PlaySize 0}}" data-rows="{{index $.Game.PlaySize 1}}"{{end}}><input type="checkbox" id="hold" class="hold">{{template "screen" .Game}}<label for="hold" class="hold">pause</label></div>
   <div class="side">
     <div>
       <h1 class="title"><img src="/media/{{.Game.Name}}/name.svg" alt="{{.Game.Name}}(6)" width="{{namew .Game.Name 3}}" height="80"></h1>
@@ -52,7 +52,6 @@
     <section>
       <h2>Take it home</h2>
       <p><span class="dim">$</span> tty1 install {{.Game.Name}}</p>
-      <p><span class="dim">$</span> go install usr.games/{{.Game.Name}}@latest</p>
       <p><span class="dim">$</span> tty1 man {{.Game.Name}}</p>
     </section>
 {{if .Others}}    <section>
@@ -110,7 +109,7 @@
   </div>
   <section>
     <h2>What it does today</h2>
-    <p>It passes the moves of an online breakshot match between its two players, and keeps nothing once the match is over.</p>
+    <p>It passes the moves of an online breakshot match between its two players, and keeps nothing once the match is over. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
   </section>
   <section>
     <h2>What comes next</h2>
@@ -176,16 +175,17 @@
     <h2>On these pages</h2>
     <p>These pages set no cookies and keep nothing in your browser. Cloudflare serves them, and sees each request the way any host does: your address, your browser and the page you asked for.</p>
     <p>We count visits with Cloudflare Web Analytics. Cloudflare adds one small script to each page for it. It tells us how many people came, which pages they opened, which site sent them, their country, what kind of browser and device they used, and how fast the page loaded. It uses no cookies, and Cloudflare says it does not fingerprint anyone.</p>
+    <p>A game you play on its page is downloaded from this site and runs in your browser. It saves nothing there: what you do in it is gone when you leave the page.</p>
   </section>
   <section>
     <h2>In a match over the net</h2>
     <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes.</p>
-    <p>The relay asks for no name, writes nothing to disk and keeps no log of who played. DigitalOcean hosts it, and sees the addresses that connect to it.</p>
+    <p>The relay asks for no name, writes nothing to disk and keeps no log of who played. So that nobody can take every room, it counts, in memory, the rooms each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
     <p class="dim note">Outside a match over the net, the games make no network connections at all.</p>
   </section>
   <section>
     <h2>Taking a game home</h2>
-    <p>Installing a game downloads it from GitHub, or through Go's module proxy, which Google runs. Those requests go to them, under their own policies.</p>
+    <p>The installer comes from this site and downloads tty1 from GitHub. tty1 asks this site for the list of games, and downloads each game from GitHub. Installing tty1 with Go goes through Go's module proxy, which Google runs. Requests to GitHub and Google go to them, under their own policies.</p>
   </section>
   <section>
     <h2>Who runs this</h2>
@@ -194,7 +194,7 @@
   <section>
     <h2>Changes</h2>
     <p>Accounts, scores and tickets are coming. Before each one opens, this page will say what it keeps.</p>
-    <p class="dim">Last changed <time datetime="2026-11-21">2026-11-21</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-11-24">2026-11-24</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}
@@ -209,12 +209,16 @@
     <p>Every game here is free to play, in the page or at home.</p>
   </section>
   <section>
-    <h2>The code is open</h2>
-    <p>The games and the code of this site are open source under the MIT licence. The licence file in each repository is the last word on what you may do with the code.</p>
+    <h2>What you may do with a game</h2>
+    <p>The games belong to KOHANTIC LLC. Download one from this site or from its release on GitHub, install it and play it. Do not sell it, share copies of it anywhere else, or change it. The licence that comes with each release is the last word.</p>
+  </section>
+  <section>
+    <h2>The code that is open</h2>
+    <p>Three things here are open source, under the MIT licence: the code of this site, tty1, and glonk, the engine the games are built on. The games' code is not.</p>
   </section>
   <section>
     <h2>As it is</h2>
-    <p>We offer the games and this site as they are. We make no promise that they are free of faults, or that they will always be here. The MIT licence says the same at more length.</p>
+    <p>We offer the games and this site as they are. We make no promise that they are free of faults, or that they will always be here. Each licence says the same at more length.</p>
   </section>
   <section>
     <h2>The relay</h2>
@@ -227,7 +231,7 @@
   <section>
     <h2>Changes</h2>
     <p>These rules may change, and this page carries the date when they do.</p>
-    <p class="dim">Last changed <time datetime="2026-11-21">2026-11-21</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-11-24">2026-11-24</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}

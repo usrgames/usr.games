@@ -35,7 +35,7 @@ make site    # draw the files and write the pages again
 make check   # format, tests, vet: fails if a made file has drifted
 ```
 
-To add a game: add its entry to `games.json`, add a sketch to `internal/brand/sketch.go` until its recording is pinned, run `make site`, and commit what it wrote. When a game's recording is first pinned, give it a `recording` in `games.json`, what the recording shows for anyone who cannot see it; `make site` then removes its sketch.
+To add a game, once its first release with a recording is out: add its entry to `games.json`, with a `recording` that says what the recording shows for anyone who cannot see it, pin the release with `scripts/pin.sh NAME VERSION`, run `make site`, and commit what it wrote. A game is listed only once its recording is pinned, since its screens show nothing else.
 
 After a release of a game or of `tty1`, pin it, so that the site shows the manual page the release ships, and a game's recording and its build for a web page:
 
@@ -44,7 +44,7 @@ scripts/pin.sh rustwake v0.1.0
 make site
 ```
 
-It needs `curl`, `ssh-keygen` and `jq`. Nothing checks that a pin is the newest release, so until it is run the site shows the page of the release pinned before.
+A game's releases come from its release repository, `usrgames/NAME.6`, since its source is private; tty1's from `usrgames/tty1`. So a game can't be pinned again until its release repository has a release. It needs `curl`, `ssh-keygen` and `jq`. Nothing checks that a pin is the newest release, so until it is run the site shows the page of the release pinned before.
 
 ## The devlog
 
@@ -67,10 +67,17 @@ Cloudflare builds the site from this repository.
 - **A pull request gets a preview.** Its address is on the build's page in Cloudflare's dashboard, through the check's Details link. It carries the account's name, so it stays out of issues and pull requests.
 - **A merge to `main` publishes.** It deploys to usr.games, the Worker's custom domain in `wrangler.jsonc`. The Worker's own address stays off, and a test holds both.
 
+The live site is checked by hand, once it answers at usr.games: `gh workflow run live.yml` runs `TestTheLiveSite` against what is served, every page's policy, the go command's answers, the not-found page and the other addresses, and then every command the pages print, on fresh Linux and macOS machines. `USRGAMES_LIVE=<an address> go test ./internal/sitecheck -run TestTheLiveSite -v` runs the test alone, against usr.games or a version's own preview.
+
 ## How `go install usr.games/<name>` finds its code
 
-Every page, the not-found page included, carries one `go-import` tag for each module, so whichever address the `go` command asks, it reads where the code lives. A game's page is a flat file (`site/rustwake.html`), so that `usr.games/rustwake?go-get=1` answers with the page itself and not with a redirect.
+Only `usr.games/tty1` installs with Go: the games' and the arcade's source is private, so the site answers the `go` command for tty1 alone. Every page, the not-found page included, carries tty1's `go-import` tag, so whichever address the command asks, it reads where the code lives. tty1's page is a flat file (`site/tty1.html`), so that `usr.games/tty1?go-get=1` answers with the page itself and not with a redirect.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The typeface in `site/media/fonts` is under the SIL Open Font License; its text is beside it.
+This site's own code and pages are MIT: see [LICENSE](LICENSE). What it holds of others' is under their terms, not this repository's:
+
+- what comes from a release is under that release's licence: a game's build in `site/play/<game>/`, its recording (`site/media/<game>/<game>.gif` and `.png`), the manual pages in `man/` and `site/man/`, and the copies of releases the tests read in `internal/sitecheck/testdata/releases/`;
+- glonk's player in `site/play/glonk/` is glonk's and xterm.js's, MIT, with their licences beside it;
+- `wasm_exec.js`, beside each game, is Go's;
+- the typeface in `site/media/fonts` is under the SIL Open Font License, its text beside it.
