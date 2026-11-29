@@ -10,11 +10,6 @@
       "name": "rustwake",
       "players": "1p",
       "blurb": "Clear the rogue machines out of a dark plant."
-    },
-    {
-      "name": "skyspear",
-      "players": "1p",
-      "blurb": "Cave people, dinosaurs and falling stars."
     }
   ]
 }
