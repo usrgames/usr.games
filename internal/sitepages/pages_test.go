@@ -281,21 +281,27 @@ func feed(t *testing.T, notes []plan.Note) string {
 }
 
 // listing returns the list of games as tty1 reads it, at /etc/games.json: every game from A to
-// Z, with what a listing shows of it. The launcher's `tty1 ls` is this file, so a game is on the
-// floor and in the launcher from the same line of games.json.
-func listing(t *testing.T, sorted []games.Game) string {
+// Z, with what a listing shows of it and the release the site pins. The launcher's `tty1 ls` is
+// this file, so a game is on the floor and in the launcher from the same line of games.json, and
+// tty1 refuses to install a release older than the pinned one (usrgames/tty1#16).
+func listing(t *testing.T, sorted []games.Game, pins []games.Pin) string {
 	t.Helper()
+	pinned := map[string]string{}
+	for _, p := range pins {
+		pinned[p.Name] = p.Version
+	}
 	type game struct {
 		Name    string `json:"name"`
 		Players string `json:"players"`
 		Blurb   string `json:"blurb"`
+		Version string `json:"version"`
 	}
 	doc := struct {
 		Schema int    `json:"schema"`
 		Games  []game `json:"games"`
 	}{Schema: 1}
 	for _, g := range sorted {
-		doc.Games = append(doc.Games, game{g.Name, g.Players, g.Blurb})
+		doc.Games = append(doc.Games, game{g.Name, g.Players, g.Blurb, pinned[g.Name]})
 	}
 	out, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
@@ -400,7 +406,7 @@ func pages(t *testing.T) map[string]string {
 	devlog.Notes = notes
 	render("plan.html", "plan", devlog)
 	out["plan.xml"] = feed(t, notes)
-	out["etc/games.json"] = listing(t, sorted)
+	out["etc/games.json"] = listing(t, sorted, pins)
 	privacy := base("Privacy: usr.games", "What usr.games keeps about its visitors and players: almost nothing.", "")
 	privacy.Contact = contact
 	render("privacy.html", "privacy", privacy)
