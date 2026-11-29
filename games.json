@@ -9,16 +9,6 @@
     "keys": [["W S", "walk"], ["A D", "step aside"], ["Left Right", "turn"], ["Space", "fire"], ["Esc", "pause"]]
   },
   {
-    "name": "skyspear",
-    "players": "1p",
-    "blurb": "Cave people, dinosaurs and falling stars.",
-    "about": "A prehistoric lost world, built and broken one block at a time: cave people among dinosaurs, fire mountains and falling stars.",
-    "facts": "A world with no end, made from a seed.",
-    "recording": "skyspear playing itself: a cave person with a spear stands by a camp fire at night, the comet among the stars and a fire mountain glowing red far off.",
-    "cells": [80, 24],
-    "keys": [["W A S D", "walk"], ["Arrows", "look"], ["Space", "jump"], ["Q E", "break, place"], ["I", "your things"], ["Esc", "pause"]]
-  },
-  {
     "name": "breakshot",
     "players": "2p net",
     "blurb": "Eight-ball pool, alone or online.",
