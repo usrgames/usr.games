@@ -2,12 +2,19 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>usr.games: the plan</title>
   <id>https://usr.games/plan</id>
-  <updated>2026-11-21T00:00:00Z</updated>
+  <updated>2026-11-29T00:00:00Z</updated>
   <author>
     <name>usr.games</name>
   </author>
   <link rel="self" type="application/atom+xml" href="https://usr.games/plan.xml"></link>
   <link rel="alternate" type="text/html" href="https://usr.games/plan"></link>
+  <entry>
+    <title>The doors are open</title>
+    <id>https://usr.games/plan#2026-11-29-the-doors-are-open</id>
+    <updated>2026-11-29T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://usr.games/plan#2026-11-29-the-doors-are-open"></link>
+    <content type="html">&lt;p&gt;The doors are open. Two games are in the listing: breakshot, eight-ball pool, and rustwake, a dark plant full of rogue machines.&lt;/p&gt;&lt;p&gt;Each one plays right in its page. Press Play, and the game starts where its screen was. breakshot plays online there too: one player hosts a room, and the other joins with its code of four letters, from a page or from a terminal.&lt;/p&gt;&lt;p&gt;Or take the games home. One line brings tty1, the launcher, and checks the studio&amp;#39;s signature on it before it keeps anything:&lt;/p&gt;&lt;pre&gt;$ curl -fsSL https://usr.games/install.sh | sh&lt;/pre&gt;&lt;p&gt;Then one more brings a game:&lt;/p&gt;&lt;pre&gt;$ tty1 install breakshot&lt;/pre&gt;&lt;p&gt;Every game is free to play. Next come accounts and a lobby, so that you can find someone to play without passing a code around.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>The sign is up</title>
     <id>https://usr.games/plan#2026-11-21-the-sign-is-up</id>
