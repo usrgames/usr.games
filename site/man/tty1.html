@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of tty1(1): usr.games</title>
-<meta name="description" content="The manual page of tty1(1), as its release v0.2.0 ships it.">
+<meta name="description" content="The manual page of tty1(1), as its release v0.3.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">tty1(1)</h1>
-    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.2.0.</p>
+    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.3.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man tty1</p>
   <div class="manual">
@@ -103,7 +103,9 @@
   <dd>The signature has to be the studio's, made for this program. The one key
       <b>tty1</b> trusts is built into it.</dd>
   <dt>2.</dt>
-  <dd>The release must not be older than the one installed.</dd>
+  <dd>The release must not be older than the one installed, nor than the one the
+      list of games names. If the list cannot be read, the install goes ahead
+      and says so.</dd>
   <dt>3.</dt>
   <dd>The archive for this machine is downloaded to its end and has to have the
       size and the SHA-256 the manifest gives.</dd>
@@ -114,9 +116,9 @@
   <dd>The game is unpacked beside where it will live and moved into place
     whole.</dd>
 </dl>
-<p class="Pp">The list of games is not trusted. It says what to offer. Whatever
-    name it is given, <b>tty1</b> installs only what the studio signed under
-    that exact name.</p>
+<p class="Pp">The list of games is not trusted. It says what to offer, and how
+    old a release may be at least. Whatever name it is given, <b>tty1</b>
+    installs only what the studio signed under that exact name.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
