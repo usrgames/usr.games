@@ -56,6 +56,16 @@
   show();
   addEventListener("resize", show);
 
+  // oto plays the games' sound from an audio worklet it writes into a blob: script, which the policy
+  // refuses, so the site keeps a copy of it for the oto the games are built with. Without a worklet
+  // oto plays through a ScriptProcessorNode, which crackled in every browser (#52).
+  const addModule = globalThis.AudioWorklet?.prototype.addModule;
+  if (addModule) {
+    AudioWorklet.prototype.addModule = function (url, options) {
+      return addModule.call(this, String(url).startsWith("blob:") ? "/play/oto/v3.5.1/worklet.js" : url, options);
+    };
+  }
+
   const loaded = {};
   const load = (tag, props) => (loaded[props.src ?? props.href] ??= new Promise((ok, fail) => {
     document.head.append(el(tag, { ...props, onload: ok, onerror: () => fail(new Error("it could not be loaded")) }));
@@ -98,11 +108,6 @@
       if ((size * dpr) % 2) size -= 1;
       const spacing = Math.max(0, (size * dpr) / 2 - Math.floor(0.4 * size * dpr));
       await document.fonts.load(`${size}px VT323`);
-      // oto plays the games' sound; its audio worklet is a blob: script the policy refuses, and
-      // without audioWorklet it plays through a ScriptProcessorNode, which needs none (#31).
-      // shortcut: that node is deprecated and runs on the page's main thread; if a browser drops
-      // it, oto must take its worklet from a file of the site.
-      delete globalThis.BaseAudioContext?.prototype.audioWorklet;
       const running = await glonkPlay(box, {
         game, cols, rows,
         terminal: {

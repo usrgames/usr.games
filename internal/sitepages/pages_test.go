@@ -129,7 +129,8 @@ func builds(t *testing.T, pins []games.Pin) map[string]string {
 }
 
 // strays fails for a file that a pattern finds and the lock does not name. glonk's player, in
-// site/play/glonk, is not a release of the studio's and is held by a test of its own.
+// site/play/glonk, and oto's audio worklet, in site/play/oto, are not releases of the studio's and
+// are held by tests of their own.
 func strays(t *testing.T, named map[string]bool, patterns ...string) {
 	t.Helper()
 	for _, pattern := range patterns {
@@ -142,7 +143,7 @@ func strays(t *testing.T, named map[string]bool, patterns ...string) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if rel = filepath.ToSlash(rel); !named[rel] && !strings.HasPrefix(rel, "site/play/glonk/") {
+			if rel = filepath.ToSlash(rel); !named[rel] && !strings.HasPrefix(rel, "site/play/glonk/") && !strings.HasPrefix(rel, "site/play/oto/") {
 				t.Errorf("%s is pinned by nothing in games.lock.json: remove it, or pin it with scripts/pin.sh", rel)
 			}
 		}

@@ -260,10 +260,11 @@ func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 		}
 	}
 	_, version := player(t)
-	for _, file := range []string{"floor.js", "play.js", filepath.Join("play", "glonk", version, "glonk.js")} {
+	glonk := filepath.Join("play", "glonk", version, "glonk.js")
+	for _, file := range []string{"floor.js", "play.js", glonk, filepath.Join("play", "oto", otoWorklet(t), "worklet.js")} {
 		script := read(t, "site", file)
 		asks := []string{"XMLHttpRequest", "import(", "://", "sendBeacon", "WebSocket", "eval(", "Function("}
-		if file == "floor.js" || file == "play.js" {
+		if file != glonk {
 			asks = append(asks, "fetch(") // glonk.js fetches the game it is given, from this site
 		}
 		for _, a := range asks {
