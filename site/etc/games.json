@@ -4,12 +4,14 @@
     {
       "name": "breakshot",
       "players": "2p net",
-      "blurb": "Eight-ball pool, alone or online."
+      "blurb": "Eight-ball pool, alone or online.",
+      "version": "v0.11.0"
     },
     {
       "name": "rustwake",
       "players": "1p",
-      "blurb": "Clear the rogue machines out of a dark plant."
+      "blurb": "Clear the rogue machines out of a dark plant.",
+      "version": "v0.1.1"
     }
   ]
 }

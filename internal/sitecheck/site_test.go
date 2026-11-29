@@ -898,7 +898,8 @@ func TestTheRootVouchesForTheReleaseKey(t *testing.T) {
 }
 
 // tty1 reads this file to know which games there are. It holds each game of games.json once,
-// from A to Z, in a shape the launcher refuses if it does not know it.
+// from A to Z, in a shape the launcher refuses if it does not know it, with the release the
+// site pins, older than which tty1 installs nothing.
 func TestTheLauncherIsServedEveryGame(t *testing.T) {
 	var doc struct {
 		Schema int `json:"schema"`
@@ -906,6 +907,7 @@ func TestTheLauncherIsServedEveryGame(t *testing.T) {
 			Name    string `json:"name"`
 			Players string `json:"players"`
 			Blurb   string `json:"blurb"`
+			Version string `json:"version"`
 		} `json:"games"`
 	}
 	if err := json.Unmarshal([]byte(read(t, "site", "etc", "games.json")), &doc); err != nil {
@@ -915,9 +917,20 @@ func TestTheLauncherIsServedEveryGame(t *testing.T) {
 	if doc.Schema != 1 || len(doc.Games) != len(want) {
 		t.Fatalf("site/etc/games.json: wanted schema 1 and %d games, got schema %d and %d", len(want), doc.Schema, len(doc.Games))
 	}
+	pins, err := games.LoadLock(filepath.Join("..", "..", "games.lock.json"), games.Names(want))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned := map[string]string{}
+	for _, p := range pins {
+		pinned[p.Name] = p.Version
+	}
 	for i, g := range want {
 		if got := doc.Games[i]; got.Name != g.Name || got.Players != g.Players || got.Blurb != g.Blurb {
 			t.Errorf("site/etc/games.json: wanted %s (%s) at %d, as games.json has it, got %+v", g.Name, g.Players, i, got)
+		}
+		if got := doc.Games[i].Version; got == "" || got != pinned[g.Name] {
+			t.Errorf("site/etc/games.json: wanted %s at %s, the release games.lock.json pins, got %q", g.Name, pinned[g.Name], got)
 		}
 	}
 }
