@@ -1,0 +1,15 @@
+The doors are open
+
+The doors are open. Two games are in the listing: breakshot, eight-ball pool, and rustwake, a dark plant full of rogue machines.
+
+Each one plays right in its page. Press Play, and the game starts where its screen was. breakshot plays online there too: one player hosts a room, and the other joins with its code of four letters, from a page or from a terminal.
+
+Or take the games home. One line brings tty1, the launcher, and checks the studio's signature on it before it keeps anything:
+
+$ curl -fsSL https://usr.games/install.sh | sh
+
+Then one more brings a game:
+
+$ tty1 install breakshot
+
+Every game is free to play. Next come accounts and a lobby, so that you can find someone to play without passing a code around.
