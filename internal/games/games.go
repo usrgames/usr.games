@@ -21,15 +21,17 @@ type Game struct {
 	// Recording says what the game's recording shows, for anyone who cannot see it. A game is
 	// listed only once a release with its recording is pinned, so every game has one.
 	Recording string `json:"recording"`
-	// Cells is the size the game plays at in its page, columns by rows: 120 by 40 if not given.
-	// A game whose drawing costs more for each cell plays smaller, and so faster.
+	// Cells is the size the game plays at in its page, columns by rows: 160 by 53 if not given,
+	// the most at which both games held their frame rate, and breakshot its sound, in Chrome on
+	// 2026-11-29 (#53); at 200 by 66 they stuttered. A game whose drawing costs more for each cell
+	// plays smaller, and so faster.
 	Cells [2]int `json:"cells,omitempty"`
 }
 
 // PlaySize returns the size the game plays at in its page: columns, then rows.
 func (g Game) PlaySize() [2]int {
 	if g.Cells == [2]int{} {
-		return [2]int{120, 40}
+		return [2]int{160, 53}
 	}
 	return g.Cells
 }
