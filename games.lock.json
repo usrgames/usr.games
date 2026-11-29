@@ -21,8 +21,8 @@
   },
   "tty1": {
     "files": {
-      "tty1.1.html": "cca205ad6eed9bdd4e59d8b0fc29a69a563436bad3c27c0e99746d3fd4b47edc"
+      "tty1.1.html": "82aeead065206893e306d7d57a537803f8eb97740fd3c7300d4cccd41c17c0df"
     },
-    "version": "v0.2.0"
+    "version": "v0.3.0"
   }
 }
