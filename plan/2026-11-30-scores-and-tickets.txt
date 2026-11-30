@@ -1,0 +1,9 @@
+Scores and tickets
+
+breakshot has a daily rack: one rack a day, the same for everyone. Clear it in as few shots as you can.
+
+Signed in from tty1, your run goes to the arcade, which plays every shot again before it counts the score, and your best clear of the day earns tickets. Nothing spends them yet.
+
+$ tty1 update
+
+$ tty1 scores breakshot
