@@ -74,7 +74,7 @@
   </section>
   <section>
     <h2>Use it</h2>
-    <dl class="keys wide"><dt>tty1 ls</dt><dd class="dim">list the games</dd><dt>tty1 install {{.Example}}</dt><dd class="dim">bring a game home</dd><dt>tty1 update</dt><dd class="dim">bring everything up to date</dd><dt>tty1 run {{.Example}}</dt><dd class="dim">start a game</dd><dt>tty1 man {{.Example}}</dt><dd class="dim">read a game's manual page</dd><dt>tty1 doctor</dt><dd class="dim">check your terminal, and say what a better one would give you</dd></dl>
+    <dl class="keys wide"><dt>tty1 ls</dt><dd class="dim">list the games</dd><dt>tty1 install {{.Example}}</dt><dd class="dim">bring a game home</dd><dt>tty1 update</dt><dd class="dim">bring everything up to date</dd><dt>tty1 run {{.Example}}</dt><dd class="dim">start a game</dd><dt>tty1 man {{.Example}}</dt><dd class="dim">read a game's manual page</dd><dt>tty1 doctor</dt><dd class="dim">check your terminal, and say what a better one would give you</dd><dt>tty1 login</dt><dd class="dim">sign in, to find players in the lobby</dd></dl>
 {{if index .Man "tty1"}}    <p class="dim note">Every command, and how a release is checked, is in <a href="/man/tty1">its manual page</a>.</p>
 {{end}}  </section>
 </main>
@@ -109,7 +109,8 @@
   </div>
   <section>
     <h2>What it does today</h2>
-    <p>It passes the moves of an online breakshot match between its two players, and keeps nothing once the match is over. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
+    <p>It passes the moves of an online match between its two players, and keeps nothing once the match is over. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
+    <p>Signed in from tty1, players can also find each other in a game's lobby, see who is in with tty1 who, and read each other's profiles. The privacy page says what an account keeps.</p>
   </section>
   <section>
     <h2>What comes next</h2>
@@ -169,7 +170,7 @@
 {{define "privacy"}}{{template "head" .}}<main id="main" class="doc">
   <div>
     <h1 class="hot">What we keep.</h1>
-    <p class="about">Almost nothing. There are no accounts here, no cookies and no ads.</p>
+    <p class="about">Very little. You can play without an account, these pages set no cookies, and there are no ads.</p>
   </div>
   <section>
     <h2>On these pages</h2>
@@ -180,12 +181,22 @@
   <section>
     <h2>In a match over the net</h2>
     <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes.</p>
-    <p>The relay asks for no name, writes nothing to disk and keeps no log of who played. So that nobody can take every room, it counts, in memory, the rooms each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
+    <p>A match by code asks for no name, writes nothing to disk and keeps no log of who played. So that nobody can take every room, it counts, in memory, the rooms each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
     <p class="dim note">Outside a match over the net, the games make no network connections at all.</p>
+  </section>
+  <section>
+    <h2>If you sign in</h2>
+    <p>You can sign in from tty1, the launcher, to find other players in a game's lobby. You give an email, and we send it a code of six digits to type back. The first time, you pick a handle: the name other players see.</p>
+    <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; and how many matches you played of each game. For each terminal you sign in from we keep a session, which ends when you sign out or after 180 days unused. A code is kept, as a fingerprint too, for 10 minutes.</p>
+    <p>Other signed-in players see your handle, the day you joined, the games you played and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of it, and nobody sees your email.</p>
+    <p>The account is kept in a database DigitalOcean hosts for us in the United States. The codes are sent by Resend, which keeps a record of each mail it sends: the address it went to and its subject, which holds the code, under Resend's own policy.</p>
+    <p>tty1 account delete deletes your account at once, with its sessions, its plan and its games played. The database's backups hold it for up to 7 days more, until they age out. Sign-in keeps no log of who signed in: when something fails, it notes what failed, never your email, a code or your handle.</p>
+    <p>Accounts are for people 13 and over. We do not knowingly keep an account of anyone younger, and delete one when we learn of it.</p>
   </section>
   <section>
     <h2>Taking a game home</h2>
     <p>The installer comes from this site and downloads tty1 from GitHub. tty1 asks this site for the list of games, and downloads each game from GitHub. Installing tty1 with Go goes through Go's module proxy, which Google runs. Requests to GitHub and Google go to them, under their own policies.</p>
+    <p>Signed in, tty1 keeps your session in a file only you can read, and gives a game it starts a pass to the lobby that lasts 12 hours, never the session itself.</p>
   </section>
   <section>
     <h2>Who runs this</h2>
@@ -193,8 +204,8 @@
   </section>
   <section>
     <h2>Changes</h2>
-    <p>Accounts, scores and tickets are coming. Before each one opens, this page will say what it keeps.</p>
-    <p class="dim">Last changed <time datetime="2026-11-24">2026-11-24</time>.</p>
+    <p>Scores and tickets are coming. Before each one opens, this page will say what it keeps.</p>
+    <p class="dim">Last changed <time datetime="2026-11-29">2026-11-29</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}
@@ -222,7 +233,13 @@
   </section>
   <section>
     <h2>The relay</h2>
-    <p>The relay is there so two people can play a match. Use it for that. Do not flood it, pick at it, or use it to carry anything else. We may limit or block traffic that harms it, and we may change it or switch it off.</p>
+    <p>The relay and its lobby are there so people can find each other and play. Use them for that. Do not flood them, pick at them, or use them to carry anything else. We may limit or block traffic that harms them, and we may change them or switch them off.</p>
+  </section>
+  <section>
+    <h2>Accounts</h2>
+    <p>An account is for one person, 13 or over. Keep your sign-in to yourself: anyone with your session plays as you.</p>
+    <p>Your handle and your plan are seen by other players. They may not pretend to be someone else, harass or threaten anyone, be hateful or sexual, or advertise anything. A plan holds no links or addresses; tty1 refuses one that does.</p>
+    <p>We may clear a plan, or remove an account, that breaks these rules. To report one, write to us at the address below. You can delete your own account at any time with tty1 account delete.</p>
   </section>
   <section>
     <h2>Who runs this</h2>
@@ -231,7 +248,7 @@
   <section>
     <h2>Changes</h2>
     <p>These rules may change, and this page carries the date when they do.</p>
-    <p class="dim">Last changed <time datetime="2026-11-24">2026-11-24</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-11-29">2026-11-29</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}
