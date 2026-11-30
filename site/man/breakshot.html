@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of breakshot(6): usr.games</title>
-<meta name="description" content="The manual page of breakshot(6), as its release v0.11.0 ships it.">
+<meta name="description" content="The manual page of breakshot(6), as its release v0.12.1 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">breakshot(6)</h1>
-    <p class="about">The manual page that comes home with <a href="/breakshot">breakshot</a> v0.11.0.</p>
+    <p class="about">The manual page that comes home with <a href="/breakshot">breakshot</a> v0.12.1.</p>
   </div>
   <p><span class="dim">$</span> tty1 man breakshot</p>
   <div class="manual">
@@ -198,7 +198,14 @@
       <code class="Ic">Enter</code> for another rack.</li>
 </ol>
 <p class="Pp">The games meet through a small relay on the internet, which passes
-    the shots between them and keeps nothing once a match is over.
+    the shots between them and keeps nothing once a match is over.</p>
+<p class="Pp">Started by <code class="Ic">tty1 run breakshot</code> after
+    <code class="Ic">tty1 login</code>, the game is handed a token for playing,
+    and the relay's lobby is offered: Host online match lists the room there
+    under your handle, and Join online match lists the rooms waiting, to pick
+    with <code class="Ic">Up</code> and <code class="Ic">Down</code> and join
+    with <code class="Ic">Enter</code>. A code still works, typed in as above,
+    and a player not signed in joins a listed room by its code.
     <code class="Fl">-relay</code> chooses another one.</p>
 </section>
 <section class="Sh">
