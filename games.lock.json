@@ -1,13 +1,13 @@
 {
   "breakshot": {
     "files": {
-      "breakshot.6.html": "9f89ca9c27925b8022224978a74d5291a9fbad3b98fc45a37ea6926e5896e28d",
+      "breakshot.6.html": "44930dbaad9533ebd9f2c69078066975431f65271c313d80332fc4bf85f9ee0b",
       "breakshot.gif": "9d7e64bdcbb4bebbdd6531ca532caeaa4e7755d00af8dbeff5652e270b58c507",
       "breakshot.png": "e1e482c5201c4b8e8f3b9d7d822348770c58c1630eea09973646a3c69da19f1f",
-      "breakshot.wasm.gz": "6e0f62ce436de38380be5ac6c37fca180c021e9f4dc0d08829815e7c8cf86250",
+      "breakshot.wasm.gz": "e0440f1538111b0cd33114cb9eba99724373e00fc41234f52120d643af51de16",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.12.1"
+    "version": "v0.13.0"
   },
   "rustwake": {
     "files": {
@@ -21,8 +21,8 @@
   },
   "tty1": {
     "files": {
-      "tty1.1.html": "ff5dc3d12cedbb9305e9f8f607ad4181655d4842102ad781ce93c9bbe45819ac"
+      "tty1.1.html": "63ccbaf1cc553666cd6229af3763e38efa30af4867bc65688ff8f5e4b7b65c65"
     },
-    "version": "v0.4.0"
+    "version": "v0.5.0"
   }
 }

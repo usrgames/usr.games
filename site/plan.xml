@@ -2,12 +2,19 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>usr.games: the plan</title>
   <id>https://usr.games/plan</id>
-  <updated>2026-11-29T00:00:00Z</updated>
+  <updated>2026-11-30T00:00:00Z</updated>
   <author>
     <name>usr.games</name>
   </author>
   <link rel="self" type="application/atom+xml" href="https://usr.games/plan.xml"></link>
   <link rel="alternate" type="text/html" href="https://usr.games/plan"></link>
+  <entry>
+    <title>Scores and tickets</title>
+    <id>https://usr.games/plan#2026-11-30-scores-and-tickets</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://usr.games/plan#2026-11-30-scores-and-tickets"></link>
+    <content type="html">&lt;p&gt;breakshot has a daily rack: one rack a day, the same for everyone. Clear it in as few shots as you can.&lt;/p&gt;&lt;p&gt;Signed in from tty1, your run goes to the arcade, which plays every shot again before it counts the score, and your best clear of the day earns tickets. Nothing spends them yet.&lt;/p&gt;&lt;pre&gt;$ tty1 update&lt;/pre&gt;&lt;pre&gt;$ tty1 scores breakshot&lt;/pre&gt;</content>
+  </entry>
   <entry>
     <title>The doors are open</title>
     <id>https://usr.games/plan#2026-11-29-the-doors-are-open</id>

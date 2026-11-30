@@ -44,8 +44,9 @@
 <h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
 <p class="Pp"><code class="Nm">breakshot</code> is eight-ball pool, drawn in the
     terminal. Play a match for two at one keyboard, play the computer, practice
-    alone, or play someone on another machine online. Everything on screen and
-    every sound is made by code.</p>
+    alone, play the day's rack for the arcade's board, or play someone on
+    another machine online. Everything on screen and every sound is made by
+    code.</p>
 <p class="Pp">The table is seen from above. <code class="Ic">V</code> flies the
     camera down behind the cue ball, to aim and shoot from there, and back up
     again.</p>
@@ -60,6 +61,15 @@
   <dt>Practice alone</dt>
   <dd>One player. Any ball may be hit, only a potted cue ball is a foul, and the
       8 must go last.</dd>
+  <dt>Daily rack</dt>
+  <dd>The day's rack, the same for everyone, dealt anew at midnight UTC. It
+      plays as practice does, but a scratch adds a shot to the count, and the 8
+      down too early loses the rack. Started by <a class="Xr">tty1(1)</a> for a
+      signed-in player, a cleared rack is posted to the arcade, which plays it
+      again to score it, and the box at the end shows the day's ten best. Each
+      player's best of the day counts, and a tie goes to whoever posted first. A
+      day's best clear earns tickets, more for fewer shots, and the box says how
+      many.</dd>
   <dt>Two players</dt>
   <dd>A match for two, taking turns at one keyboard.</dd>
   <dt>Play the computer</dt>
@@ -158,6 +168,8 @@
       then stays until the shot.</dd>
   <dt id="Enter"><a class="permalink" href="#Enter"><code class="Ic">Enter</code></a></dt>
   <dd>Start another rack once a game is over.</dd>
+  <dt id="R"><a class="permalink" href="#R"><code class="Ic">R</code></a></dt>
+  <dd>Post a cleared daily rack again, once the arcade could not take it.</dd>
 </dl>
 <p class="Pp">With the cue ball in hand:</p>
 <dl class="Bl-tag">

@@ -53,7 +53,9 @@
   <br/>
   <b>tty1 who</b> [<b>--hide</b>|<b>--show</b>]
   <br/>
-  <b>tty1 profile</b> <i>handle</i>
+  <b>tty1 profile</b> [<i>handle</i>]
+  <br/>
+  <b>tty1 scores</b> <i>game</i>
   <br/>
   <b>tty1 plan</b> [<i>text</i>]
   <br/>
@@ -121,18 +123,25 @@
       in its lobby, or playing. With <b>--hide</b>, you are left off it;
       <b>--show</b> puts you back.</dd>
   <dt id="tty1~12"><a class="permalink" href="#tty1~12"><b>tty1 profile
-    </b><i>handle</i></a></dt>
+    </b>[<i>handle</i>]</a></dt>
   <dd>Shows a player's profile: the handle, the day they joined, the games they
-      have played, and their plan.</dd>
-  <dt id="tty1~13"><a class="permalink" href="#tty1~13"><b>tty1 plan
+      have played, and their plan. With no handle it shows your own, which alone
+      shows your tickets: the arcade gives them for a day's best clear of a
+      daily rack, and shows them to no one else.</dd>
+  <dt id="tty1~13"><a class="permalink" href="#tty1~13"><b>tty1 scores
+    </b><i>game</i></a></dt>
+  <dd>Shows today's board of a game: the ten best, by rank, handle and score,
+      and your own place, marked, under them if it is not among them. Today is
+      the day in UTC.</dd>
+  <dt id="tty1~14"><a class="permalink" href="#tty1~14"><b>tty1 plan
     </b>[<i>text</i>]</a></dt>
   <dd>Sets your plan, the line other players see on your profile: 80 characters
       at most, plain text, with no links or addresses. With no text it shows
       your plan, and with <b>&quot;&quot;</b> it clears it.</dd>
-  <dt id="tty1~14"><a class="permalink" href="#tty1~14"><b>tty1
+  <dt id="tty1~15"><a class="permalink" href="#tty1~15"><b>tty1
     help</b></a></dt>
   <dd>Shows the commands.</dd>
-  <dt id="tty1~15"><a class="permalink" href="#tty1~15"><b>tty1
+  <dt id="tty1~16"><a class="permalink" href="#tty1~16"><b>tty1
     --version</b></a></dt>
   <dd>Says which <b>tty1</b> this is.</dd>
 </dl>
@@ -246,7 +255,7 @@
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">2026-11-29</td>
+    <td class="foot-date">2026-11-30</td>
     <td class="foot-os">usr.games</td>
   </tr>
 </table>
