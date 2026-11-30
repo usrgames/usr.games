@@ -41,6 +41,7 @@ The certificate is inside every signature, so a release stops checking out on th
 3. In each repository that releases, sign the latest release again, so that it carries the new certificate: run its release workflow by hand on that release's tag, with `again` ticked, and approve it. For a game whose source is private, that is the workflow of its release repository, `usrgames/NAME.6`. A program released since the renewal needs nothing.
 4. Sign again the copies of releases this repository's tests keep, in `internal/sitecheck/testdata/releases`: for each, `ssh-keygen -Y sign -f release-cert.pub -n release@usr.games manifest.json` with the release key beside its certificate, and replace its `manifest.json.sig`. The manifests stay as they are.
 5. Make the hand-over token again, which ends with the old certificate: a fine-grained token whose owner is `usrgames`, for the release repositories only, that may read and write their contents and their actions, ending with the new certificate. Put it in each private game's repository as the secret `HANDOVER_TOKEN`, then delete the old one. Without it, a private game's release stops at its hand-over, before anything is signed.
+6. Once every latest release carries the new certificate (step 3), raise `leastSerial` in `internal/release` of `tty1` to the new serial, N, and release `tty1`. From then on each `tty1` released refuses every certificate from before it. Not before step 3: a `tty1` with the floor raised refuses every release still signed under the old certificate.
 
 The workflow that builds, signs and tries every release, and the manifest's format, are in [RELEASES.md](https://github.com/usrgames/.github/blob/main/RELEASES.md) of `usrgames/.github`.
 
@@ -51,7 +52,7 @@ Do it at once if the key may have been seen by anyone, and whenever a renewal is
 1. Make a new key: `ssh-keygen -t ed25519 -N "" -C "usr.games release" -f release`.
 2. Sign its certificate with the root, as above.
 3. Put the new key in the `release` environment of each repository, as the secret `RELEASE_KEY`.
-4. Replace `site/etc/release-cert.pub`, and sign each latest release again.
+4. Replace `site/etc/release-cert.pub`, sign each latest release again, and raise `tty1`'s smallest serial, as a renewal does in its steps 3 and 6.
 
 Nothing a player holds changes.
 
@@ -60,6 +61,6 @@ Nothing a player holds changes.
 | What happened | What it means |
 |---|---|
 | The release key is lost | Nothing is at risk. Replace it. |
-| The release key is taken | Replace it at once. Until the old certificate ends, a signature made with the old key still checks out: there is no list of revoked keys yet. |
+| The release key is taken | Replace it at once, with a certificate of the next serial, and raise `tty1`'s smallest serial to it (renew, step 6). A `tty1` released with the raised floor refuses the old certificate at once. One that is never updated still takes it until it ends: there is no list of revoked keys. |
 | The root key is lost | No certificate can be signed again. A new root is needed, and every `tty1` has to be replaced by one that knows it. The installer changes with `allowed_signers`. |
 | The root key is taken | The same, and urgently. |
