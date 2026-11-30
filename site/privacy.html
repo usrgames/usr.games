@@ -42,7 +42,7 @@
     <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; and how many matches you played of each game. For each terminal you sign in from we keep a session, which ends when you sign out or after 180 days unused. A code is kept, as a fingerprint too, for 10 minutes.</p>
     <p>Other signed-in players see your handle, the day you joined, the games you played and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of it, and nobody sees your email.</p>
     <p>The account is kept in a database DigitalOcean hosts for us in the United States. The codes are sent by Resend, which keeps a record of each mail it sends: the address it went to and its subject, which holds the code, under Resend's own policy.</p>
-    <p>tty1 account delete deletes your account at once, with its sessions, its plan, its games played, its scores and its tickets. The database's backups hold it for up to 7 days more, until they age out. Sign-in keeps no log of who signed in: when something fails, it notes what failed, never your email, a code or your handle.</p>
+    <p>tty1 account delete deletes your account at once, with its sessions, its plan, its games played, its scores, its tickets and its prizes. The database's backups hold it for up to 7 days more, until they age out. Sign-in keeps no log of who signed in: when something fails, it notes what failed, never your email, a code or your handle.</p>
     <p>Accounts are for people 13 and over. We do not knowingly keep an account of anyone younger, and delete one when we learn of it.</p>
   </section>
   <section>
@@ -50,6 +50,11 @@
     <p>Signed in, a game can post a run of its daily rack to the arcade: every shot of it, which the arcade plays again to score it. For your best run of each day we keep the game, the day, the score, when it was posted, and its shots. A run you beat is deleted within two hours. Scores are kept for 30 days after their day.</p>
     <p>Other signed-in players see each day's ten best scores with their handles, and each player sees their own place. If you hide from tty1 who, you still show on the boards, but others see you there only as you stood at the start of the hour, so that a board does not say when you play.</p>
     <p>A day's best clear also earns tickets. For each one given we keep how many, the game and the day it was for, and when. Only you see your tickets, and they are kept as long as your account.</p>
+  </section>
+  <section>
+    <h2>Prizes</h2>
+    <p>Signed in, you can redeem tickets for prizes at the prize counter, from tty1. For each prize you redeem we keep which prize it is, what it cost in tickets, when you redeemed it, and whether it is the one of its kind you use. Your tickets are what you earned less what your prizes cost. Your prizes are kept as long as your account, and deleted with it.</p>
+    <p>Other signed-in players see the mark you use beside your handle, on the boards, in tty1 who and on your profile, and the title you use on your profile. If you hide from tty1 who, your mark and your title still show, and a change to either shows at once.</p>
   </section>
   <section>
     <h2>Taking a game home</h2>
