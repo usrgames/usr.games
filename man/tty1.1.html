@@ -43,6 +43,20 @@
   <br/>
   <b>tty1 man</b> [<i>name</i>]
   <br/>
+  <b>tty1 login</b>
+  <br/>
+  <b>tty1 logout</b>
+  <br/>
+  <b>tty1 whoami</b>
+  <br/>
+  <b>tty1 account delete</b>
+  <br/>
+  <b>tty1 who</b> [<b>--hide</b>|<b>--show</b>]
+  <br/>
+  <b>tty1 profile</b> <i>handle</i>
+  <br/>
+  <b>tty1 plan</b> [<i>text</i>]
+  <br/>
   <b>tty1 help</b>
   <br/>
   <b>tty1 --version</b></p>
@@ -70,8 +84,9 @@
   <dt id="tty1~4"><a class="permalink" href="#tty1~4"><b>tty1 run
     </b><i>name</i><b> [<i>argument</i> ...]</b></a></dt>
   <dd>Starts an installed game and hands it the rest of the line. The game takes
-      the place of <b>tty1</b>, so it has the terminal to itself. This needs no
-      network.</dd>
+      the place of <b>tty1</b>, so it has the terminal to itself. Signed in, it
+      first asks the arcade for a token for playing, for 5 seconds at most, and
+      gives it to the game; without one, the game plays as a guest.</dd>
   <dt id="tty1~5"><a class="permalink" href="#tty1~5"><b>tty1
     doctor</b></a></dt>
   <dd>Looks at the terminal it is running in and says what it found: whether the
@@ -82,9 +97,42 @@
     </b>[<i>name</i>]</a></dt>
   <dd>Shows the manual page of an installed game, with the <b>man</b>(1) of this
       machine. With no name, or the name <b>tty1</b>, it shows this page.</dd>
-  <dt id="tty1~7"><a class="permalink" href="#tty1~7"><b>tty1 help</b></a></dt>
-  <dd>Shows the commands.</dd>
+  <dt id="tty1~7"><a class="permalink" href="#tty1~7"><b>tty1 login</b></a></dt>
+  <dd>Signs you in to the arcade. It asks for your email and mails a code of six
+      digits to it, good for 10 minutes and five tries; typed back, the code
+      signs you in. The first time, it also asks for a handle: the name other
+      players see, 3 to 16 lowercase letters and digits. They see your handle,
+      never your email, and <b>tty1</b> does not keep the email.</dd>
   <dt id="tty1~8"><a class="permalink" href="#tty1~8"><b>tty1
+    logout</b></a></dt>
+  <dd>Signs you out, here and at the arcade. If the arcade cannot be reached,
+      the session is forgotten here all the same, and ends there by itself after
+      180 days unused.</dd>
+  <dt id="tty1~9"><a class="permalink" href="#tty1~9"><b>tty1
+    whoami</b></a></dt>
+  <dd>Prints the handle you are signed in as, or says that no one is.</dd>
+  <dt id="tty1~10"><a class="permalink" href="#tty1~10"><b>tty1 account
+    delete</b></a></dt>
+  <dd>Deletes your account at the arcade at once, with every session of it, once
+      you have typed your handle to be sure.</dd>
+  <dt id="tty1~11"><a class="permalink" href="#tty1~11"><b>tty1 who
+    </b>[<b>--hide</b>|<b>--show</b>]</a></dt>
+  <dd>Lists the players in the arcade now, signed in, and the game each is in:
+      in its lobby, or playing. With <b>--hide</b>, you are left off it;
+      <b>--show</b> puts you back.</dd>
+  <dt id="tty1~12"><a class="permalink" href="#tty1~12"><b>tty1 profile
+    </b><i>handle</i></a></dt>
+  <dd>Shows a player's profile: the handle, the day they joined, the games they
+      have played, and their plan.</dd>
+  <dt id="tty1~13"><a class="permalink" href="#tty1~13"><b>tty1 plan
+    </b>[<i>text</i>]</a></dt>
+  <dd>Sets your plan, the line other players see on your profile: 80 characters
+      at most, plain text, with no links or addresses. With no text it shows
+      your plan, and with <b>&quot;&quot;</b> it clears it.</dd>
+  <dt id="tty1~14"><a class="permalink" href="#tty1~14"><b>tty1
+    help</b></a></dt>
+  <dd>Shows the commands.</dd>
+  <dt id="tty1~15"><a class="permalink" href="#tty1~15"><b>tty1
     --version</b></a></dt>
   <dd>Says which <b>tty1</b> this is.</dd>
 </dl>
@@ -129,6 +177,11 @@
   <dt><i>~/.local/share/tty1/games/name/</i></dt>
   <dd>An installed game: what its archive held, and the manifest that vouched
       for it.</dd>
+  <dt><i>~/.local/share/tty1/session.json</i></dt>
+  <dd>The session of whoever is signed in: the relay, the handle, and the token
+      that stands for them there. It is written so that only you can read it,
+      and <b>tty1</b> refuses one that is not yours or whose mode lets others
+      read it. <b>tty1 logout</b> removes it.</dd>
   <dt><i>~/.local/share/tty1/staging/</i></dt>
   <dd>A release while it is downloaded and checked. It is empty when <b>tty1</b>
       is not at work.</dd>
@@ -149,13 +202,23 @@
   <dd>Where the release repositories are asked for, instead of
       https://github.com/usrgames. A game's releases are in its repository named
       <i>NAME</i>.6 there, and tty1's own in <i>tty1</i>.</dd>
+  <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><b>TTY1_RELAY</b></a></dt>
+  <dd>Where to sign in, instead of https://relay.usr.games: an https address, or
+      http to this machine. A session is used only at the relay it was made
+    at.</dd>
+  <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><b>TTY1_PLAY</b></a></dt>
+  <dd>Not read by <b>tty1</b>: given to a game it runs for a signed-in player,
+      as a token for playing, with <b>TTY1_RELAY</b> naming where it is good. It
+      opens the arcade's lobby as you and does nothing else, and ends after 12
+      hours or when you sign out. Neither is passed on as <b>tty1</b> was given
+      it.</dd>
   <dt id="XDG_DATA_HOME"><a class="permalink" href="#XDG_DATA_HOME"><b>XDG_DATA_HOME</b></a></dt>
   <dd>Where programs keep their data, if not in <i>~/.local/share</i>.</dd>
   <dt id="COLORTERM"><a class="permalink" href="#COLORTERM"><b>COLORTERM</b>,
     <b>TERM</b></a></dt>
   <dd>What <b>tty1 doctor</b> goes by for colour, as the games do.</dd>
 </dl>
-<p class="Pp">The first three are for trying <b>tty1</b> out. None of them
+<p class="Pp">The first four are for trying <b>tty1</b> out. None of them
     changes whose signature it accepts.</p>
 </section>
 <section class="Sh">
@@ -183,7 +246,7 @@
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">2026-11-22</td>
+    <td class="foot-date">2026-11-29</td>
     <td class="foot-os">usr.games</td>
   </tr>
 </table>
