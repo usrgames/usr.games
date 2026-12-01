@@ -1,0 +1,11 @@
+The prize counter
+
+Tickets have somewhere to go. The arcade's prize counter trades them for prizes: a mark beside your handle, a title on your profile, a felt or a cue for breakshot's table. A prize is a look and nothing more, and nothing at the counter changes a score.
+
+A day's best clear of the daily rack now pays up to 100 tickets, and every shot you save pays a little more.
+
+$ tty1 update
+
+$ tty1 prizes
+
+$ tty1 redeem mark dot

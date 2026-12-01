@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of breakshot(6): usr.games</title>
-<meta name="description" content="The manual page of breakshot(6), as its release v0.13.0 ships it.">
+<meta name="description" content="The manual page of breakshot(6), as its release v0.14.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">breakshot(6)</h1>
-    <p class="about">The manual page that comes home with <a href="/breakshot">breakshot</a> v0.13.0.</p>
+    <p class="about">The manual page that comes home with <a href="/breakshot">breakshot</a> v0.14.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man breakshot</p>
   <div class="manual">
@@ -69,8 +69,8 @@
       signed-in player, a cleared rack is posted to the arcade, which plays it
       again to score it, and the box at the end shows the day's ten best. Each
       player's best of the day counts, and a tie goes to whoever posted first. A
-      day's best clear earns tickets, more for fewer shots, and the box says how
-      many.</dd>
+      day's best clear earns tickets, and the box says how many: 100 for 12
+      shots or fewer, 2 less for each shot over 12, never under 20.</dd>
   <dt>Two players</dt>
   <dd>A match for two, taking turns at one keyboard.</dd>
   <dt>Play the computer</dt>
@@ -88,6 +88,13 @@
   <dt>Quit</dt>
   <dd>Leave the game.</dd>
 </dl>
+<p class="Pp">Started by <a class="Xr">tty1(1)</a> for a signed-in player, the
+    game draws the felt and the cue that player uses, prizes from the arcade's
+    counter (see <code class="Ic">tty1 prizes</code>), and the daily rack's box
+    shows each player's mark beside their handle. A felt or a cue changes how
+    the table looks, never how a shot plays. On a felt other than green some
+    balls stand out a little less than they do on green, never by more than
+    about a quarter, and the aim's line is as clear on every felt.</p>
 <p class="Pp">Under the noises of the table are the far games of the hall and
     the murmur of the room.</p>
 <p class="Pp">The options are as follows:</p>
@@ -222,8 +229,20 @@
 </section>
 <section class="Sh">
 <h2 class="Sh" id="ENVIRONMENT"><a class="permalink" href="#ENVIRONMENT">ENVIRONMENT</a></h2>
-<p class="Pp"><code class="Nm">breakshot</code> reads no environment variables
-    of its own. The glonk engine, which draws it, reads these:</p>
+<p class="Pp"><code class="Nm">breakshot</code> reads three, each given by
+    <a class="Xr">tty1(1)</a> to a game it starts for a signed-in player:</p>
+<dl class="Bl-tag">
+  <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><code class="Ev">TTY1_PLAY</code></a></dt>
+  <dd>A token for playing. With it the game opens the arcade's lobby and posts a
+      cleared daily rack as you, and does nothing else.</dd>
+  <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><code class="Ev">TTY1_RELAY</code></a></dt>
+  <dd>The relay that token is good at.</dd>
+  <dt id="TTY1_USES"><a class="permalink" href="#TTY1_USES"><code class="Ev">TTY1_USES</code></a></dt>
+  <dd>The felt and the cue you use.</dd>
+</dl>
+<p class="Pp">Without them the game plays as a guest, on the green felt with the
+    maple cue.</p>
+<p class="Pp">The glonk engine, which draws it, reads these:</p>
 <dl class="Bl-tag">
   <dt id="COLORTERM"><a class="permalink" href="#COLORTERM"><code class="Ev">COLORTERM</code></a></dt>
   <dd>&#x2018;<code class="Li">truecolor</code>&#x2019; or

@@ -2,12 +2,19 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>usr.games: the plan</title>
   <id>https://usr.games/plan</id>
-  <updated>2026-11-30T00:00:00Z</updated>
+  <updated>2026-12-01T00:00:00Z</updated>
   <author>
     <name>usr.games</name>
   </author>
   <link rel="self" type="application/atom+xml" href="https://usr.games/plan.xml"></link>
   <link rel="alternate" type="text/html" href="https://usr.games/plan"></link>
+  <entry>
+    <title>The prize counter</title>
+    <id>https://usr.games/plan#2026-12-01-the-prize-counter</id>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://usr.games/plan#2026-12-01-the-prize-counter"></link>
+    <content type="html">&lt;p&gt;Tickets have somewhere to go. The arcade&amp;#39;s prize counter trades them for prizes: a mark beside your handle, a title on your profile, a felt or a cue for breakshot&amp;#39;s table. A prize is a look and nothing more, and nothing at the counter changes a score.&lt;/p&gt;&lt;p&gt;A day&amp;#39;s best clear of the daily rack now pays up to 100 tickets, and every shot you save pays a little more.&lt;/p&gt;&lt;pre&gt;$ tty1 update&lt;/pre&gt;&lt;pre&gt;$ tty1 prizes&lt;/pre&gt;&lt;pre&gt;$ tty1 redeem mark dot&lt;/pre&gt;</content>
+  </entry>
   <entry>
     <title>Scores and tickets</title>
     <id>https://usr.games/plan#2026-11-30-scores-and-tickets</id>
