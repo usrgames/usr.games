@@ -9,7 +9,7 @@
     },
     {
       "name": "rustwake",
-      "players": "1p",
+      "players": "2p net",
       "blurb": "Clear the rogue machines out of a dark plant.",
       "version": "v0.1.1"
     }

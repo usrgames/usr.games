@@ -392,6 +392,17 @@ func rule(t *testing.T, pattern string) map[string]string {
 // plays says whether a page plays its game: play.js starts it from the screen's data.
 func plays(page string) bool { return strings.Contains(page, ` data-game="`) }
 
+// overTheNet returns the policy of the page of a game played over the net: the game's policy, and
+// the studio's relay, which answers pages of the site. rustwake's page holds its co-op room open as
+// a socket, which a policy names by wss apart from https.
+func overTheNet(game, name string) string {
+	relay := "https://relay.usr.games"
+	if name == "rustwake" {
+		relay += " wss://relay.usr.games"
+	}
+	return strings.Replace(game, "connect-src 'self'", "connect-src 'self' "+relay, 1)
+}
+
 // The browser is told what a page may load, and refuses the rest. So the policy has to allow
 // every kind of thing the pages do load, the pages may hold nothing a policy without
 // 'unsafe-inline' refuses, and the policy may not be loosened to make a page work.
@@ -426,8 +437,8 @@ func TestThePolicyAllowsWhatThePagesLoad(t *testing.T) {
 	}
 
 	// A page that plays takes the policy off and sets it again with one word more, so that the
-	// browser compiles the game's WebAssembly, and one more for a game played over the net: the
-	// studio's relay, which answers pages of the site. No other page has a rule of its own.
+	// browser compiles the game's WebAssembly, and the relay for a game played over the net
+	// (overTheNet). No other page has a rule of its own.
 	game := strings.Replace(all["Content-Security-Policy"], "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
 	net := map[string]bool{}
 	for _, g := range list(t) {
@@ -439,8 +450,8 @@ func TestThePolicyAllowsWhatThePagesLoad(t *testing.T) {
 		switch {
 		case plays(read(t, "site", name)):
 			want, also := game, ""
-			if net[strings.TrimSuffix(name, ".html")] {
-				want, also = strings.Replace(game, "connect-src 'self'", "connect-src 'self' https://relay.usr.games", 1), " and https://relay.usr.games"
+			if g := strings.TrimSuffix(name, ".html"); net[g] {
+				want, also = overTheNet(game, g), " and the relay"
 			}
 			if _, off := got["! Content-Security-Policy"]; !off || got["Content-Security-Policy"] != want || len(got) != 2 {
 				t.Errorf("_headers: %s plays its game, so wanted it to take the policy off and set it again with 'wasm-unsafe-eval'%s and nothing else, got %v", path, also, got)

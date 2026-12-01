@@ -1,7 +1,7 @@
 [
   {
     "name": "rustwake",
-    "players": "1p",
+    "players": "2p net",
     "blurb": "Clear the rogue machines out of a dark plant.",
     "about": "Clear the rogue machines out of a dark plant, one map at a time: alone, or with a friend online by a room code.",
     "facts": "12 maps. Five kinds of machine. One gun, so aim. Online, a fallen player is back in 5 seconds, and you clear a map when you both stand in the exit.",
