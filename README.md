@@ -33,6 +33,7 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 ```sh
 make site    # draw the files and write the pages again
 make check   # format, tests, vet: fails if a made file has drifted
+make lint    # staticcheck, pinned; it needs the network the first time
 ```
 
 To add a game, once its first release with a recording is out: add its entry to `games.json`, with a `recording` that says what the recording shows for anyone who cannot see it, pin the release with `scripts/pin.sh NAME VERSION`, run `make site`, and commit what it wrote. A game is listed only once its recording is pinned, since its screens show nothing else.
