@@ -1,4 +1,4 @@
-.PHONY: check fmtcheck test vet shellcheck site
+.PHONY: check fmtcheck test vet lint shellcheck site
 
 # Everything CI runs. A page, a drawn file or a link that has drifted fails here.
 check: fmtcheck test vet shellcheck
@@ -11,13 +11,21 @@ fmtcheck:
 
 # The race detector needs cgo; run `make test RACE=` where there is no C compiler.
 RACE ?= -race
+TESTFLAGS ?=
 test:
 	@echo "Testing..."
-	go test $(RACE) ./...
+	go test $(RACE) $(TESTFLAGS) ./...
 
 vet:
 	@echo "Vetting..."
 	go vet ./...
+
+# Pinned, so that a new release cannot turn CI red by itself. It is not part of check because it
+# needs the network the first time.
+STATICCHECK ?= honnef.co/go/tools/cmd/staticcheck@2026.2.2
+lint:
+	@echo "Linting..."
+	go run $(STATICCHECK) ./...
 
 # The installer, and the scripts that pin releases and keep the player, have to pass shellcheck
 # as plain sh. Where there is no shellcheck this says so and passes; CI runs it for real.
