@@ -103,8 +103,8 @@
     too.</dd>
   <dt id="relay"><a class="permalink" href="#relay"><code class="Fl">-relay</code></a>
     <var class="Ar">url</var></dt>
-  <dd>Play online matches through the relay at <var class="Ar">url</var>. The
-      default is
+  <dd>Play online matches through the relay at <var class="Ar">url</var>, which
+      must referee breakshot's matches, as the arcade's does. The default is
       <a class="Lk" href="https://relay.usr.games">https://relay.usr.games</a>.
       An empty <var class="Ar">url</var>, as in <code class="Fl">-relay</code>
       &quot;&quot;, turns online play off, and the menu leaves out its two
@@ -209,14 +209,19 @@
   <li>The other chooses Join online match, types the code, and presses
       <code class="Ic">Enter</code>. <code class="Ic">Backspace</code> takes
       back a letter.</li>
-  <li>The host breaks. On the other player's turn your keys and the mouse do
-      nothing, and you watch them play.</li>
+  <li>The host breaks the first rack. On the other player's turn your keys and
+      the mouse do nothing, and you watch them play.</li>
   <li id="Esc~2"><a class="permalink" href="#Esc~2"><code class="Ic">Esc</code></a>
       leaves the room, or the match. At the end, both press
-      <code class="Ic">Enter</code> for another rack.</li>
+      <code class="Ic">Enter</code> for another rack, which the other player
+      breaks.</li>
 </ol>
-<p class="Pp">The games meet through a small relay on the internet, which passes
-    the shots between them and keeps nothing once a match is over.</p>
+<p class="Pp">The games meet through the arcade's relay on the internet, which
+    deals the rack and plays every shot. Your table plays a shot as it is
+    struck, and the arcade says how it ended. A turn has two minutes. A match
+    played to its end, with at least five shots by each player, counts on each
+    signed-in player's profile, with a win for the winner, and may pay them
+    tickets. An older breakshot cannot play online against this one.</p>
 <p class="Pp">Started by <code class="Ic">tty1 run breakshot</code> after
     <code class="Ic">tty1 login</code>, the game is handed a token for playing,
     and the relay's lobby is offered: Host online match lists the room there
@@ -224,7 +229,9 @@
     with <code class="Ic">Up</code> and <code class="Ic">Down</code> and join
     with <code class="Ic">Enter</code>. A code still works, typed in as above,
     and a player not signed in joins a listed room by its code.
-    <code class="Fl">-relay</code> chooses another one.</p>
+    <code class="Fl">-relay</code> chooses another one. If the lobby has not
+    opened within 30 seconds, as while the relay restarts, the match is made by
+    code instead, and the game says it won't count.</p>
 </section>
 <section class="Sh">
 <h1 class="Sh" id="ENVIRONMENT"><a class="permalink" href="#ENVIRONMENT">ENVIRONMENT</a></h1>
@@ -265,6 +272,11 @@
   STATUS</a></h1>
 <p class="Pp">The <code class="Nm">breakshot</code> utility exits&#x00A0;0 on
     success, and&#x00A0;&gt;0 if an error occurs.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><a class="Xr">tty1(1)</a></p>
 </section>
 </div>
 <table class="foot">

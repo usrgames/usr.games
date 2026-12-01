@@ -1,0 +1,9 @@
+Refereed matches
+
+Online breakshot matches are now refereed by the arcade: it deals the rack and plays every shot itself, so both tables always agree. A match played to its end between two signed-in players counts on both profiles, with a win for the winner, and pays each of them 20 tickets, for their first three a day. To play online, both players need this breakshot.
+
+$ tty1 update
+
+$ tty1 update breakshot
+
+$ tty1 profile
