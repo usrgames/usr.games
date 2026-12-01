@@ -8,11 +8,13 @@
 
 # A game's page plays the game, and a browser compiles the game's WebAssembly only where the
 # policy says 'wasm-unsafe-eval'. Each page that plays takes the policy above off and sets it again
-# with that one word more: its scripts and everything else are still this site's alone. A test
-# holds every page that plays to this, and no other page.
+# with that one word more, and a game played over the net may also reach the studio's relay, which
+# answers pages of usr.games alone: by https, and by wss where its page holds a room open as a
+# socket. Its scripts are still this site's alone. A test holds every page that plays to this, and
+# no other page.
 /rustwake
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://relay.usr.games wss://relay.usr.games; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /breakshot
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://relay.usr.games; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
