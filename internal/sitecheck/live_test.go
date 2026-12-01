@@ -80,8 +80,8 @@ func TestTheLiveSite(t *testing.T) {
 			want := site["Content-Security-Policy"]
 			if plays(made) {
 				want = game
-				if net[strings.TrimSuffix(name, ".html")] {
-					want = strings.Replace(game, "connect-src 'self'", "connect-src 'self' https://relay.usr.games", 1)
+				if g := strings.TrimSuffix(name, ".html"); net[g] {
+					want = overTheNet(game, g)
 				}
 			}
 			policed(t, url, res, want)
