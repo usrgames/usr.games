@@ -109,9 +109,10 @@
   </div>
   <section>
     <h2>What it does today</h2>
-    <p>It passes the moves of an online match between its two players, and keeps nothing once the match is over. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
+    <p>It referees breakshot's online matches: it plays every shot itself, from the shooter's aim, power and spin, and tells both players how each one ended. Older releases of breakshot still play as before: their moves pass between the two players, unchecked. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
     <p>Signed in from tty1, players can also find each other in a game's lobby, see who is in with tty1 who, and read each other's profiles. The privacy page says what an account keeps.</p>
     <p>It also keeps the boards of breakshot's daily rack, one rack a day, the same for everyone. A game sends every shot of a cleared rack, and the arcade plays them again on its own copy of the game before it counts the score. A day's best clear earns tickets: 100 for 12 shots or fewer, 2 less for each shot over that, and never under 20. Clear it again in fewer shots and you get the difference. Only you see yours.</p>
+    <p>A match the arcade referees counts on each signed-in player's profile once it is finished by the rules, with a win for the winner. A finished match pays 20 tickets, for each of a player's first three in a UTC day, only when both players are signed in to different accounts. A match that ends because a player left or ran out of time is not counted, and pays nothing.</p>
     <p>Tickets are redeemed for prizes at the prize counter, reached from tty1. A prize is a look and nothing more: a mark beside your handle, a title on your profile, or a felt or a cue for breakshot's table. Nothing at the counter changes a score.</p>
   </section>
   <section>
@@ -182,15 +183,15 @@
   </section>
   <section>
     <h2>In a match over the net</h2>
-    <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes.</p>
-    <p>A match by code asks for no name, writes nothing to disk and keeps no log of who played. So that nobody can take every room, it counts, in memory, the rooms each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
+    <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. When it referees a match of breakshot, playing every shot itself, it also holds the rack, whose turn it is and the shots. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes.</p>
+    <p>A match by code asks for no name, and while a match is played nothing of it is written to disk. So that nobody can take every room, it counts, in memory, the rooms each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
     <p class="dim note">Outside a match over the net, the games make no network connections at all.</p>
   </section>
   <section>
     <h2>If you sign in</h2>
     <p>You can sign in from tty1, the launcher, to find other players in a game's lobby and to put your scores on the day's boards. You give an email, and we send it a code of six digits to type back. The first time, you pick a handle: the name other players see.</p>
-    <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; and how many matches you played of each game. For each terminal you sign in from we keep a session, which ends when you sign out or after 180 days unused. A code is kept, as a fingerprint too, for 10 minutes.</p>
-    <p>Other signed-in players see your handle, the day you joined, the games you played and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of it, and nobody sees your email.</p>
+    <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; and, for each game, how many matches you played and how many you won. For each terminal you sign in from we keep a session, which ends when you sign out or after 180 days unused. A code is kept, as a fingerprint too, for 10 minutes.</p>
+    <p>Other signed-in players see your handle, the day you joined, the games you played, with your matches and wins, and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of it, and nobody sees your email.</p>
     <p>The account is kept in a database DigitalOcean hosts for us in the United States. The codes are sent by Resend, which keeps a record of each mail it sends: the address it went to and its subject, which holds the code, under Resend's own policy.</p>
     <p>tty1 account delete deletes your account at once, with its sessions, its plan, its games played, its scores, its tickets and its prizes. The database's backups hold it for up to 7 days more, until they age out. Sign-in keeps no log of who signed in: when something fails, it notes what failed, never your email, a code or your handle.</p>
     <p>Accounts are for people 13 and over. We do not knowingly keep an account of anyone younger, and delete one when we learn of it.</p>
@@ -200,6 +201,11 @@
     <p>Signed in, a game can post a run of its daily rack to the arcade: every shot of it, which the arcade plays again to score it. For your best run of each day we keep the game, the day, the score, when it was posted, and its shots. A run you beat is deleted within two hours. Scores are kept for 30 days after their day.</p>
     <p>Other signed-in players see each day's ten best scores with their handles, and each player sees their own place. If you hide from tty1 who, you still show on the boards, but others see you there only as you stood at the start of the hour, so that a board does not say when you play.</p>
     <p>A day's best clear also earns tickets. For each one given we keep how many, the game and the day it was for, and when. Only you see your tickets, and they are kept as long as your account.</p>
+  </section>
+  <section>
+    <h2>Finished matches</h2>
+    <p>If you are signed in, a match the arcade referees counts on your profile once it is finished by the rules: one more match of that game, and one more win if you won. Counts are written once an hour, so that if you hide from tty1 who, your profile still says nothing of when you play. We keep no record of who played whom.</p>
+    <p>A finished match may also earn you tickets, kept as other tickets are, with a note that a match earned them. A match that ends because a player left or ran out of time is not counted, and earns nothing.</p>
   </section>
   <section>
     <h2>Prizes</h2>
@@ -255,8 +261,8 @@
     <p>We may clear a plan, or remove an account, that breaks these rules. To report one, write to us at the address below. You can delete your own account at any time with tty1 account delete.</p>
   </section>
   <section>
-    <h2>Scores and tickets</h2>
-    <p>Play your own runs: a run a program aimed, or shots taken from someone else's run, is not yours. Tickets have no money value, and cannot be bought, sold, traded or moved between players. We may remove scores and tickets got by breaking these rules, and the account with them.</p>
+    <h2>Scores, matches and tickets</h2>
+    <p>Play your own runs and matches: a run a program aimed, or shots taken from someone else's run, is not yours, and nor is a match a program played. Tickets, from a run or a match, have no money value, and cannot be bought, sold, traded or moved between players. We may remove scores, wins and tickets got by breaking these rules, and the account with them.</p>
   </section>
   <section>
     <h2>Prizes</h2>
