@@ -57,6 +57,12 @@
   <br/>
   <b>tty1 scores</b> <i>game</i>
   <br/>
+  <b>tty1 prizes</b>
+  <br/>
+  <b>tty1 redeem</b> <i>kind name</i>
+  <br/>
+  <b>tty1 use</b> <i>kind name</i>
+  <br/>
   <b>tty1 plan</b> [<i>text</i>]
   <br/>
   <b>tty1 help</b>
@@ -120,28 +126,50 @@
   <dt id="tty1~11"><a class="permalink" href="#tty1~11"><b>tty1 who
     </b>[<b>--hide</b>|<b>--show</b>]</a></dt>
   <dd>Lists the players in the arcade now, signed in, and the game each is in:
-      in its lobby, or playing. With <b>--hide</b>, you are left off it;
-      <b>--show</b> puts you back.</dd>
+      in its lobby, or playing. A player's mark, if they use one, is beside
+      their handle. With <b>--hide</b>, you are left off it; <b>--show</b> puts
+      you back.</dd>
   <dt id="tty1~12"><a class="permalink" href="#tty1~12"><b>tty1 profile
     </b>[<i>handle</i>]</a></dt>
-  <dd>Shows a player's profile: the handle, the day they joined, the games they
-      have played, and their plan. With no handle it shows your own, which alone
+  <dd>Shows a player's profile: the handle, with the mark they use beside it and
+      the title they use under it, the day they joined, the games they have
+      played, and their plan. With no handle it shows your own, which alone
       shows your tickets: the arcade gives them for a day's best clear of a
       daily rack, and shows them to no one else.</dd>
   <dt id="tty1~13"><a class="permalink" href="#tty1~13"><b>tty1 scores
     </b><i>game</i></a></dt>
   <dd>Shows today's board of a game: the ten best, by rank, handle and score,
-      and your own place, marked, under them if it is not among them. Today is
-      the day in UTC.</dd>
-  <dt id="tty1~14"><a class="permalink" href="#tty1~14"><b>tty1 plan
+      and your own place, marked, under them if it is not among them. A player's
+      mark, if they use one, is beside their handle. Today is the day in
+    UTC.</dd>
+  <dt id="tty1~14"><a class="permalink" href="#tty1~14"><b>tty1
+    prizes</b></a></dt>
+  <dd>Shows the arcade's prize counter: your tickets, then every prize by kind,
+      with its price in tickets, and which are yours and in use. A prize is a
+      look and nothing more: a mark beside your handle, a title on your profile,
+      or a felt or a cue for a game's table. Nothing at the counter changes a
+      score.</dd>
+  <dt id="tty1~15"><a class="permalink" href="#tty1~15"><b>tty1 redeem
+    </b><i>kind name</i></a></dt>
+  <dd>Trades tickets for a prize, as in <b>tty1 redeem felt blue</b>. It says
+      what the prize costs and what you have, and goes on once you type
+      <b>yes</b>: a prize cannot be traded back.</dd>
+  <dt id="tty1~16"><a class="permalink" href="#tty1~16"><b>tty1 use </b><i>kind
+    name</i></a></dt>
+  <dd>Uses a prize of yours in place of what you used of its kind, or goes back
+      to the kind's default, as in <b>tty1 use felt green</b> and <b>tty1 use
+      mark none</b>. A mark and a title show to signed-in players wherever your
+      handle does. A felt and a cue are drawn by the game, from the next time
+      <b>tty1 run</b> starts it.</dd>
+  <dt id="tty1~17"><a class="permalink" href="#tty1~17"><b>tty1 plan
     </b>[<i>text</i>]</a></dt>
   <dd>Sets your plan, the line other players see on your profile: 80 characters
       at most, plain text, with no links or addresses. With no text it shows
       your plan, and with <b>&quot;&quot;</b> it clears it.</dd>
-  <dt id="tty1~15"><a class="permalink" href="#tty1~15"><b>tty1
+  <dt id="tty1~18"><a class="permalink" href="#tty1~18"><b>tty1
     help</b></a></dt>
   <dd>Shows the commands.</dd>
-  <dt id="tty1~16"><a class="permalink" href="#tty1~16"><b>tty1
+  <dt id="tty1~19"><a class="permalink" href="#tty1~19"><b>tty1
     --version</b></a></dt>
   <dd>Says which <b>tty1</b> this is.</dd>
 </dl>
@@ -218,9 +246,16 @@
   <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><b>TTY1_PLAY</b></a></dt>
   <dd>Not read by <b>tty1</b>: given to a game it runs for a signed-in player,
       as a token for playing, with <b>TTY1_RELAY</b> naming where it is good. It
-      opens the arcade's lobby as you and does nothing else, and ends after 12
-      hours or when you sign out. Neither is passed on as <b>tty1</b> was given
-      it.</dd>
+      opens the arcade's lobby, posts your runs and reads the day's board as
+      you, and does nothing else: it cannot spend your tickets or change your
+      account. It ends after 12 hours or when you sign out. Neither is passed on
+      as <b>tty1</b> was given it.</dd>
+  <dt id="TTY1_USES"><a class="permalink" href="#TTY1_USES"><b>TTY1_USES</b></a></dt>
+  <dd>Not read by <b>tty1</b>: given to a game it runs for a signed-in player,
+      as what the player uses of each kind of prize, such as
+      <b>cue=maple,felt=blue,mark=none,title=none</b>. A game draws what it
+      knows of them, and its own for the rest. It is not passed on as
+      <b>tty1</b> was given it.</dd>
   <dt id="XDG_DATA_HOME"><a class="permalink" href="#XDG_DATA_HOME"><b>XDG_DATA_HOME</b></a></dt>
   <dd>Where programs keep their data, if not in <i>~/.local/share</i>.</dd>
   <dt id="COLORTERM"><a class="permalink" href="#COLORTERM"><b>COLORTERM</b>,
