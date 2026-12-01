@@ -12,10 +12,11 @@ permissions:
 env:
   GOTOOLCHAIN: local
 
-# A newer push to the same branch or pull request makes the older run pointless.
+# A newer push to the same pull request makes the older run pointless. On main every commit keeps
+# its own run, so that each one's result is known.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Formatting, vet and the tests: the pages and the drawn files are what their sources say,
@@ -30,6 +31,8 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: "1.27"
+      - name: go.mod is tidy
+        run: go mod tidy -diff
       - run: make check
       # make check skips shellcheck where there is none. Here it has to have run.
       - name: the installer and the scripts are clean by shellcheck
@@ -37,6 +40,17 @@ jobs:
           command -v shellcheck > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends shellcheck; }
           shellcheck --version
           shellcheck -s sh site/install.sh scripts/pin.sh scripts/player.sh
+      # The version of staticcheck is pinned in the Makefile.
+      - run: make lint
+      # The studio's standard: STANDARD.md of usrgames/.github, at the commit this repository meets.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: usrgames/.github
+          ref: 61c31f1150843004db205d9c9108e2c0a4af5655
+          path: .standard
+          persist-credentials: false
+      - name: the studio's standard
+        run: sh .standard/standard/check.sh site usr.games
 
   # The installer as a player runs it, on each kind of machine there is a runner for: from
   # GitHub, and then against a copy of tty1's latest release, spoiled in each way it must refuse.
