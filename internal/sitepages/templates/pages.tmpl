@@ -109,10 +109,10 @@
   </div>
   <section>
     <h2>What it does today</h2>
-    <p>It referees breakshot's online matches: it plays every shot itself, from the shooter's aim, power and spin, and tells both players how each one ended. Older releases of breakshot still play as before: their moves pass between the two players, unchecked. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
+    <p>It referees breakshot's online matches: it plays every shot itself, from the shooter's aim, power and spin, and tells both players how each one ended. Older releases of breakshot still play as before: their moves pass between the two players, unchecked. It also runs rustwake's co-op, where two players clear a map together: it plays the map itself, 30 times a second, from what each player presses, and tells both of them where everything is. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
     <p>Signed in from tty1, players can also find each other in a game's lobby, see who is in with tty1 who, and read each other's profiles. The privacy page says what an account keeps.</p>
     <p>It also keeps the boards of breakshot's daily rack, one rack a day, the same for everyone. A game sends every shot of a cleared rack, and the arcade plays them again on its own copy of the game before it counts the score. A day's best clear earns tickets: 100 for 12 shots or fewer, 2 less for each shot over that, and never under 20. Clear it again in fewer shots and you get the difference. Only you see yours.</p>
-    <p>A match the arcade referees counts only if it is finished by the rules, between two players signed in to different accounts, each of whom took at least 5 shots. It goes on both players' profiles, with a win for the winner, and pays each of them 20 tickets, for their first three such matches in a UTC day. A match that ends because a player left or ran out of time is not counted, and pays nothing.</p>
+    <p>A match the arcade referees counts only if it is finished by the rules, between two players signed in to different accounts. A match of breakshot also needs each player to have taken at least 5 shots: it goes on both players' profiles, with a win for the winner, and pays each of them 20 tickets, for their first three such matches in a UTC day. A match of rustwake's co-op is one map, which the host picks. Cleared with every enemy down, it goes on both players' profiles as a win, and pays each of them 20 tickets, for their first three such maps in a UTC day, counted apart from breakshot's. Lost, because both players were down at once or 20 minutes passed, it goes on them as a match not won, and pays nothing. A match that ends because a player left, or in breakshot ran out of time, is not counted, and pays nothing. In rustwake, a player who sends nothing for 2 minutes has left, and a map cleared with an enemy still standing is not counted either.</p>
     <p>Tickets are redeemed for prizes at the prize counter, reached from tty1. A prize is a look and nothing more: a mark beside your handle, a title on your profile, or a felt or a cue for breakshot's table. Nothing at the counter changes a score.</p>
   </section>
   <section>
@@ -183,7 +183,7 @@
   </section>
   <section>
     <h2>In a match over the net</h2>
-    <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. When it referees a match of breakshot, playing every shot itself, it also holds the rack, whose turn it is and the shots. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes.</p>
+    <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. When it referees a match of breakshot, playing every shot itself, it also holds the rack, whose turn it is and the shots. When it runs a map of rustwake's co-op, playing the map itself, it also holds the map as it is played: where both players and every enemy are, with their health and ammo, the bolts in flight and what is left to pick up; the latest move each player sent; and where the enemies stood a moment before, to judge each shot as its player saw it. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes.</p>
     <p>A match by code asks for no name, and while a match is played nothing of it is written to disk. So that nobody can take every room, it counts, in memory, the rooms each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
     <p class="dim note">Outside a match over the net, the games make no network connections at all.</p>
   </section>
@@ -204,8 +204,8 @@
   </section>
   <section>
     <h2>Finished matches</h2>
-    <p>If you are signed in, a match the arcade referees counts on your profile once it is finished by the rules against a player signed in to another account, and each of you took at least 5 shots: one more match of that game, and one more win if you won. Counts are written once an hour, so that if you hide from tty1 who, your profile still says nothing of when you play. We keep no record of who played whom.</p>
-    <p>A match that counts may also earn you tickets. For those we keep how many, the game, the day, and that a match earned them. As with your other tickets, only you see them, and they are kept as long as your account. A match that ends because a player left or ran out of time is not counted, and earns nothing.</p>
+    <p>If you are signed in, a match the arcade referees counts on your profile once it is finished by the rules against a player signed in to another account, and, in breakshot, each of you took at least 5 shots: one more match of that game, and one more win if you won. A map of rustwake's co-op that you clear with every enemy down is a win for you both, and one you lose is a match not won; one cleared with an enemy still standing does not count. Counts are written once an hour, so that if you hide from tty1 who, your profile still says nothing of when you play. We keep no record of who played whom.</p>
+    <p>A match that counts may also earn you tickets. For those we keep how many, the game, the day, and that a match earned them. As with your other tickets, only you see them, and they are kept as long as your account. A match that ends because a player left, or in breakshot ran out of time, is not counted, and earns nothing.</p>
   </section>
   <section>
     <h2>Prizes</h2>
@@ -262,7 +262,7 @@
   </section>
   <section>
     <h2>Scores, matches and tickets</h2>
-    <p>Play your own runs and matches: a run a program aimed, or shots taken from someone else's run, is not yours, and nor is a match a program played. Tickets, from a run or a match, have no money value, and cannot be bought, sold, traded or moved between players. We may remove scores, wins and tickets got by breaking these rules, and the account with them.</p>
+    <p>Play your own runs and matches, co-op ones too: a run a program aimed, or shots taken from someone else's run, is not yours, and nor is a match a program played. Tickets, from a run or a match, have no money value, and cannot be bought, sold, traded or moved between players. We may remove scores, wins and tickets got by breaking these rules, and the account with them.</p>
   </section>
   <section>
     <h2>Prizes</h2>
