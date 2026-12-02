@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of rustwake(6): usr.games</title>
-<meta name="description" content="The manual page of rustwake(6), as its release v0.1.1 ships it.">
+<meta name="description" content="The manual page of rustwake(6), as its release v0.2.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">rustwake(6)</h1>
-    <p class="about">The manual page that comes home with <a href="/rustwake">rustwake</a> v0.1.1.</p>
+    <p class="about">The manual page that comes home with <a href="/rustwake">rustwake</a> v0.2.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man rustwake</p>
   <div class="manual">
@@ -37,6 +37,7 @@
   <tr>
     <td><code class="Nm">rustwake</code></td>
     <td>[<code class="Fl">-level</code> <var class="Ar">n</var>]
+      [<code class="Fl">-relay</code> <var class="Ar">url</var>]
       [<code class="Fl">-version</code>]</td>
   </tr>
 </table>
@@ -45,7 +46,8 @@
 <h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
 <p class="Pp"><code class="Nm">rustwake</code> is a first-person shooter, drawn
     in the terminal. Clear the rogue machines out of a dark plant, one map at a
-    time. Every picture in it is drawn by code.</p>
+    time. Every picture in it is drawn by code. Online, two clear a map
+    together; see <a class="Sx" href="#ONLINE_PLAY">ONLINE PLAY</a>.</p>
 <p class="Pp">Find the exit on each map: a green lamp on a steel post. Health
     packs and ammo lie about. You start with 100 health and 20 rounds, and keep
     what you have from one map to the next. A health pack gives back 25, and is
@@ -90,6 +92,13 @@
   <dt id="level"><a class="permalink" href="#level"><code class="Fl">-level</code></a>
     <var class="Ar">n</var></dt>
   <dd>Start on map <var class="Ar">n</var>, from 1 to 12. The default is 1.</dd>
+  <dt id="relay"><a class="permalink" href="#relay"><code class="Fl">-relay</code></a>
+    <var class="Ar">url</var></dt>
+  <dd>Play online through the relay at <var class="Ar">url</var>, which must run
+      rustwake's matches, as the arcade's does. The default is
+      <a class="Lk" href="https://relay.usr.games">https://relay.usr.games</a>.
+      An empty <var class="Ar">url</var>, as in <code class="Fl">-relay</code>
+      &quot;&quot;, turns online play off, and the title leaves out Online.</dd>
   <dt id="version"><a class="permalink" href="#version"><code class="Fl">-version</code></a></dt>
   <dd>Print the version and quit.</dd>
 </dl>
@@ -110,16 +119,73 @@
   <dt id="Space"><a class="permalink" href="#Space"><code class="Ic">Space</code></a></dt>
   <dd>Fire. Held, it fires again as fast as the gun allows.</dd>
   <dt id="Esc"><a class="permalink" href="#Esc"><code class="Ic">Esc</code></a></dt>
-  <dd>Pause. On the pause menu, resume.</dd>
+  <dd>Pause. On the pause menu, resume. Online there is no pause: it opens a
+      menu while the map plays on.</dd>
   <dt id="Ctrl-C"><a class="permalink" href="#Ctrl-C"><code class="Ic">Ctrl-C</code></a></dt>
   <dd>Quit at once.</dd>
 </dl>
 <p class="Pp">Letters work in either case.</p>
 </section>
 <section class="Sh">
+<h2 class="Sh" id="ONLINE_PLAY"><a class="permalink" href="#ONLINE_PLAY">ONLINE
+  PLAY</a></h2>
+<p class="Pp">Two players on two machines, anywhere, clear a map together, with
+    no ports to open at home:</p>
+<ol class="Bl-enum">
+  <li>One chooses Online, then Host, picks any of the 12 maps with
+      <code class="Ic">Left</code> and <code class="Ic">Right</code>, and
+      presses <code class="Ic">Enter</code>. The game makes a room and shows its
+      code, four letters.</li>
+  <li>The other chooses Online, then Join, types the code, and presses
+      <code class="Ic">Enter</code>. <code class="Ic">Backspace</code> takes
+      back a letter.</li>
+  <li>Both start at the start of the map, and it ends when both stand in the
+      exit. Your partner is drawn as a worker in a blue suit, and their health
+      is on the status strip, beside yours. One whose health runs out is down,
+      and comes back at the start five seconds later with full health, while the
+      other plays on. Both down at once loses the map.</li>
+  <li>There is no pause online: <code class="Ic">Esc</code> opens a menu while
+      the map plays on. Leave, there or at the end of a map, ends the match for
+      both. After a map, the host may go on to the next.</li>
+</ol>
+<p class="Pp">The games meet through the arcade's relay on the internet, which
+    plays the map 30 times a second. Your own walking, turning and firing show
+    at once, and the arcade's word on them follows; your partner and the
+    machines are drawn a moment behind it. The arcade says what a shot hit. A
+    map not cleared in 20 minutes is lost, and a game that sends nothing for two
+    minutes has left the match.</p>
+<p class="Pp">A map cleared with every machine down counts on each signed-in
+    player's profile as a match won, and pays each of them 20 tickets, for their
+    first three of rustwake's in a day. A map lost counts as a match not won,
+    and pays nothing. A map left by the exit with machines still standing, a
+    leave and a game gone quiet count nothing. Only a match between two
+    different signed-in players counts.</p>
+<p class="Pp">Started by <code class="Ic">tty1 run rustwake</code> after
+    <code class="Ic">tty1 login</code>, the game is handed a token for playing,
+    and the relay's lobby is offered: Host lists the room there under your
+    handle, and Join lists the rooms waiting, to pick with
+    <code class="Ic">Up</code> and <code class="Ic">Down</code> and join with
+    <code class="Ic">Enter</code>. A code still works, typed in as above, and a
+    player not signed in joins a listed room by its code. If the lobby has not
+    opened within 30 seconds, as while the relay restarts, the match is made by
+    code instead, and the game says it won't count.</p>
+<p class="Pp">Walking and turning at once needs a terminal that reports key
+    releases. Where only one key stays held at a time, the screens that host and
+    join say so.</p>
+</section>
+<section class="Sh">
 <h2 class="Sh" id="ENVIRONMENT"><a class="permalink" href="#ENVIRONMENT">ENVIRONMENT</a></h2>
-<p class="Pp"><code class="Nm">rustwake</code> reads no environment variables of
-    its own. The glonk engine, which draws it, reads these:</p>
+<p class="Pp"><code class="Nm">rustwake</code> reads two, each given by
+    <a class="Xr">tty1(1)</a> to a game it starts for a signed-in player:</p>
+<dl class="Bl-tag">
+  <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><code class="Ev">TTY1_PLAY</code></a></dt>
+  <dd>A token for playing. With it the game opens the arcade's lobby, and does
+      nothing else.</dd>
+  <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><code class="Ev">TTY1_RELAY</code></a></dt>
+  <dd>The relay that token is good at.</dd>
+</dl>
+<p class="Pp">Without them the game plays online as a guest, by code.</p>
+<p class="Pp">The glonk engine, which draws it, reads these:</p>
 <dl class="Bl-tag">
   <dt id="COLORTERM"><a class="permalink" href="#COLORTERM"><code class="Ev">COLORTERM</code></a></dt>
   <dd>&#x2018;<code class="Li">truecolor</code>&#x2019; or
