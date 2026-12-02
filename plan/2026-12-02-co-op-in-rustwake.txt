@@ -1,0 +1,9 @@
+Co-op in rustwake
+
+rustwake plays online now: two players clear a map together, each in their own terminal or browser. The arcade runs the map and tells both games where everything is. A map cleared together, with every machine down, counts on both players' profiles and pays each of them 20 tickets, for their first three a day. To play online, both players need this rustwake.
+
+$ tty1 update
+
+$ tty1 update rustwake
+
+$ tty1 run rustwake
