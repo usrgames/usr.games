@@ -2,12 +2,19 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>usr.games: the plan</title>
   <id>https://usr.games/plan</id>
-  <updated>2026-12-01T00:00:00Z</updated>
+  <updated>2026-12-02T00:00:00Z</updated>
   <author>
     <name>usr.games</name>
   </author>
   <link rel="self" type="application/atom+xml" href="https://usr.games/plan.xml"></link>
   <link rel="alternate" type="text/html" href="https://usr.games/plan"></link>
+  <entry>
+    <title>Co-op in rustwake</title>
+    <id>https://usr.games/plan#2026-12-02-co-op-in-rustwake</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://usr.games/plan#2026-12-02-co-op-in-rustwake"></link>
+    <content type="html">&lt;p&gt;rustwake plays online now: two players clear a map together, each in their own terminal or browser. The arcade runs the map and tells both games where everything is. A map cleared together, with every machine down, counts on both players&amp;#39; profiles and pays each of them 20 tickets, for their first three a day. To play online, both players need this rustwake.&lt;/p&gt;&lt;pre&gt;$ tty1 update&lt;/pre&gt;&lt;pre&gt;$ tty1 update rustwake&lt;/pre&gt;&lt;pre&gt;$ tty1 run rustwake&lt;/pre&gt;</content>
+  </entry>
   <entry>
     <title>Refereed matches</title>
     <id>https://usr.games/plan#2026-12-01-the-referee</id>
