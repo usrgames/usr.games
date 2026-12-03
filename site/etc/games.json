@@ -8,6 +8,12 @@
       "version": "v0.15.2"
     },
     {
+      "name": "merryround",
+      "players": "2p",
+      "blurb": "Four small games, and a round of three each day.",
+      "version": "v0.1.0"
+    },
+    {
       "name": "rustwake",
       "players": "2p net",
       "blurb": "Clear the rogue machines out of a dark plant.",
