@@ -9,6 +9,16 @@
     },
     "version": "v0.15.2"
   },
+  "merryround": {
+    "files": {
+      "merryround.6.html": "47d38fb18eea3830522daa7f792fa8ee9a7b4ba7e562a773dbb81169196d5954",
+      "merryround.gif": "b8fdaedf39024ef23e1712bd5dc842dc6d9df0b80e46994c28a06445473a61ee",
+      "merryround.png": "4594b9e2d2e0e99b9f5a7a727153b05ec9eaf82c77c973df70389e42cb78c999",
+      "merryround.wasm.gz": "1bce9619ae13442e912cf6b34542a750e7c1440ac7903df8ad1b0e8cc1ac9c9f",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.1.0"
+  },
   "rustwake": {
     "files": {
       "rustwake.6.html": "ff0f61a51cdb665f3247ef8b6598e02ed8d90dc35f52b4779e449973556fb436",

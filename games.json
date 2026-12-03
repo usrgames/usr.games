@@ -16,5 +16,14 @@
     "facts": "Press V and the camera flies down behind the cue ball.",
     "recording": "breakshot playing itself: seen from above, the cue lines up on the cue ball, aimed down a dotted line at the rack, and the break spreads the balls across the green table.",
     "keys": [["Left Right", "aim"], ["Space", "power, then shoot"], ["V", "behind the cue ball"], ["M", "sound"], ["Esc", "menu"]]
+  },
+  {
+    "name": "merryround",
+    "players": "2p",
+    "blurb": "Four small games, and a round of three each day.",
+    "about": "Four small games in one program. The round is three of them, a minute each, the same for everyone each day, with one score to share. ringroll is nine balls up a lane, alone or with a friend at one keyboard.",
+    "facts": "The round changes at midnight UTC. Signed in from tty1, your first round of the day goes on the day's board.",
+    "recording": "A small carousel turns to each of four games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, and balls rolling up a lane into rings.",
+    "keys": [["Up Down", "choose"], ["Enter", "play"], ["Arrows", "move, aim"], ["Space", "act"], ["M", "sound"], ["Esc", "back"]]
   }
 ]
