@@ -36,8 +36,8 @@
   <tr>
     <td><code class="Nm">rustwake</code></td>
     <td>[<code class="Fl">-level</code> <var class="Ar">n</var>]
-      [<code class="Fl">-relay</code> <var class="Ar">url</var>]
-      [<code class="Fl">-version</code>]</td>
+      [<code class="Fl">-mute</code>] [<code class="Fl">-relay</code>
+      <var class="Ar">url</var>] [<code class="Fl">-version</code>]</td>
   </tr>
 </table>
 </section>
@@ -91,6 +91,9 @@
   <dt id="level"><a class="permalink" href="#level"><code class="Fl">-level</code></a>
     <var class="Ar">n</var></dt>
   <dd>Start on map <var class="Ar">n</var>, from 1 to 12. The default is 1.</dd>
+  <dt id="mute"><a class="permalink" href="#mute"><code class="Fl">-mute</code></a></dt>
+  <dd>Play without sound. A machine with no audio device plays without it
+    too.</dd>
   <dt id="relay"><a class="permalink" href="#relay"><code class="Fl">-relay</code></a>
     <var class="Ar">url</var></dt>
   <dd>Play online through the relay at <var class="Ar">url</var>, which must run
@@ -120,6 +123,8 @@
   <dt id="Esc"><a class="permalink" href="#Esc"><code class="Ic">Esc</code></a></dt>
   <dd>Pause. On the pause menu, resume. Online there is no pause: it opens a
       menu while the map plays on.</dd>
+  <dt id="M"><a class="permalink" href="#M"><code class="Ic">M</code></a></dt>
+  <dd>Turn the sound off or on.</dd>
   <dt id="Ctrl-C"><a class="permalink" href="#Ctrl-C"><code class="Ic">Ctrl-C</code></a></dt>
   <dd>Quit at once.</dd>
 </dl>
@@ -221,7 +226,7 @@
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">December 1, 2026</td>
+    <td class="foot-date">December 2, 2026</td>
     <td class="foot-os">Ubuntu</td>
   </tr>
 </table>
