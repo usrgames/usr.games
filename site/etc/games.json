@@ -9,7 +9,7 @@
     },
     {
       "name": "merryround",
-      "players": "2p",
+      "players": "2p net",
       "blurb": "Five small games, and a round of three each day.",
       "version": "v0.3.0"
     },
