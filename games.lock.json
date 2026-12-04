@@ -11,13 +11,19 @@
   },
   "merryround": {
     "files": {
-      "merryround.6.html": "47d38fb18eea3830522daa7f792fa8ee9a7b4ba7e562a773dbb81169196d5954",
-      "merryround.gif": "b8fdaedf39024ef23e1712bd5dc842dc6d9df0b80e46994c28a06445473a61ee",
-      "merryround.png": "4594b9e2d2e0e99b9f5a7a727153b05ec9eaf82c77c973df70389e42cb78c999",
-      "merryround.wasm.gz": "1bce9619ae13442e912cf6b34542a750e7c1440ac7903df8ad1b0e8cc1ac9c9f",
+      "barrage.gif": "e1fe180ca39ea5699c47a35750aa740d67f8e3c99ba1e9f7cb44bc4d03b9e0d0",
+      "barrage.png": "a18b2f2777d1511cd64b143c88fc9c36d6e66d580904c9337628d20866c2322b",
+      "merryround.6.html": "43960ef2a2052066faa1e97d1c6043e679488991be1153d3bbaab6e14bdac353",
+      "merryround.gif": "4d64b2a72b0b9a057eef36b48745612d5516b517e24ab7328befc3fb91ad26db",
+      "merryround.png": "1410b34dc9ae358d978883bba52b16d84328921bcc7ec695e96c4d62c927a55c",
+      "merryround.wasm.gz": "2b9e0ff57a807ce054d46a7240c75332a7660cc82fea5905f8012ca74e78c7a1",
+      "ringroll.gif": "fa5a283c1971cbe3b7f71cd278cc458b836745be91a87a43148c9813e758a91c",
+      "ringroll.png": "5324fa38059a0956057d772739021d7da33ba80364f75e8ebcf67a8ae9411aca",
+      "round.gif": "2b02ff952cb07db2dc978ca09db42e2b4eaf8f25af5ad6f06684b8ecaebb40ad",
+      "round.png": "812ec58dfe4493a9f80100f95a2fa51f7e35ee4ca1192cd517d099f36c15ae5f",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.1.0"
+    "version": "v0.2.0"
   },
   "rustwake": {
     "files": {
@@ -31,8 +37,8 @@
   },
   "tty1": {
     "files": {
-      "tty1.1.html": "7939f9d6464cf586166a0f229259ad08e3dc94f71ca1fbd0a75caa05ec7350c4"
+      "tty1.1.html": "d3715b3ee0cee0b55fa423be1e049932af8e5c7d32a89879cb4a4262f70d1f1d"
     },
-    "version": "v0.7.2"
+    "version": "v0.8.0"
   }
 }

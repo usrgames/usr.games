@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of tty1(1): usr.games</title>
-<meta name="description" content="The manual page of tty1(1), as its release v0.7.2 ships it.">
+<meta name="description" content="The manual page of tty1(1), as its release v0.8.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">tty1(1)</h1>
-    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.7.2.</p>
+    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.8.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man tty1</p>
   <div class="manual">
@@ -78,24 +78,32 @@
 <dl class="Bl-tag">
   <dt id="tty1"><a class="permalink" href="#tty1"><b>tty1 ls</b></a></dt>
   <dd>Lists the games: how many play each, which are installed, and which have a
-      newer release. With no network it lists what is installed and says that it
-      could not ask.</dd>
+      newer release. A program that holds several games has a row for each of
+      them. Signed in, a row also shows today's best of its game, yours, and
+      your stamps, marks you earn once and keep: &#x25CF; for each you have and
+      &#x25CB; for each still to earn, in the order played, par and ace. With no
+      network it lists what is installed and says that it could not ask.</dd>
   <dt id="tty1~2"><a class="permalink" href="#tty1~2"><b>tty1 install
     </b><i>name</i></a></dt>
-  <dd>Brings the newest release of a game home. The release is checked first;
-      see <b>HOW A RELEASE IS CHECKED</b>.</dd>
+  <dd>Brings the newest release of a game home. A game that a program holds
+      brings the program home, and <b>tty1</b> keeps beside it which of its
+      games have rows, so that each starts by its name with no network. The
+      release is checked first; see <b>HOW A RELEASE IS CHECKED</b>.</dd>
   <dt id="tty1~3"><a class="permalink" href="#tty1~3"><b>tty1 update
     </b>[<i>name</i>]</a></dt>
-  <dd>Brings an installed game up to date. With no name it does so for every
-      installed game, and then for <b>tty1</b> itself, if a release built it. A
-      <b>tty1</b> built with <b>go install</b> is updated the same way it was
-      installed, and says so.</dd>
+  <dd>Brings an installed game up to date. A game that a program holds brings
+      the program up to date. With no name it does so for every installed game,
+      and then for <b>tty1</b> itself, if a release built it. A <b>tty1</b>
+      built with <b>go install</b> is updated the same way it was installed, and
+      says so.</dd>
   <dt id="tty1~4"><a class="permalink" href="#tty1~4"><b>tty1 run
     </b><i>name</i><b> [<i>argument</i> ...]</b></a></dt>
-  <dd>Starts an installed game and hands it the rest of the line. The game takes
-      the place of <b>tty1</b>, so it has the terminal to itself. Signed in, it
-      first asks the arcade for a token for playing, for 5 seconds at most, and
-      gives it to the game; without one, the game plays as a guest.</dd>
+  <dd>Starts an installed game and hands it the rest of the line. A game that a
+      program holds starts the program, opened at that game: its name is handed
+      last, after the rest of the line. The game takes the place of <b>tty1</b>,
+      so it has the terminal to itself. Signed in, it first asks the arcade for
+      a token for playing, for 5 seconds at most, and gives it to the game;
+      without one, the game plays as a guest.</dd>
   <dt id="tty1~5"><a class="permalink" href="#tty1~5"><b>tty1
     doctor</b></a></dt>
   <dd>Looks at the terminal it is running in and says what it found: whether the
@@ -105,7 +113,8 @@
   <dt id="tty1~6"><a class="permalink" href="#tty1~6"><b>tty1 man
     </b>[<i>name</i>]</a></dt>
   <dd>Shows the manual page of an installed game, with the <b>man</b>(1) of this
-      machine. With no name, or the name <b>tty1</b>, it shows this page.</dd>
+      machine. A game that a program holds is in the program's page. With no
+      name, or the name <b>tty1</b>, it shows this page.</dd>
   <dt id="tty1~7"><a class="permalink" href="#tty1~7"><b>tty1 login</b></a></dt>
   <dd>Signs you in to the arcade. It asks for your email and mails a code of six
       digits to it, good for 10 minutes and five tries; typed back, the code
@@ -203,7 +212,9 @@
 </dl>
 <p class="Pp">The list of games is not trusted. It says what to offer, and how
     old a release may be at least. Whatever name it is given, <b>tty1</b>
-    installs only what the studio signed under that exact name.</p>
+    installs only what the studio signed under that exact name. A row of the
+    list leads only to a program the list also gives; one that names another is
+    left out, and <b>tty1 ls</b> says which.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
@@ -214,7 +225,8 @@
       removes every game <b>tty1</b> installed.</dd>
   <dt><i>~/.local/share/tty1/games/name/</i></dt>
   <dd>An installed game: what its archive held, and the manifest that vouched
-      for it.</dd>
+      for it. For a program that holds several games, <i>rows.json</i> names
+      those of them that have rows.</dd>
   <dt><i>~/.local/share/tty1/session.json</i></dt>
   <dd>The session of whoever is signed in: the relay, the handle, and the token
       that stands for them there. It is written so that only you can read it,
