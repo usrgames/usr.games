@@ -1,17 +1,18 @@
 #!/bin/sh
 # Pins a release of one of the studio's programs on the site: its manual page, which the site
 # shows at /man/NAME, a game's recording, NAME.gif and its still NAME.png, which its screens
-# show, and a game's build for a web page, NAME.wasm.gz and its wasm_exec.js, which its page
-# plays. Run it after a release, from anywhere in the repository:
+# show, the recording of each game a program holds, ROW.gif and ROW.png, for that game's screens,
+# and a game's build for a web page, NAME.wasm.gz and its wasm_exec.js, which its page plays. Run
+# it after a release, from anywhere in the repository:
 #
 #   scripts/pin.sh rustwake v0.1.0
 #
 # It downloads the release's manifest and signature from GitHub and checks the signature with
 # ssh-keygen against site/etc/allowed_signers, then that the manifest is NAME's at VERSION, then
-# each file against the manifest. Only then does it put the page in man/, the recording in
-# site/media/NAME/, the build in site/play/NAME/VERSION/ and their hashes in games.lock.json, in
-# place of what was pinned for NAME before. On any failure it writes nothing. Then `make site`
-# writes the pages again.
+# each file against the manifest. Only then does it put the page in man/, each recording in
+# site/media/NAME/ or site/media/ROW/, the build in site/play/NAME/VERSION/ and their hashes in
+# games.lock.json, in place of what was pinned for NAME before. On any failure it writes nothing.
+# Then `make site` writes the pages again.
 #
 # PIN_RELEASES points it elsewhere, for its test. Nothing changes whose signature it accepts.
 
@@ -61,6 +62,15 @@ repo=$name
 if jq -e --arg n "$name" 'any(.[]; .name == $n)' games.json > /dev/null 2>&1; then
 	repo=$name.6
 fi
+# The games a program holds name it as their program in games.json, and its release carries a
+# recording for each.
+rows=$(jq -r --arg n "$name" '.[] | select(.program == $n and .name != $n) | .name' games.json) ||
+	fail "games.json could not be read, so nothing was pinned."
+for r in $rows; do
+	case $r in
+	'' | *[!a-z]*) fail "games.json names \"$r\" as a game of $name, which is not a name, so nothing was pinned." ;;
+	esac
+done
 releases=${PIN_RELEASES:-https://github.com/usrgames}
 at="${releases%/}/$repo/releases/download/$version"
 
@@ -87,21 +97,25 @@ sum() {
 }
 
 # where prints where the site keeps a file of a release at a version: a page in man/, which its
-# page on the site is made from, a recording where the site serves it, and a build at an address
-# that carries its version, so that a browser may keep it as long as it likes.
+# page on the site is made from, a recording where the site serves it, in the folder of the
+# program or the game it is of, and a build at an address that carries its version, so that a
+# browser may keep it as long as it likes.
 where() { # file, version
 	case $1 in
 	*.html) printf 'man/%s\n' "$1" ;;
 	"$name.wasm.gz" | wasm_exec.js) printf 'site/play/%s/%s/%s\n' "$name" "$2" "$1" ;;
-	*) printf 'site/media/%s/%s\n' "$name" "$1" ;;
+	*) printf 'site/media/%s/%s\n' "${1%%.*}" "$1" ;;
 	esac
 }
 
-case "$(sum "$name.gif"):$(sum "$name.png")" in
-:) files=$page ;;
-?*:?*) files="$page $name.gif $name.png" ;;
-*) fail "$name $version holds a recording without its still, or a still without its recording, so nothing was pinned." ;;
-esac
+files=$page
+for r in "$name" $rows; do
+	case "$(sum "$r.gif"):$(sum "$r.png")" in
+	:) ;;
+	?*:?*) files="$files $r.gif $r.png" ;;
+	*) fail "$name $version holds $r's recording without its still, or its still without the recording, so nothing was pinned." ;;
+	esac
+done
 case "$(sum "$name.wasm.gz"):$(sum wasm_exec.js)" in
 :) ;;
 ?*:?*) files="$files $name.wasm.gz wasm_exec.js" ;;

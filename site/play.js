@@ -9,7 +9,7 @@
   const screen = document.getElementById("play");
   const page = screen?.closest(".page");
   if (!page || !screen.dataset.game) return;
-  const { name, game, exec, player } = screen.dataset;
+  const { name, game, exec, player, open } = screen.dataset;
 
   // The games lay themselves out for the size they are given, which games.json sets for each: a
   // game whose drawing costs more for each cell plays smaller, and so faster. A cell is never
@@ -56,6 +56,11 @@
   show();
   addEventListener("resize", show);
 
+  // A game of a program that holds several plays in the program's build, opened at that game, and
+  // stays with it: the program takes the game's name as its argument, which wasm_exec.js hands it
+  // in argv, and glonk.js makes the Go that runs it. So the Go class is wrapped once it is loaded.
+  let opened = !open;
+
   const loaded = {};
   const load = (tag, props) => (loaded[props.src ?? props.href] ??= new Promise((ok, fail) => {
     document.head.append(el(tag, { ...props, onload: ok, onerror: () => fail(new Error("it could not be loaded")) }));
@@ -85,6 +90,11 @@
       await load("link", { rel: "stylesheet", href: player + "xterm.css" });
       for (const src of [player + "xterm.js", player + "addon-webgl.js", exec, player + "glonk.js"]) {
         await load("script", { src });
+      }
+      if (!opened) {
+        opened = true;
+        const Go = globalThis.Go;
+        globalThis.Go = class extends Go { constructor() { super(); this.argv = ["js", open]; } };
       }
       page.classList.add("playing");
       page.prepend(box, bar);

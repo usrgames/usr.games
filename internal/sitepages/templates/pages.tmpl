@@ -37,7 +37,7 @@
   {{template "games" .}}
 </nav>
 <main id="main" class="page">
-  <div class="att" id="play"{{with index .Play .Game.Name}} data-name="{{$.Game.Name}}" data-game="/play/{{$.Game.Name}}/{{.}}/{{$.Game.Name}}.wasm.gz" data-exec="/play/{{$.Game.Name}}/{{.}}/wasm_exec.js" data-player="{{$.Player}}" data-cols="{{index $.Game.PlaySize 0}}" data-rows="{{index $.Game.PlaySize 1}}"{{end}}><input type="checkbox" id="hold" class="hold">{{template "screen" .Game}}<label for="hold" class="hold">pause</label></div>
+  <div class="att" id="play"{{with index .Play .Game.Name}} data-name="{{$.Game.Name}}" data-game="/play/{{$.Game.Program}}/{{.}}/{{$.Game.Program}}.wasm.gz" data-exec="/play/{{$.Game.Program}}/{{.}}/wasm_exec.js"{{if ne $.Game.Program $.Game.Name}} data-open="{{$.Game.Name}}"{{end}} data-player="{{$.Player}}" data-cols="{{index $.Game.PlaySize 0}}" data-rows="{{index $.Game.PlaySize 1}}"{{end}}><input type="checkbox" id="hold" class="hold">{{template "screen" .Game}}<label for="hold" class="hold">pause</label></div>
   <div class="side">
     <div>
       <h1 class="title"><img src="/media/{{.Game.Name}}/name.svg" alt="{{.Game.Name}}(6)" width="{{namew .Game.Name 3}}" height="80"></h1>
@@ -47,7 +47,7 @@
     <section>
       <h2>Keys</h2>
       <dl class="keys">{{range .Game.Keys}}<dt>{{index . 0}}</dt><dd class="dim">{{index . 1}}</dd>{{end}}</dl>
-{{if index .Man .Game.Name}}      <p class="dim note">Every key and option is in <a href="/man/{{.Game.Name}}">its manual page</a>.</p>
+{{if index .Man .Game.Program}}      <p class="dim note">Every key and option is in <a href="/man/{{.Game.Program}}">its manual page</a>.</p>
 {{end}}    </section>
     <section>
       <h2>Take it home</h2>
@@ -59,6 +59,21 @@
       <p>{{range $i, $g := .Others}}{{if $i}}, {{end}}<a href="/{{$g.Name}}">{{$g.Name}}(6)</a>{{end}}</p>
     </section>
 {{end}}  </div>
+</main>
+{{template "foot" .}}{{end}}
+
+{{define "program"}}{{template "head" .}}<main id="main" class="doc">
+  <div>
+    <h1 class="title"><img src="/media/{{.Game.Name}}/name.svg" alt="{{.Game.Name}}(6)" width="{{namew .Game.Name 3}}" height="80"></h1>
+    <p class="about">{{.Game.About}}</p>
+    <p>Its rows: {{range $i, $g := .Rows}}{{if $i}}, {{end}}<a href="/{{$g.Name}}">{{$g.Name}}</a>{{end}}.</p>
+  </div>
+  <section>
+    <p>Install it once and all three are there:</p>
+    <p><span class="dim">$</span> tty1 install {{.Game.Name}}</p>
+    <p><span class="dim">$</span> tty1 man {{.Game.Name}}</p>
+{{if index .Man .Game.Name}}    <p class="dim note">Every key and option is in <a href="/man/{{.Game.Name}}">its manual page</a>.</p>
+{{end}}  </section>
 </main>
 {{template "foot" .}}{{end}}
 

@@ -176,7 +176,11 @@ func TestEveryLetterIsFiveBySeven(t *testing.T) {
 }
 
 func TestEveryNameCanBeDrawn(t *testing.T) {
-	for _, m := range games.Names(list(t)) {
+	var names []string
+	for _, g := range list(t) {
+		names = append(names, g.Name)
+	}
+	for _, m := range append(names, games.Tools...) {
 		if !Has(m + "(6)") {
 			t.Errorf("wanted a drawing for every letter of %q; add the missing ones to letters.go", m)
 		}

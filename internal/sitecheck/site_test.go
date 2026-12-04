@@ -83,7 +83,10 @@ func metas(page, name string) []string {
 // The tests below go over every page that is found. This one fails if a page was not.
 func TestTheSiteHasItsPages(t *testing.T) {
 	want := []string{"index.html", "404.html", "terminals.html", "plan.html", "privacy.html", "terms.html"}
-	for _, m := range games.Names(list(t)) {
+	for _, g := range list(t) {
+		want = append(want, g.Name+".html")
+	}
+	for _, m := range games.Tools {
 		want = append(want, m+".html")
 	}
 	for _, name := range want {
@@ -283,10 +286,21 @@ func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 }
 
 // A page that plays its game names the game's build, its wasm_exec.js and glonk's player, and
-// each has to be a file of the site, at the address that carries its version.
+// each has to be a file of the site, at the address that carries its version. A game of a program
+// that holds several plays in the program's build, opened at that game, and stays with it, so that
+// a page never reaches another game, nor a way to play that its policy refuses: play.js hands the
+// program the game's name, and the program shows that game alone (usrgames/merryround's
+// TestAPageOpenedAtAGameStaysWithIt).
 func TestAPageThatPlaysNamesFilesOfTheSite(t *testing.T) {
 	found := 0
-	data := regexp.MustCompile(` data-(game|exec|player)="([^"]*)"`)
+	data := regexp.MustCompile(` data-(game|exec|player|open)="([^"]*)"`)
+	entries := map[string]games.Game{}
+	for _, g := range list(t) {
+		entries[g.Name] = g
+	}
+	if !strings.Contains(read(t, "site", "play.js"), `this.argv = ["js", open]`) {
+		t.Error(`play.js: wanted it to hand the program the game it is opened at, data-open, as its argument: this.argv = ["js", open]`)
+	}
 	for _, name := range pages {
 		page := read(t, "site", name)
 		if !plays(page) {
@@ -296,6 +310,18 @@ func TestAPageThatPlaysNamesFilesOfTheSite(t *testing.T) {
 		got := map[string]string{}
 		for _, m := range data.FindAllStringSubmatch(page, -1) {
 			got[m[1]] = m[2]
+		}
+		g, ok := entries[strings.TrimSuffix(name, ".html")]
+		if !ok || len(games.RowsOf(list(t), g.Name)) != 0 {
+			t.Errorf("%s: plays, and is the page of no game of games.json", name)
+			continue
+		}
+		open := ""
+		if g.Program != g.Name {
+			open = g.Name
+		}
+		if got["open"] != open || !strings.HasPrefix(got["game"], "/play/"+g.Program+"/") || !strings.HasSuffix(got["game"], "/"+g.Program+".wasm.gz") {
+			t.Errorf("%s: wanted %s's build, opened at %q, got the build %q opened at %q", name, g.Program, open, got["game"], got["open"])
 		}
 		if !regexp.MustCompile(` data-cols="[0-9]+" data-rows="[0-9]+"`).MatchString(page) {
 			t.Errorf("%s: wanted the size the game plays at, data-cols and data-rows", name)
@@ -708,9 +734,10 @@ func TestEveryPageNamesTheFeed(t *testing.T) {
 }
 
 // The front page lists every game once, in a row and on a screen, and the line under the
-// listing counts them, so the line under the sign never has to.
+// listing counts them, so the line under the sign never has to. A program that holds several
+// games is not a row: its games are.
 func TestTheListingHoldsEveryGameAndCountsThem(t *testing.T) {
-	index, gs := read(t, "site", "index.html"), list(t)
+	index, gs := read(t, "site", "index.html"), games.Rows(list(t))
 	if got := strings.Count(index, `<a class="row"`); got != len(gs) {
 		t.Errorf("wanted %d rows in the listing, got %d", len(gs), got)
 	}
@@ -737,6 +764,31 @@ func TestTheListingHoldsEveryGameAndCountsThem(t *testing.T) {
 			t.Errorf("wanted the rows from A to Z, found %s out of place", g.Name)
 		}
 		last = i
+	}
+}
+
+// A program that holds several games has a short page of its own: it lists its games, each a link
+// to the game's page, says how to install it, and plays nothing, since each game plays in its own.
+func TestAProgramThatHoldsGamesHasAPageThatListsThem(t *testing.T) {
+	all := list(t)
+	for _, p := range games.Programs(all) {
+		held := games.RowsOf(all, p.Name)
+		if len(held) == 0 {
+			continue
+		}
+		page := read(t, "site", p.Name+".html")
+		if plays(page) || strings.Contains(page, `id="play"`) || strings.Contains(page, `class="screen"`) {
+			t.Errorf("%s.html: wanted a page with no screen, that plays nothing", p.Name)
+		}
+		var links []string
+		for _, g := range held {
+			links = append(links, `<a href="/`+g.Name+`">`+g.Name+`</a>`)
+		}
+		for _, want := range []string{"Its rows: " + strings.Join(links, ", ") + ".", "</span> tty1 install " + p.Name + "</p>"} {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s.html: wanted %s", p.Name, want)
+			}
+		}
 	}
 }
 
@@ -916,9 +968,10 @@ func TestTheRootVouchesForTheReleaseKey(t *testing.T) {
 	}
 }
 
-// tty1 reads this file to know which games there are. It holds each game of games.json once,
-// from A to Z, in a shape the launcher refuses if it does not know it, with the release the
-// site pins, older than which tty1 installs nothing.
+// tty1 reads this file to know which games there are. In games it holds each program of
+// games.json once, from A to Z, with the release the site pins, older than which tty1 installs
+// nothing, in the shape every released tty1 reads. In rows it holds each game of the floor once,
+// from A to Z, with the program it comes in, which games holds.
 func TestTheLauncherIsServedEveryGame(t *testing.T) {
 	var doc struct {
 		Schema int `json:"schema"`
@@ -928,15 +981,27 @@ func TestTheLauncherIsServedEveryGame(t *testing.T) {
 			Blurb   string `json:"blurb"`
 			Version string `json:"version"`
 		} `json:"games"`
+		Rows []struct {
+			Name    string `json:"name"`
+			Program string `json:"program"`
+			Players string `json:"players"`
+			Blurb   string `json:"blurb"`
+		} `json:"rows"`
 	}
 	if err := json.Unmarshal([]byte(read(t, "site", "etc", "games.json")), &doc); err != nil {
 		t.Fatalf("site/etc/games.json: %v", err)
 	}
-	want := games.ByName(list(t))
-	if doc.Schema != 1 || len(doc.Games) != len(want) {
-		t.Fatalf("site/etc/games.json: wanted schema 1 and %d games, got schema %d and %d", len(want), doc.Schema, len(doc.Games))
+	all := list(t)
+	want, rows := games.ByName(games.Programs(all)), games.ByName(games.Rows(all))
+	if doc.Schema != 1 || len(doc.Games) != len(want) || len(doc.Rows) != len(rows) {
+		t.Fatalf("site/etc/games.json: wanted schema 1, %d games and %d rows, got schema %d, %d and %d", len(want), len(rows), doc.Schema, len(doc.Games), len(doc.Rows))
 	}
-	pins, err := games.LoadLock(filepath.Join("..", "..", "games.lock.json"), games.Names(want))
+	for i, g := range rows {
+		if got := doc.Rows[i]; got.Name != g.Name || got.Program != g.Program || got.Players != g.Players || got.Blurb != g.Blurb {
+			t.Errorf("site/etc/games.json: wanted the row %s of %s (%s) at %d, as games.json has it, got %+v", g.Name, g.Program, g.Players, i, got)
+		}
+	}
+	pins, err := games.LoadLock(filepath.Join("..", "..", "games.lock.json"), all)
 	if err != nil {
 		t.Fatal(err)
 	}
