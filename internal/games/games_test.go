@@ -18,7 +18,7 @@ func row(name, program string) string {
 }
 
 // holder is an entry of games.json for a program that holds other games.
-const holder = `{"name": "merryround", "players": "2p", "blurb": "b", "about": "a"}`
+const holder = `{"name": "merryround", "players": "2p", "blurb": "b", "about": "a", "recording": "r"}`
 
 func load(t *testing.T, entries ...string) ([]Game, error) {
 	t.Helper()
@@ -77,10 +77,11 @@ func TestAListThatCannotBeMadeIntoPagesIsRefused(t *testing.T) {
 		refused string
 	}{
 		{"a program no entry is", []string{row("round", "merryround")}, `its program "merryround"`},
-		{"a program that is another's game", []string{`{"name": "fair", "players": "2p", "blurb": "b", "about": "a"}`, holder[:len(holder)-1] + `, "program": "fair"}`, row("round", "merryround")}, `its program "merryround"`},
+		{"a program that is another's game", []string{`{"name": "fair", "players": "2p", "blurb": "b", "about": "a", "recording": "r"}`, holder[:len(holder)-1] + `, "program": "fair"}`, row("round", "merryround")}, `its program "merryround"`},
 		{"a program with keys of its own", []string{holder[:len(holder)-1] + `, "keys": [["Space", "go"]]}`, row("round", "merryround")}, "merryround holds other games"},
-		{"a program with a recording of its own", []string{holder[:len(holder)-1] + `, "recording": "r"}`, row("round", "merryround")}, "merryround holds other games"},
-		{"a program with no about", []string{`{"name": "merryround", "players": "2p", "blurb": "b"}`, row("round", "merryround")}, "merryround holds other games"},
+		{"a program with facts of its own", []string{holder[:len(holder)-1] + `, "facts": "f"}`, row("round", "merryround")}, "merryround holds other games"},
+		{"a program with no recording", []string{`{"name": "merryround", "players": "2p", "blurb": "b", "about": "a"}`, row("round", "merryround")}, "merryround holds other games"},
+		{"a program with no about", []string{`{"name": "merryround", "players": "2p", "blurb": "b", "recording": "r"}`, row("round", "merryround")}, "merryround holds other games"},
 		{"a game with no recording", []string{holder, `{"name": "round", "program": "merryround", "players": "1p", "blurb": "b", "about": "a", "facts": "f", "keys": [["Space", "go"]]}`}, "round: a blurb"},
 		{"a game named as its program", []string{holder, row("round", "merryround"), row("merryround", "")}, `"merryround" is used twice`},
 	} {

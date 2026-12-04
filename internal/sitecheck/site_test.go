@@ -767,8 +767,9 @@ func TestTheListingHoldsEveryGameAndCountsThem(t *testing.T) {
 	}
 }
 
-// A program that holds several games has a short page of its own: it lists its games, each a link
-// to the game's page, says how to install it, and plays nothing, since each game plays in its own.
+// A program that holds several games has a short page of its own: it shows its own recording,
+// with the pause every moving screen has, lists its games, each a link to the game's page, says
+// how to install it, and plays nothing, since each game plays in its own.
 func TestAProgramThatHoldsGamesHasAPageThatListsThem(t *testing.T) {
 	all := list(t)
 	for _, p := range games.Programs(all) {
@@ -777,14 +778,17 @@ func TestAProgramThatHoldsGamesHasAPageThatListsThem(t *testing.T) {
 			continue
 		}
 		page := read(t, "site", p.Name+".html")
-		if plays(page) || strings.Contains(page, `id="play"`) || strings.Contains(page, `class="screen"`) {
-			t.Errorf("%s.html: wanted a page with no screen, that plays nothing", p.Name)
+		if plays(page) || strings.Contains(page, `id="play"`) {
+			t.Errorf("%s.html: wanted a page that plays nothing", p.Name)
 		}
 		var links []string
 		for _, g := range held {
 			links = append(links, `<a href="/`+g.Name+`">`+g.Name+`</a>`)
 		}
-		for _, want := range []string{"Its rows: " + strings.Join(links, ", ") + ".", "</span> tty1 install " + p.Name + "</p>"} {
+		for _, want := range []string{
+			`<img class="pic" src="/media/` + p.Name + `/` + p.Name + `.png"`, `<img class="pic moving" src="/media/` + p.Name + `/` + p.Name + `.gif"`, `<label for="hold" class="hold">pause</label>`,
+			"Its rows: " + strings.Join(links, ", ") + ".", "</span> tty1 install " + p.Name + "</p>",
+		} {
 			if !strings.Contains(page, want) {
 				t.Errorf("%s.html: wanted %s", p.Name, want)
 			}

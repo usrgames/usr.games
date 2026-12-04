@@ -62,18 +62,21 @@
 </main>
 {{template "foot" .}}{{end}}
 
-{{define "program"}}{{template "head" .}}<main id="main" class="doc">
-  <div>
-    <h1 class="title"><img src="/media/{{.Game.Name}}/name.svg" alt="{{.Game.Name}}(6)" width="{{namew .Game.Name 3}}" height="80"></h1>
-    <p class="about">{{.Game.About}}</p>
-    <p>Its rows: {{range $i, $g := .Rows}}{{if $i}}, {{end}}<a href="/{{$g.Name}}">{{$g.Name}}</a>{{end}}.</p>
+{{define "program"}}{{template "head" .}}<main id="main" class="page">
+  <div class="att"><input type="checkbox" id="hold" class="hold">{{template "screen" .Game}}<label for="hold" class="hold">pause</label></div>
+  <div class="side">
+    <div>
+      <h1 class="title"><img src="/media/{{.Game.Name}}/name.svg" alt="{{.Game.Name}}(6)" width="{{namew .Game.Name 3}}" height="80"></h1>
+      <p class="about">{{.Game.About}}</p>
+      <p>Its rows: {{range $i, $g := .Rows}}{{if $i}}, {{end}}<a href="/{{$g.Name}}">{{$g.Name}}</a>{{end}}.</p>
+    </div>
+    <section>
+      <p>Install it once and all three are there:</p>
+      <p><span class="dim">$</span> tty1 install {{.Game.Name}}</p>
+      <p><span class="dim">$</span> tty1 man {{.Game.Name}}</p>
+{{if index .Man .Game.Name}}      <p class="dim note">Every key and option is in <a href="/man/{{.Game.Name}}">its manual page</a>.</p>
+{{end}}    </section>
   </div>
-  <section>
-    <p>Install it once and all three are there:</p>
-    <p><span class="dim">$</span> tty1 install {{.Game.Name}}</p>
-    <p><span class="dim">$</span> tty1 man {{.Game.Name}}</p>
-{{if index .Man .Game.Name}}    <p class="dim note">Every key and option is in <a href="/man/{{.Game.Name}}">its manual page</a>.</p>
-{{end}}  </section>
 </main>
 {{template "foot" .}}{{end}}
 

@@ -3,7 +3,8 @@
 //
 // An entry is a row of the listing, a game with its own page, and most are a program too, released
 // on their own. A program that holds several games is an entry of its own that its games name as
-// their program: it is released and installed, and has a short page, but is not a row.
+// their program: it is released and installed, and has a short page that shows its recording,
+// but is not a row.
 package games
 
 import (
@@ -72,8 +73,8 @@ func Load(path string) ([]Game, error) {
 			return nil, fmt.Errorf("%s: %s: players is 1p, 2p, 2p net or net, got %q", path, g.Name, g.Players)
 		case g.Program != "" && g.Program != g.Name && !slices.ContainsFunc(list, func(p Game) bool { return p.Name == g.Program && (p.Program == "" || p.Program == p.Name) }):
 			return nil, fmt.Errorf("%s: %s: its program %q is not an entry that names no program of its own", path, g.Name, g.Program)
-		case holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Facts != "" || g.Recording != "" || len(g.Keys) != 0 || g.Cells != [2]int{}):
-			return nil, fmt.Errorf("%s: %s holds other games: it needs a blurb and an about, and has no facts, recording, keys or cells, which its games have", path, g.Name)
+		case holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Recording == "" || g.Facts != "" || len(g.Keys) != 0 || g.Cells != [2]int{}):
+			return nil, fmt.Errorf("%s: %s holds other games: it needs a blurb, an about and a recording, which its page shows, and has no facts, keys or cells, which its games have", path, g.Name)
 		case !holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Facts == "" || g.Recording == "" || len(g.Keys) == 0):
 			return nil, fmt.Errorf("%s: %s: a blurb, an about, facts, a recording and keys are all needed", path, g.Name)
 		case g.Cells != [2]int{} && (g.Cells[0] < 80 || g.Cells[0] > 240 || g.Cells[1] < 24 || g.Cells[1] > 80):
