@@ -228,9 +228,10 @@
       those of them that have rows.</dd>
   <dt><i>~/.local/share/tty1/session.json</i></dt>
   <dd>The session of whoever is signed in: the relay, the handle, and the token
-      that stands for them there. It is written so that only you can read it,
-      and <b>tty1</b> refuses one that is not yours or whose mode lets others
-      read it. <b>tty1 logout</b> removes it.</dd>
+      that stands for them there. It is written so that only you can read it.
+      <b>tty1 logout</b> removes it. <b>tty1</b> refuses one that is not yours
+      or whose mode lets others read it, in every command but <b>tty1
+      logout</b>, which ends its session and removes it all the same.</dd>
   <dt><i>~/.local/share/tty1/staging/</i></dt>
   <dd>A release while it is downloaded and checked. It is empty when <b>tty1</b>
       is not at work.</dd>

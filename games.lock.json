@@ -37,8 +37,8 @@
   },
   "tty1": {
     "files": {
-      "tty1.1.html": "d3715b3ee0cee0b55fa423be1e049932af8e5c7d32a89879cb4a4262f70d1f1d"
+      "tty1.1.html": "6efd678728030111798b106c4e6f8b2f5535c409cd2293bb3188bb2968ed3f63"
     },
-    "version": "v0.8.0"
+    "version": "v0.8.1"
   }
 }

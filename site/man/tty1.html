@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of tty1(1): usr.games</title>
-<meta name="description" content="The manual page of tty1(1), as its release v0.8.0 ships it.">
+<meta name="description" content="The manual page of tty1(1), as its release v0.8.1 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">tty1(1)</h1>
-    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.8.0.</p>
+    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.8.1.</p>
   </div>
   <p><span class="dim">$</span> tty1 man tty1</p>
   <div class="manual">
@@ -229,9 +229,10 @@
       those of them that have rows.</dd>
   <dt><i>~/.local/share/tty1/session.json</i></dt>
   <dd>The session of whoever is signed in: the relay, the handle, and the token
-      that stands for them there. It is written so that only you can read it,
-      and <b>tty1</b> refuses one that is not yours or whose mode lets others
-      read it. <b>tty1 logout</b> removes it.</dd>
+      that stands for them there. It is written so that only you can read it.
+      <b>tty1 logout</b> removes it. <b>tty1</b> refuses one that is not yours
+      or whose mode lets others read it, in every command but <b>tty1
+      logout</b>, which ends its session and removes it all the same.</dd>
   <dt><i>~/.local/share/tty1/staging/</i></dt>
   <dd>A release while it is downloaded and checked. It is empty when <b>tty1</b>
       is not at work.</dd>
