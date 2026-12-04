@@ -5,14 +5,13 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>merryround(6): usr.games</title>
-<meta name="description" content="Four small games, and a round of three each day.">
+<meta name="description" content="Five small games, and a round of three each day.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script src="/play.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -20,31 +19,19 @@
 <header class="mast">
   <a class="sign" href="/"><img src="/sign.svg" alt="usr.games, the front page" width="720" height="80"></a>
 </header>
-<nav class="names" aria-label="The games">
-  <p class="dim">$ ls /usr/games</p>
-  <p class="cols"><a href="/breakshot">breakshot(6)</a><a href="/merryround" class="rev" aria-current="page">merryround(6)</a><a href="/rustwake">rustwake(6)</a></p>
-</nav>
 <main id="main" class="page">
-  <div class="att" id="play" data-name="merryround" data-game="/play/merryround/v0.1.0/merryround.wasm.gz" data-exec="/play/merryround/v0.1.0/wasm_exec.js" data-player="/play/glonk/v0.16.3/" data-cols="160" data-rows="53"><input type="checkbox" id="hold" class="hold"><div class="screen"><img class="pic" src="/media/merryround/merryround.png" alt="A small carousel turns to each of four games, and each one&#39;s title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe&#39;s dial turning, and balls rolling up a lane into rings." width="660" height="336"><img class="pic moving" src="/media/merryround/merryround.gif" alt="" width="660" height="336" loading="lazy"></div><label for="hold" class="hold">pause</label></div>
+  <div class="att"><input type="checkbox" id="hold" class="hold"><div class="screen"><img class="pic" src="/media/merryround/merryround.png" alt="A small carousel turns to each of four games, and each one&#39;s title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe&#39;s dial turning, and balls rolling up a lane into rings." width="660" height="336"><img class="pic moving" src="/media/merryround/merryround.gif" alt="" width="660" height="336" loading="lazy"></div><label for="hold" class="hold">pause</label></div>
   <div class="side">
     <div>
       <h1 class="title"><img src="/media/merryround/name.svg" alt="merryround(6)" width="780" height="80"></h1>
-      <p class="about">Four small games in one program. The round is three of them, a minute each, the same for everyone each day, with one score to share. ringroll is nine balls up a lane, alone or with a friend at one keyboard.</p>
-      <p class="dim">The round changes at midnight UTC. Signed in from tty1, your first round of the day goes on the day&#39;s board.</p>
+      <p class="about">One program, five small games. fuse, silt and tumbler make up the round; ringroll and barrage stand alone.</p>
+      <p>Its rows: <a href="/round">round</a>, <a href="/ringroll">ringroll</a>, <a href="/barrage">barrage</a>.</p>
     </div>
     <section>
-      <h2>Keys</h2>
-      <dl class="keys"><dt>Up Down</dt><dd class="dim">choose</dd><dt>Enter</dt><dd class="dim">play</dd><dt>Arrows</dt><dd class="dim">move, aim</dd><dt>Space</dt><dd class="dim">act</dd><dt>M</dt><dd class="dim">sound</dd><dt>Esc</dt><dd class="dim">back</dd></dl>
-      <p class="dim note">Every key and option is in <a href="/man/merryround">its manual page</a>.</p>
-    </section>
-    <section>
-      <h2>Take it home</h2>
+      <p>Install it once and all three are there:</p>
       <p><span class="dim">$</span> tty1 install merryround</p>
       <p><span class="dim">$</span> tty1 man merryround</p>
-    </section>
-    <section>
-      <h2>See also</h2>
-      <p><a href="/breakshot">breakshot(6)</a>, <a href="/rustwake">rustwake(6)</a></p>
+      <p class="dim note">Every key and option is in <a href="/man/merryround">its manual page</a>.</p>
     </section>
   </div>
 </main>

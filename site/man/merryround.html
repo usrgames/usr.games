@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of merryround(6): usr.games</title>
-<meta name="description" content="The manual page of merryround(6), as its release v0.1.0 ships it.">
+<meta name="description" content="The manual page of merryround(6), as its release v0.2.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,13 +22,13 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">merryround(6)</h1>
-    <p class="about">The manual page that comes home with <a href="/merryround">merryround</a> v0.1.0.</p>
+    <p class="about">The manual page that comes home with <a href="/merryround">merryround</a> v0.2.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man merryround</p>
   <div class="manual">
 <section class="Sh">
 <h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
-<p class="Pp"><code class="Nm">merryround</code> &#x2014; <span class="Nd">four
+<p class="Pp"><code class="Nm">merryround</code> &#x2014; <span class="Nd">five
     small games and a daily round, in the terminal</span></p>
 </section>
 <section class="Sh">
@@ -36,16 +36,19 @@
 <table class="Nm">
   <tr>
     <td><code class="Nm">merryround</code></td>
-    <td>[<code class="Fl">-mute</code>] [<code class="Fl">-version</code>]</td>
+    <td>[<code class="Fl">-mute</code>] [<code class="Fl">-version</code>]
+      [<var class="Ar">game</var>]</td>
   </tr>
 </table>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
-<p class="Pp"><code class="Nm">merryround</code> is four small games in one
+<p class="Pp"><code class="Nm">merryround</code> is five small games in one
     program. The round is three of them, a minute each, the same for everyone
     each day, with one score to share. ringroll is nine balls up a lane, alone
-    or with a friend at one keyboard.</p>
+    or with a friend at one keyboard. barrage is five targets over crumbling
+    hills, in the fewest shells, alone, against the computer or with a friend at
+    one keyboard.</p>
 <p class="Pp">The round changes at midnight UTC. Signed in from tty1, your first
     round of the day goes on the day's board.</p>
 <p class="Pp">It needs a terminal of at least 80 columns by 24 rows. In a
@@ -63,6 +66,8 @@
   <dd>open the safe by ear</dd>
   <dt>ringroll</dt>
   <dd>nine balls up the lane, into the rings</dd>
+  <dt>barrage</dt>
+  <dd>five targets over the hills, fewest shells</dd>
   <dt>boards</dt>
   <dd>today's best</dd>
 </dl>
@@ -70,6 +75,9 @@
     it, its name stands for a second, and two lines say how to play.
     <code class="Ic">Enter</code> plays it, and <code class="Ic">Esc</code> goes
     back to the menu.</p>
+<p class="Pp">Given <var class="Ar">game</var>, the round or a game by name, as
+    in &#x2018;<code class="Li">merryround ringroll</code>&#x2019;, it opens on
+    that card, and <code class="Ic">Esc</code> there goes to the menu.</p>
 <p class="Pp">The options are as follows:</p>
 <dl class="Bl-tag">
   <dt id="mute"><a class="permalink" href="#mute"><code class="Fl">-mute</code></a></dt>
@@ -116,6 +124,12 @@
   <dt>ringroll</dt>
   <dd>Roll nine balls up the lane. Stop one in a ring to score its number. Bank
       off the rails to reach the rings behind the walls.</dd>
+  <dt>barrage</dt>
+  <dd>Set the angle and power, mind the wind, and fire. Five targets, fewest
+      shells. The hills crumble where a shell lands: dig a target out, or drop
+      two at once. A target goes down when a shell bursts beside it, or once it
+      has fallen three cells. Each shell has a wind of its own, shown before you
+      fire. You have twelve shells.</dd>
 </dl>
 <p class="Pp">Played from the menu, fuse, silt and tumbler deal a new puzzle
     each go, so the day's round stays unseen until you play it. ringroll's card
@@ -129,6 +143,20 @@
   <dt>two players</dt>
   <dd>Nine balls each, by turns, at one keyboard.</dd>
 </dl>
+<p class="Pp">barrage's card offers three ways to play:</p>
+<dl class="Bl-tag">
+  <dt>the day's targets</dt>
+  <dd>The same range for everyone each day. Signed in from tty1, your best of
+      the day goes on its board, the fewest shells. Only a clear goes on the
+      board.</dd>
+  <dt>against the computer</dt>
+  <dd>You and the computer by turns, twelve shells each, on a new range each
+    go.</dd>
+  <dt>two players</dt>
+  <dd>Twelve shells each, by turns, at one keyboard, on a new range each
+    go.</dd>
+</dl>
+<p class="Pp">In both matches, whoever brings down more targets wins.</p>
 <p class="Pp">Once a game played from the menu ends,
     <code class="Ic">Enter</code> plays it again, and
     <code class="Ic">Esc</code> goes back to the menu.
@@ -140,10 +168,14 @@
   and signing in</a></h3>
 <p class="Pp">Started by <code class="Ic">tty1 run merryround</code> after
     <code class="Ic">tty1 login</code>, <code class="Nm">merryround</code> posts
-    your round, and your runs of the day's lane, to the arcade, which plays each
-    one again to score it. The end card shows the day's board, and boards shows
-    today's best of both. Neither earns tickets yet. Signed out, the end card
-    says how to sign in, and nothing is posted.</p>
+    your round, your runs of the day's lane and your clears of the day's targets
+    to the arcade, which plays each one again to score it. The end card shows
+    the day's board, and boards shows today's best of each. None earns tickets
+    yet. Signed out, the end card says how to sign in, and nothing is
+  posted.</p>
+<p class="Pp">Signed in, each menu row with a board ends with the stamps it has,
+    in the order played, par, ace, each filled once you earn it, and the end
+    card names a new one.</p>
 <p class="Pp">In a web page it is the same program, played as a guest: it posts
     nothing, and its boards say they are for players signed in from tty1.</p>
 </section>
@@ -154,7 +186,7 @@
     sound / Esc back</p>
 <p class="Pp">Each screen shows its own keys at its foot:</p>
 <dl class="Bl-tag">
-  <dt>the menu and ringroll's card</dt>
+  <dt>the menu, and the cards of ringroll and barrage</dt>
   <dd>Up Down choose / Enter play / M sound / Esc back</dd>
   <dt>a title card</dt>
   <dd>Enter play / Esc back</dd>
@@ -179,10 +211,19 @@
       <li>Space next ball</li>
     </ul>
   </dd>
+  <dt>barrage</dt>
+  <dd>
+    <ul class="Bl-item Bl-compact">
+      <li>Left Right angle / Up Down power / Space fire / Esc leave</li>
+      <li>Space skip ahead</li>
+    </ul>
+  </dd>
   <dt>a game's end card</dt>
   <dd>Enter play again / Esc back</dd>
-  <dt>the round's end card and the boards</dt>
+  <dt>the round's end card</dt>
   <dd>Esc back</dd>
+  <dt>the boards</dt>
+  <dd>Left Right more boards / Esc back</dd>
 </dl>
 </section>
 <section class="Sh">
@@ -192,8 +233,9 @@
 <dl class="Bl-tag">
   <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><code class="Ev">TTY1_PLAY</code></a></dt>
   <dd>A token for playing. With it <code class="Nm">merryround</code> posts your
-      round and your runs of the day's lane, and reads the day's boards, as you,
-      and does nothing else.</dd>
+      round, your runs of the day's lane and your clears of the day's targets,
+      and reads the day's boards and your stamps, as you, and does nothing
+    else.</dd>
   <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><code class="Ev">TTY1_RELAY</code></a></dt>
   <dd>The relay that token is good at. The token goes to an https address only,
       or to this machine.</dd>

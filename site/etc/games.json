@@ -10,8 +10,8 @@
     {
       "name": "merryround",
       "players": "2p",
-      "blurb": "Four small games, and a round of three each day.",
-      "version": "v0.1.0"
+      "blurb": "Five small games, and a round of three each day.",
+      "version": "v0.2.0"
     },
     {
       "name": "rustwake",
@@ -22,16 +22,28 @@
   ],
   "rows": [
     {
+      "name": "barrage",
+      "program": "merryround",
+      "players": "2p",
+      "blurb": "Five targets over crumbling hills, in the fewest shells."
+    },
+    {
       "name": "breakshot",
       "program": "breakshot",
       "players": "2p net",
       "blurb": "Eight-ball pool, alone or online."
     },
     {
-      "name": "merryround",
+      "name": "ringroll",
       "program": "merryround",
       "players": "2p",
-      "blurb": "Four small games, and a round of three each day."
+      "blurb": "Nine balls up a lane into the rings, alone or at one keyboard."
+    },
+    {
+      "name": "round",
+      "program": "merryround",
+      "players": "1p",
+      "blurb": "Three small games a day, the same for everyone, and one score to share."
     },
     {
       "name": "rustwake",

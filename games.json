@@ -20,10 +20,38 @@
   {
     "name": "merryround",
     "players": "2p",
-    "blurb": "Four small games, and a round of three each day.",
-    "about": "Four small games in one program. The round is three of them, a minute each, the same for everyone each day, with one score to share. ringroll is nine balls up a lane, alone or with a friend at one keyboard.",
+    "blurb": "Five small games, and a round of three each day.",
+    "about": "One program, five small games. fuse, silt and tumbler make up the round; ringroll and barrage stand alone.",
+    "recording": "A small carousel turns to each of four games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, and balls rolling up a lane into rings."
+  },
+  {
+    "name": "round",
+    "program": "merryround",
+    "players": "1p",
+    "blurb": "Three small games a day, the same for everyone, and one score to share.",
+    "about": "fuse, silt and tumbler, a minute each, one after another in an order drawn from the day. Each scores up to 100, and the round scores their average, in one line to share.",
     "facts": "The round changes at midnight UTC. Signed in from tty1, your first round of the day goes on the day's board.",
-    "recording": "A small carousel turns to each of four games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, and balls rolling up a lane into rings.",
-    "keys": [["Up Down", "choose"], ["Enter", "play"], ["Arrows", "move, aim"], ["Space", "act"], ["M", "sound"], ["Esc", "back"]]
+    "recording": "The round's three title cards in turn, each game playing itself behind its name: a spark running along a fuse, sand pouring past pegs into bins, and a safe's dial turning.",
+    "keys": [["Enter", "play"], ["Arrows", "move"], ["Space", "act"], ["M", "sound"], ["Esc", "back"]]
+  },
+  {
+    "name": "ringroll",
+    "program": "merryround",
+    "players": "2p",
+    "blurb": "Nine balls up a lane into the rings, alone or at one keyboard.",
+    "about": "Roll nine balls up the lane, and stop each in a ring to score its number. Bank off the rails to reach the rings behind the walls. Play the day's lane, a new lane alone, or nine balls each by turns at one keyboard.",
+    "facts": "The day's lane is the same for everyone. Signed in from tty1, your best of the day goes on its board.",
+    "recording": "ringroll playing itself on its title card: blue balls roll up a wooden lane under a striped awning, and one stops in a ring for 10 points.",
+    "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "place the ball, then aim"], ["Space", "next step, then roll"], ["M", "sound"], ["Esc", "back"]]
+  },
+  {
+    "name": "barrage",
+    "program": "merryround",
+    "players": "2p",
+    "blurb": "Five targets over crumbling hills, in the fewest shells.",
+    "about": "Set the angle and the power, mind the wind, and fire. Five targets, fewest shells. The hills crumble where a shell lands: dig a target out, or drop two at once.",
+    "facts": "Play the day's targets, against the computer, or two players at one keyboard. Only a clear goes on the board.",
+    "recording": "barrage playing itself on its title card: three shells arc over the hills at night, and the third digs under a ridge and drops two tin targets.",
+    "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "angle"], ["Space", "fire"], ["M", "sound"], ["Esc", "leave"]]
   }
 ]
