@@ -15,6 +15,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/usrgames/usr.games/internal/games"
 )
 
 // The releases the tests read, kept here because the repositories of the games and of the arcade
@@ -175,6 +177,123 @@ func TestThePinScript(t *testing.T) {
 			newPin(t, "{}\n").refused("", args...)
 		})
 	}
+}
+
+// A program that holds several games ships a recording of each beside its own, in the manifest
+// the studio signs. No release of the studio's has one yet, so the release here is made up and
+// signed with a key made for the test, which the trial trusts in place of the studio's root.
+func TestThePinScriptTakesTheRecordingOfEachGameAProgramHolds(t *testing.T) {
+	const version = "v0.2.0"
+	list := `[{"name": "rustwake"}, {"name": "merryround"}, {"name": "round", "program": "merryround"}, {"name": "ringroll", "program": "merryround"}]`
+	release := func() map[string]string {
+		return map[string]string{
+			"merryround.6.html": "the page", "merryround.gif": "GIF89a merryround", "merryround.png": "PNG merryround",
+			"round.gif": "GIF89a round", "round.png": "PNG round", "ringroll.gif": "GIF89a ringroll", "ringroll.png": "PNG ringroll",
+			"tumbler.gif": "GIF89a of a game games.json does not name", "tumbler.png": "PNG tumbler",
+			"merryround.wasm.gz": "the build", "wasm_exec.js": "its runtime", "merryround_linux_arm64.tar.gz": "an archive",
+		}
+	}
+	trial := func(t *testing.T, lock string) *pinTrial {
+		p := newPin(t, lock)
+		write(t, filepath.Join(p.root, "games.json"), []byte(list), 0o644)
+		return p
+	}
+
+	t.Run("it pins each game's recording beside the program's, in the game's folder", func(t *testing.T) {
+		p := trial(t, `{"merryround": {"files": {"merryround.6.html": "`+strings.Repeat("a", 64)+`", "fuse.gif": "`+strings.Repeat("b", 64)+`", "fuse.png": "`+strings.Repeat("c", 64)+`"}, "version": "v0.1.0"}}`+"\n")
+		for path, text := range map[string]string{
+			"man/merryround.6.html": "older", "site/media/fuse/fuse.gif": "an older game's recording", "site/media/fuse/fuse.png": "its still",
+			"site/media/round/name.svg": "the name",
+		} {
+			write(t, filepath.Join(p.root, filepath.FromSlash(path)), []byte(text), 0o644)
+		}
+		files := release()
+		p.signed("merryround", version, files)
+		p.pinned("merryround", version)
+		want := map[string]string{"site/media/round/name.svg": "the name"}
+		for _, f := range []string{"merryround.6.html", "merryround.gif", "merryround.png", "round.gif", "round.png", "ringroll.gif", "ringroll.png", "merryround.wasm.gz", "wasm_exec.js"} {
+			want[games.Path("merryround", version, f)] = files[f]
+		}
+		if got := p.files(); !maps.Equal(got, want) {
+			t.Errorf("wanted %v, got %v", slices.Sorted(maps.Keys(want)), slices.Sorted(maps.Keys(got)))
+		}
+		for _, f := range []string{"site/media/round/round.gif", "site/media/ringroll/ringroll.png"} {
+			if _, ok := want[f]; !ok {
+				t.Errorf("wanted %s, where a game's screens look for its recording", f)
+			}
+		}
+		pins := p.lock()
+		if len(pins) != 1 || pins["merryround"].Version != version || len(pins["merryround"].Files) != 9 {
+			t.Errorf("wanted games.lock.json to name merryround's nine files at %s, got %v", version, pins)
+		}
+		for f, sum := range pins["merryround"].Files {
+			if got := sha256.Sum256([]byte(files[f])); hex.EncodeToString(got[:]) != sum {
+				t.Errorf("games.lock.json: %s: wanted the hash the manifest gives, got %s", f, sum)
+			}
+		}
+	})
+
+	t.Run("a game's recording other than the one signed for", func(t *testing.T) {
+		p := trial(t, "{}\n")
+		spoil(t, filepath.Join(p.signed("merryround", version, release()), "round.gif"))
+		p.refused("The round.gif downloaded is not the one the studio signed for", "merryround", version)
+	})
+
+	t.Run("a game's recording without its still", func(t *testing.T) {
+		p := trial(t, "{}\n")
+		files := release()
+		delete(files, "ringroll.png")
+		p.signed("merryround", version, files)
+		p.refused("holds ringroll's recording without its still", "merryround", version)
+	})
+
+	t.Run("a game whose name is a path", func(t *testing.T) {
+		p := trial(t, "{}\n")
+		write(t, filepath.Join(p.root, "games.json"), []byte(`[{"name": "merryround"}, {"name": "../round", "program": "merryround"}]`), 0o644)
+		p.signed("merryround", version, release())
+		p.refused(`names "../round" as a game of merryround`, "merryround", version)
+	})
+}
+
+// signed puts a release of name at version, made of files, where the script asks for it, with a
+// manifest signed by a key made here, which the trial's allowed_signers then names in place of
+// the studio's root. It returns the release's folder.
+func (p *pinTrial) signed(name, version string, files map[string]string) string {
+	p.t.Helper()
+	dir := filepath.Join(p.tree, name+".6", "releases", "download", version)
+	type file struct {
+		Name   string `json:"name"`
+		Size   int    `json:"size"`
+		SHA256 string `json:"sha256"`
+	}
+	m := struct {
+		Schema  int    `json:"schema"`
+		Name    string `json:"name"`
+		Version string `json:"version"`
+		Files   []file `json:"files"`
+	}{Schema: 1, Name: name, Version: version}
+	for _, f := range slices.Sorted(maps.Keys(files)) {
+		sum := sha256.Sum256([]byte(files[f]))
+		m.Files = append(m.Files, file{f, len(files[f]), hex.EncodeToString(sum[:])})
+		write(p.t, filepath.Join(dir, f), []byte(files[f]), 0o644)
+	}
+	manifest, err := json.Marshal(m)
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	write(p.t, filepath.Join(dir, "manifest.json"), manifest, 0o644)
+	key := filepath.Join(p.t.TempDir(), "key")
+	for _, args := range [][]string{
+		{"-q", "-t", "ed25519", "-N", "", "-C", "", "-f", key},
+		{"-Y", "sign", "-f", key, "-n", "release@usr.games", filepath.Join(dir, "manifest.json")},
+	} {
+		if out, err := exec.Command("ssh-keygen", args...).CombinedOutput(); err != nil {
+			p.t.Fatalf("ssh-keygen %s: %v: %s", strings.Join(args, " "), err, out)
+		}
+	}
+	signer := `release@usr.games namespaces="release@usr.games" ` + string(readFile(p.t, key+".pub"))
+	write(p.t, filepath.Join(p.root, "site", "etc", "allowed_signers"), []byte(signer), 0o644)
+	return dir
 }
 
 // pin is one program's entry in games.lock.json.

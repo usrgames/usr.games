@@ -6,10 +6,10 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 
 | Path | What |
 |---|---|
-| `games.json` | The one list of games. The pages, the drawn names and the import tags are all made from it. |
+| `games.json` | The one list of games. The pages, the drawn names and the import tags are all made from it. A game that comes in a program holding several names it as its `program`, and that program has an entry of its own. |
 | `games.lock.json` | The release of each program the site pins, with the hash of each of its files the site uses. Written by `scripts/pin.sh`. |
 | `man/` | The manual page of each pinned release, byte for byte as the release ships it. The pages at `/man/<name>` are made from them. Written by `scripts/pin.sh`. |
-| `site/media/<game>/<game>.gif`, `.png` | A game's recording and its still, byte for byte as its release ships them. Its screens show them. Written by `scripts/pin.sh`. |
+| `site/media/<game>/<game>.gif`, `.png` | A game's recording and its still, byte for byte as its release ships them: a program that holds several games ships one for each. Its screens show them. Written by `scripts/pin.sh`. |
 | `site/play/<game>/<version>/` | A game's build for a web page and the `wasm_exec.js` of the Go that built it, byte for byte as its release ships them, at an address that carries the version. Written by `scripts/pin.sh`. |
 | `scripts/pin.sh` | Pins a release: it checks the studio's signature on the release's manifest and each file against it, then writes the manual page, a game's recording, its build for a web page and their hashes. CI tries it against the latest real releases, and against copies spoiled in each way it must refuse. |
 | `site/play/glonk/<version>/` | glonk's player, from that tag of glonk: `glonk.js`, which starts a game in a page, and xterm.js, its WebGL addon and its stylesheet, which draw it, with their licences. Written by `scripts/player.sh`. |
@@ -24,7 +24,7 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 | `internal/sitecheck` | Tests of the finished site: tags, links, nothing loaded from elsewhere. |
 | `BRAND.md` | The brand's facts. |
 | `KEYS.md` | What signs a release, how to check one, and how a key is renewed or replaced. |
-| `site/etc/games.json` | The list of games as the launcher, `tty1`, reads it. A made file, written from `games.json`. |
+| `site/etc/games.json` | The list of games as the launcher, `tty1`, reads it: `games`, the programs it installs, and `rows`, the games of the floor, each with its program. A made file, written from `games.json`. |
 | `site/etc/allowed_signers`, `site/etc/release-cert.pub` | The root's public key, and the certificate in which it vouches for the key that signs releases. A test holds the two together. |
 | `site/install.sh` | The installer the front page's line pipes to `sh`. It keeps `tty1` only once the studio's signature on it checks out, with the root's key written into it; a test holds that key to `allowed_signers`. Written by hand. CI tries it on macOS and Linux against the latest release, and against copies spoiled in each way it must refuse. |
 
@@ -37,6 +37,8 @@ make lint    # staticcheck, pinned; it needs the network the first time
 ```
 
 To add a game, once its first release with a recording is out: add its entry to `games.json`, with a `recording` that says what the recording shows for anyone who cannot see it, pin the release with `scripts/pin.sh NAME VERSION`, run `make site`, and commit what it wrote. A game is listed only once its recording is pinned, since its screens show nothing else.
+
+A program that holds several games has an entry with its `players`, a `blurb` and an `about`, and each of its games an entry of its own that names it as its `program`. Its release carries a recording for each game, `ROW.gif` and `ROW.png`, which `scripts/pin.sh` takes beside the program's. Each game's page plays the program's build opened at that game, and the program's own page lists its games and plays nothing.
 
 After a release of a game or of `tty1`, pin it, so that the site shows the manual page the release ships, and a game's recording and its build for a web page:
 

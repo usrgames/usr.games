@@ -11,7 +11,7 @@ import (
 // site cannot use, or names it wrongly, is refused before anything is made from it.
 func TestTheLockHoldsOnlyWhatTheSiteUses(t *testing.T) {
 	hash := strings.Repeat("a", 64)
-	names := []string{"rustwake", "tty1"}
+	list := []Game{{Name: "rustwake", Program: "rustwake"}, {Name: "merryround", Program: "merryround"}, {Name: "round", Program: "merryround"}}
 	for _, c := range []struct {
 		what, lock, refused string
 	}{
@@ -25,6 +25,10 @@ func TestTheLockHoldsOnlyWhatTheSiteUses(t *testing.T) {
 		{"a build with no wasm_exec.js", `{"rustwake": {"files": {"rustwake.6.html": "` + hash + `", "rustwake.wasm.gz": "` + hash + `"}, "version": "v0.1.0"}}`, "got one of them"},
 		{"a wasm_exec.js with no build", `{"rustwake": {"files": {"rustwake.6.html": "` + hash + `", "wasm_exec.js": "` + hash + `"}, "version": "v0.1.0"}}`, "got one of them"},
 		{"another game's recording", `{"rustwake": {"files": {"rustwake.6.html": "` + hash + `", "tty1.gif": "` + hash + `", "tty1.png": "` + hash + `"}, "version": "v0.1.0"}}`, "has no use for"},
+		{"a recording of each game it holds", `{"merryround": {"files": {"merryround.6.html": "` + hash + `", "merryround.gif": "` + hash + `", "merryround.png": "` + hash + `", "round.gif": "` + hash + `", "round.png": "` + hash + `"}, "version": "v0.2.0"}}`, ""},
+		{"a game's recording with no still", `{"merryround": {"files": {"merryround.6.html": "` + hash + `", "round.gif": "` + hash + `"}, "version": "v0.2.0"}}`, "both round.gif and its still"},
+		{"a recording of a game another program holds", `{"rustwake": {"files": {"rustwake.6.html": "` + hash + `", "round.gif": "` + hash + `", "round.png": "` + hash + `"}, "version": "v0.1.0"}}`, "has no use for"},
+		{"a game pinned apart from its program", `{"round": {"files": {"round.6.html": "` + hash + `"}, "version": "v0.1.0"}}`, `"round" is neither`},
 		{"a program the site does not list", `{"pong": {"files": {"pong.6.html": "` + hash + `"}, "version": "v0.1.0"}}`, `"pong" is neither`},
 		{"a version with a suffix", `{"rustwake": {"files": {"rustwake.6.html": "` + hash + `"}, "version": "v0.1.0-rc.1"}}`, "wanted a version"},
 		{"no manual page", `{"rustwake": {"files": {}, "version": "v0.1.0"}}`, "wanted one manual page, got 0"},
@@ -39,7 +43,7 @@ func TestTheLockHoldsOnlyWhatTheSiteUses(t *testing.T) {
 			if err := os.WriteFile(path, []byte(c.lock), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			pins, err := LoadLock(path, names)
+			pins, err := LoadLock(path, list)
 			switch {
 			case c.refused == "" && err != nil:
 				t.Fatalf("wanted it read, got %v", err)
@@ -48,10 +52,6 @@ func TestTheLockHoldsOnlyWhatTheSiteUses(t *testing.T) {
 			case c.refused == "" && len(pins) == 1:
 				if file, sect := pins[0].Manual(); !strings.HasPrefix(file, pins[0].Name+"."+sect+".") {
 					t.Errorf("wanted the manual page and its section, got %q and %q", file, sect)
-				}
-				_, gif := pins[0].Files[pins[0].Name+".gif"]
-				if pins[0].Recorded() != gif {
-					t.Errorf("wanted Recorded to say %v", gif)
 				}
 				_, wasm := pins[0].Files[pins[0].Name+".wasm.gz"]
 				if pins[0].Playable() != wasm {

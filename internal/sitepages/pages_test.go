@@ -44,9 +44,10 @@ type page struct {
 	NoIndex  bool
 	Scripts  []string     // the scripts the page loads, each a file of the site
 	Count    string       // "3 games."
-	Games    []games.Game // A to Z, as a listing prints them
+	Games    []games.Game // the rows, A to Z, as a listing prints them
 	Game     *games.Game
 	Others   []games.Game
+	Rows     []games.Game      // on the page of a program that holds games, its games
 	Example  string            // a game to name in the launcher's examples
 	Notes    []plan.Note       // the devlog, newest first
 	Contact  template.HTML     // where the notices say to write
@@ -88,20 +89,21 @@ func manuals(t *testing.T, pins []games.Pin) []manual {
 	return out
 }
 
-// recordings returns the games with a recording on the site. A recording is served as its
-// release shipped it: each file has to match the lock's hash, and site/media may hold no
-// recording the lock does not name.
+// recordings returns the programs and the games with a recording on the site: a program's
+// release carries its own and one for each game it holds. A recording is served as its release
+// shipped it: each file has to match the lock's hash, and site/media may hold no recording the
+// lock does not name.
 func recordings(t *testing.T, pins []games.Pin) map[string]bool {
 	t.Helper()
 	out, named := map[string]bool{}, map[string]bool{}
 	for _, pin := range pins {
-		if !pin.Recorded() {
-			continue
-		}
-		out[pin.Name] = true
-		for _, file := range []string{pin.Name + ".gif", pin.Name + ".png"} {
-			pinned(t, pin, file)
-			named[games.Path(pin.Name, pin.Version, file)] = true
+		for file := range pin.Files {
+			// games.LoadLock lets a .gif in only with its .png.
+			if stem, ext, _ := strings.Cut(file, "."); ext == "gif" || ext == "png" {
+				pinned(t, pin, file)
+				named[games.Path(pin.Name, pin.Version, file)] = true
+				out[stem] = true
+			}
 		}
 	}
 	strays(t, named, "site/media/*/*.gif", "site/media/*/*.png")
@@ -280,11 +282,13 @@ func feed(t *testing.T, notes []plan.Note) string {
 	return xml.Header + string(out) + "\n"
 }
 
-// listing returns the list of games as tty1 reads it, at /etc/games.json: every game from A to
-// Z, with what a listing shows of it and the release the site pins. The launcher's `tty1 ls` is
-// this file, so a game is on the floor and in the launcher from the same line of games.json, and
-// tty1 refuses to install a release older than the pinned one (usrgames/tty1#16).
-func listing(t *testing.T, sorted []games.Game, pins []games.Pin) string {
+// listing returns the list of games as tty1 reads it, at /etc/games.json: in games every
+// program from A to Z, with what a listing shows of it and the release the site pins, as tty1
+// read it before rows; in rows every row from A to Z, as the floor lists them, with the program
+// it comes in, itself for a program that is one game. The launcher's `tty1 ls` is this file, so a
+// game is on the floor and in the launcher from the same line of games.json, and tty1 refuses to
+// install a release older than the pinned one (usrgames/tty1#16).
+func listing(t *testing.T, programs, rows []games.Game, pins []games.Pin) string {
 	t.Helper()
 	pinned := map[string]string{}
 	for _, p := range pins {
@@ -296,12 +300,22 @@ func listing(t *testing.T, sorted []games.Game, pins []games.Pin) string {
 		Blurb   string `json:"blurb"`
 		Version string `json:"version"`
 	}
+	type row struct {
+		Name    string `json:"name"`
+		Program string `json:"program"`
+		Players string `json:"players"`
+		Blurb   string `json:"blurb"`
+	}
 	doc := struct {
 		Schema int    `json:"schema"`
 		Games  []game `json:"games"`
+		Rows   []row  `json:"rows"`
 	}{Schema: 1}
-	for _, g := range sorted {
+	for _, g := range programs {
 		doc.Games = append(doc.Games, game{g.Name, g.Players, g.Blurb, pinned[g.Name]})
+	}
+	for _, g := range rows {
+		doc.Rows = append(doc.Rows, row{g.Name, g.Program, g.Players, g.Blurb})
 	}
 	out, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
@@ -331,25 +345,33 @@ func pages(t *testing.T) map[string]string {
 		t.Fatal(err)
 	}
 
-	names, sorted := games.Names(list), games.ByName(list)
-	count := fmt.Sprintf("%d games.", len(list))
-	if len(list) == 1 {
+	rows, programs := games.Rows(list), games.Programs(list)
+	sorted := games.ByName(rows)
+	count := fmt.Sprintf("%d games.", len(rows))
+	if len(rows) == 1 {
 		count = "1 game."
 	}
-	pins, err := games.LoadLock(root("games.lock.json"), names)
+	pins, err := games.LoadLock(root("games.lock.json"), list)
 	if err != nil {
 		t.Fatal(err)
 	}
-	mans, rec, play := manuals(t, pins), recordings(t, pins), builds(t, pins)
+	mans, rec, built := manuals(t, pins), recordings(t, pins), builds(t, pins)
+	// A game plays in its page in its program's build, opened at that game.
+	play := map[string]string{}
+	for _, g := range rows {
+		if v := built[g.Program]; v != "" {
+			play[g.Name] = v
+		}
+	}
 	kept, err := filepath.Glob(root("site/play/glonk/*"))
 	if err != nil || len(kept) != 1 {
 		t.Fatalf("wanted one version of glonk's player in site/play/glonk (scripts/player.sh keeps it), got %v %v", kept, err)
 	}
 	player := "/play/glonk/" + filepath.Base(kept[0]) + "/"
 	// A game's screens show its recording and nothing else, so a game without one is not listed.
-	for _, g := range list {
+	for _, g := range rows {
 		if !rec[g.Name] {
-			t.Fatalf("games.json: %s has no recording pinned: list a game once a release with its recording is pinned (scripts/pin.sh)", g.Name)
+			t.Fatalf("games.json: %s has no recording pinned in %s's release: list a game once a release with its recording is pinned (scripts/pin.sh)", g.Name, g.Program)
 		}
 	}
 	man := map[string]string{}
@@ -357,7 +379,7 @@ func pages(t *testing.T) map[string]string {
 		man[m.Name] = m.Section
 	}
 	base := func(title, text, source string) page {
-		return page{Title: title, GoTags: goTags(games.GoModules, source), Describe: describe(title, text, false), Games: sorted, Count: count, Example: list[0].Name, Play: play, Player: player, Man: man}
+		return page{Title: title, GoTags: goTags(games.GoModules, source), Describe: describe(title, text, false), Games: sorted, Count: count, Example: programs[0].Name, Play: play, Player: player, Man: man}
 	}
 
 	out := map[string]string{}
@@ -389,6 +411,15 @@ func pages(t *testing.T) map[string]string {
 		}
 		render(g.Name+".html", "game", p)
 	}
+	for i := range programs {
+		g := programs[i]
+		p := base(g.Name+"(6): usr.games", g.Blurb, g.Name)
+		if p.Rows = games.RowsOf(list, g.Name); p.Rows == nil {
+			continue // a program that is one game has that game's page
+		}
+		p.Game = &g
+		render(g.Name+".html", "program", p)
+	}
 	render("tty1.html", "tty1", base("tty1: the usr.games launcher", "One command that installs the games, keeps them current, and starts them.", "tty1"))
 	render("arcade.html", "arcade", base("arcade: the usr.games server", "What the arcade's server does, and what it keeps.", "arcade"))
 	render("terminals.html", "terminals", base("Bring a good terminal: usr.games", "Which terminals show the games at their best, and what you see in the others.", ""))
@@ -406,7 +437,7 @@ func pages(t *testing.T) map[string]string {
 	devlog.Notes = notes
 	render("plan.html", "plan", devlog)
 	out["plan.xml"] = feed(t, notes)
-	out["etc/games.json"] = listing(t, sorted, pins)
+	out["etc/games.json"] = listing(t, games.ByName(programs), sorted, pins)
 	privacy := base("Privacy: usr.games", "What usr.games keeps about its visitors and players: almost nothing.", "")
 	privacy.Contact = contact
 	render("privacy.html", "privacy", privacy)

@@ -1,5 +1,9 @@
 // Package games reads games.json, the one list of what is in /usr/games. The pages, the drawn
 // names and the tags the go command reads are all made from it, so a new game is one new entry.
+//
+// An entry is a row of the listing, a game with its own page, and most are a program too, released
+// on their own. A program that holds several games is an entry of its own that its games name as
+// their program: it is released and installed, and has a short page, but is not a row.
 package games
 
 import (
@@ -12,7 +16,10 @@ import (
 
 // Game is one entry of games.json, in the order the games were added.
 type Game struct {
-	Name    string      `json:"name"`
+	Name string `json:"name"`
+	// Program is the release the game comes in: in games.json the program that holds it with
+	// others, and after Load the game's own name where games.json gives none.
+	Program string      `json:"program,omitempty"`
 	Players string      `json:"players"`
 	Blurb   string      `json:"blurb"`
 	About   string      `json:"about"`
@@ -49,8 +56,13 @@ func Load(path string) ([]Game, error) {
 	if err := json.Unmarshal(data, &list); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	seen := map[string]bool{}
+	holds, seen := map[string]bool{}, map[string]bool{}
 	for _, g := range list {
+		if g.Program != "" && g.Program != g.Name {
+			holds[g.Program] = true
+		}
+	}
+	for i, g := range list {
 		switch {
 		case g.Name == "" || strings.Trim(g.Name, "abcdefghijklmnopqrstuvwxyz") != "":
 			return nil, fmt.Errorf("%s: a name is lowercase letters only, got %q", path, g.Name)
@@ -58,14 +70,57 @@ func Load(path string) ([]Game, error) {
 			return nil, fmt.Errorf("%s: the name %q is used twice", path, g.Name)
 		case !slices.Contains([]string{"1p", "2p", "2p net", "net"}, g.Players):
 			return nil, fmt.Errorf("%s: %s: players is 1p, 2p, 2p net or net, got %q", path, g.Name, g.Players)
-		case g.Blurb == "" || g.About == "" || g.Facts == "" || g.Recording == "" || len(g.Keys) == 0:
+		case g.Program != "" && g.Program != g.Name && !slices.ContainsFunc(list, func(p Game) bool { return p.Name == g.Program && (p.Program == "" || p.Program == p.Name) }):
+			return nil, fmt.Errorf("%s: %s: its program %q is not an entry that names no program of its own", path, g.Name, g.Program)
+		case holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Facts != "" || g.Recording != "" || len(g.Keys) != 0 || g.Cells != [2]int{}):
+			return nil, fmt.Errorf("%s: %s holds other games: it needs a blurb and an about, and has no facts, recording, keys or cells, which its games have", path, g.Name)
+		case !holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Facts == "" || g.Recording == "" || len(g.Keys) == 0):
 			return nil, fmt.Errorf("%s: %s: a blurb, an about, facts, a recording and keys are all needed", path, g.Name)
 		case g.Cells != [2]int{} && (g.Cells[0] < 80 || g.Cells[0] > 240 || g.Cells[1] < 24 || g.Cells[1] > 80):
 			return nil, fmt.Errorf("%s: %s: cells is columns from 80 to 240 and rows from 24 to 80, got %v", path, g.Name, g.Cells)
 		}
 		seen[g.Name] = true
+		if g.Program == "" {
+			list[i].Program = g.Name
+		}
 	}
 	return list, nil
+}
+
+// RowsOf returns the games a program holds, in the order they were added: none for a program
+// that is a game of its own.
+func RowsOf(list []Game, program string) []Game {
+	var out []Game
+	for _, g := range list {
+		if g.Program == program && g.Name != program {
+			out = append(out, g)
+		}
+	}
+	return out
+}
+
+// Rows returns the games the listing shows, each with its own page, in the order they were added:
+// every entry but a program that holds others.
+func Rows(list []Game) []Game {
+	var out []Game
+	for _, g := range list {
+		if len(RowsOf(list, g.Name)) == 0 {
+			out = append(out, g)
+		}
+	}
+	return out
+}
+
+// Programs returns what is released and installed, in the order it was added: every entry that
+// is no other's game.
+func Programs(list []Game) []Game {
+	var out []Game
+	for _, g := range list {
+		if g.Program == g.Name {
+			out = append(out, g)
+		}
+	}
+	return out
 }
 
 // ByName returns the games from A to Z, the order a listing prints them in.
@@ -79,11 +134,11 @@ func ByName(list []Game) []Game {
 // and the arcade's source is private (usrgames/usr.games#33), and `go install` of them ends.
 var GoModules = []string{"tty1"}
 
-// Names returns every program the site has a page for, and may pin a release of: the games in
-// the order they were added, then the tools.
+// Names returns every program the site may pin a release of: the programs in the order they
+// were added, then the tools.
 func Names(list []Game) []string {
 	var out []string
-	for _, g := range list {
+	for _, g := range Programs(list) {
 		out = append(out, g.Name)
 	}
 	return append(out, Tools...)
