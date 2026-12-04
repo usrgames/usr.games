@@ -368,8 +368,9 @@ func pages(t *testing.T) map[string]string {
 		t.Fatalf("wanted one version of glonk's player in site/play/glonk (scripts/player.sh keeps it), got %v %v", kept, err)
 	}
 	player := "/play/glonk/" + filepath.Base(kept[0]) + "/"
-	// A game's screens show its recording and nothing else, so a game without one is not listed.
-	for _, g := range rows {
+	// A game's screens show its recording and nothing else, so a game without one is not listed;
+	// nor is a program that holds games, whose page shows its own.
+	for _, g := range list {
 		if !rec[g.Name] {
 			t.Fatalf("games.json: %s has no recording pinned in %s's release: list a game once a release with its recording is pinned (scripts/pin.sh)", g.Name, g.Program)
 		}
