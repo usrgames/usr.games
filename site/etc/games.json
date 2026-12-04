@@ -11,7 +11,7 @@
       "name": "merryround",
       "players": "2p",
       "blurb": "Five small games, and a round of three each day.",
-      "version": "v0.2.0"
+      "version": "v0.3.0"
     },
     {
       "name": "rustwake",
@@ -36,8 +36,8 @@
     {
       "name": "ringroll",
       "program": "merryround",
-      "players": "2p",
-      "blurb": "Nine balls up a lane into the rings, alone or at one keyboard."
+      "players": "2p net",
+      "blurb": "Nine balls up a lane into the rings: alone, at one keyboard, or online."
     },
     {
       "name": "round",

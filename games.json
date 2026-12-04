@@ -37,8 +37,8 @@
   {
     "name": "ringroll",
     "program": "merryround",
-    "players": "2p",
-    "blurb": "Nine balls up a lane into the rings, alone or at one keyboard.",
+    "players": "2p net",
+    "blurb": "Nine balls up a lane into the rings: alone, at one keyboard, or online.",
     "about": "Roll nine balls up the lane, and stop each in a ring to score its number. Bank off the rails to reach the rings behind the walls. Play the day's lane, a new lane alone, or nine balls each by turns at one keyboard.",
     "facts": "The day's lane is the same for everyone. Signed in from tty1, your best of the day goes on its board.",
     "recording": "ringroll playing itself on its title card: blue balls roll up a wooden lane under a striped awning, and one stops in a ring for 10 points.",
