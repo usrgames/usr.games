@@ -211,7 +211,7 @@
   </section>
   <section>
     <h2>If you sign in</h2>
-    <p>You can sign in from tty1, the launcher, to find other players in a game's lobby and to put your scores on the day's boards. You give an email, and we send it a code of six digits to type back. The first time, you pick a handle: the name other players see.</p>
+    <p>You can sign in from tty1, the launcher, to find other players in a game's lobby and to put your scores on the day's boards. You give an email, and we send it a code of six digits to type back. The first time, you pick a handle: the name other players see. To limit how often a code can be asked for and guessed, sign-in counts, in memory, the codes each address asks for each email and the wrong codes it types, by the email's fingerprint, and forgets them within two hours.</p>
     <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; and, for each game, how many matches counted for you and how many you won. For each terminal you sign in from we keep a session, which ends when you sign out or after 180 days unused. A code is kept, as a fingerprint too, for 10 minutes.</p>
     <p>Other signed-in players see your handle, the day you joined, the games you played, with your matches and wins, and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of it, and nobody sees your email.</p>
     <p>The account is kept in a database DigitalOcean hosts for us in the United States. The codes are sent by Resend, which keeps a record of each mail it sends: the address it went to and its subject, which holds the code, under Resend's own policy.</p>
@@ -247,7 +247,7 @@
   <section>
     <h2>Changes</h2>
     <p>More is coming. Before each new part opens, this page will say what it keeps.</p>
-    <p class="dim">Last changed <time datetime="2026-12-03">2026-12-03</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-12-04">2026-12-04</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}
