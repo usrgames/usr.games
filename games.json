@@ -20,9 +20,9 @@
   {
     "name": "merryround",
     "players": "2p net",
-    "blurb": "Five small games, and a round of three each day.",
-    "about": "One program, five small games. fuse, silt and tumbler make up the round; ringroll and barrage stand alone.",
-    "recording": "A small carousel turns to each of five games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, a ball rolling up a lane into a ring, and shells arcing over hills at night."
+    "blurb": "Small games, and a round of three each day.",
+    "about": "One program of small games. The round deals three of its smallest each day, and the others stand alone.",
+    "recording": "A small carousel turns to each of its games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, a ball rolling up a lane into a ring, shells arcing over hills at night, a typewriter typing a passage, a walker with a pole crossing a high wire in the wind, and a lantern's beam turning off mirrors onto lamps."
   },
   {
     "name": "round",
@@ -47,11 +47,22 @@
   {
     "name": "barrage",
     "program": "merryround",
-    "players": "2p",
-    "blurb": "Five targets over crumbling hills, in the fewest shells.",
+    "players": "2p net",
+    "blurb": "Five targets over crumbling hills, in the fewest shells: alone, at one keyboard, or online.",
     "about": "Set the angle and the power, mind the wind, and fire. Five targets, fewest shells. The hills crumble where a shell lands: dig a target out, or drop two at once.",
-    "facts": "Play the day's targets, against the computer, or two players at one keyboard. Only a clear goes on the board.",
+    "facts": "Play the day's targets, against the computer, two players at one keyboard, or a friend online with a room code. Only a clear goes on the board.",
     "recording": "barrage playing itself on its title card: at night, shells arc from a tower with a red flag over the hills, knock the 1 off a hilltop, dig the 2 out of a valley, and drop the 3 and the 4 with one shell.",
     "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "angle"], ["Space", "fire"], ["M", "sound"], ["Esc", "leave"]]
+  },
+  {
+    "name": "typebar",
+    "program": "merryround",
+    "players": "1p",
+    "blurb": "The day's passage, a minute on the keys.",
+    "about": "Type the passage as it stands. You have one minute from your first key. A wrong key jams the typebars for a moment, so keep a pace you can hold.",
+    "facts": "Play the day's passage, the same for everyone, or a new passage alone. Signed in from tty1, your best of the day goes on its board.",
+    "recording": "typebar playing itself on its title card: typebars swing up and ink a passage on a cream sheet as the carriage slides along, two cross in red at a wrong key, and the carriage returns at the line's end.",
+    "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Type", "the passage, as it stands"], ["M", "sound, on the card"], ["Esc", "leave"]],
+    "cells": [80, 24]
   }
 ]

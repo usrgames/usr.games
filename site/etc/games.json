@@ -10,8 +10,8 @@
     {
       "name": "merryround",
       "players": "2p net",
-      "blurb": "Five small games, and a round of three each day.",
-      "version": "v0.3.0"
+      "blurb": "Small games, and a round of three each day.",
+      "version": "v0.4.0"
     },
     {
       "name": "rustwake",
@@ -24,8 +24,8 @@
     {
       "name": "barrage",
       "program": "merryround",
-      "players": "2p",
-      "blurb": "Five targets over crumbling hills, in the fewest shells."
+      "players": "2p net",
+      "blurb": "Five targets over crumbling hills, in the fewest shells: alone, at one keyboard, or online."
     },
     {
       "name": "breakshot",
@@ -50,6 +50,12 @@
       "program": "rustwake",
       "players": "2p net",
       "blurb": "Clear the rogue machines out of a dark plant."
+    },
+    {
+      "name": "typebar",
+      "program": "merryround",
+      "players": "1p",
+      "blurb": "The day's passage, a minute on the keys."
     }
   ]
 }

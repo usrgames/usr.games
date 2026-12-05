@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of merryround(6): usr.games</title>
-<meta name="description" content="The manual page of merryround(6), as its release v0.3.0 ships it.">
+<meta name="description" content="The manual page of merryround(6), as its release v0.4.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,14 +22,14 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">merryround(6)</h1>
-    <p class="about">The manual page that comes home with <a href="/merryround">merryround</a> v0.3.0.</p>
+    <p class="about">The manual page that comes home with <a href="/merryround">merryround</a> v0.4.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man merryround</p>
   <div class="manual">
 <section class="Sh">
 <h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
-<p class="Pp"><code class="Nm">merryround</code> &#x2014; <span class="Nd">five
-    small games and a daily round, in the terminal</span></p>
+<p class="Pp"><code class="Nm">merryround</code> &#x2014; <span class="Nd">small
+    games and a daily round, in the terminal</span></p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
@@ -44,12 +44,12 @@
 </section>
 <section class="Sh">
 <h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
-<p class="Pp"><code class="Nm">merryround</code> is five small games in one
-    program. The round is three of them, a minute each, the same for everyone
-    each day, with one score to share. ringroll is nine balls up a lane, alone,
-    with a friend at one keyboard, or with a friend online. barrage is five
-    targets over crumbling hills, in the fewest shells, alone, against the
-    computer or with a friend at one keyboard.</p>
+<p class="Pp"><code class="Nm">merryround</code> is small games in one program.
+    The round is three of them, a minute each, the same for everyone each day,
+    with one score to share. ringroll is nine balls up a lane, alone, with a
+    friend at one keyboard, or with a friend online. barrage is five targets
+    over crumbling hills, in the fewest shells, alone, against the computer,
+    with a friend at one keyboard, or with a friend online.</p>
 <p class="Pp">The round changes at midnight UTC. Signed in from tty1, your first
     round of the day goes on the day's board.</p>
 <p class="Pp">It needs a terminal of at least 80 columns by 24 rows. In a
@@ -69,6 +69,12 @@
   <dd>nine balls up the lane, into the rings</dd>
   <dt>barrage</dt>
   <dd>five targets over the hills, fewest shells</dd>
+  <dt>typebar</dt>
+  <dd>the day's passage, a minute on the keys</dd>
+  <dt>highwire</dt>
+  <dd>walk the wire, and mind the gusts</dd>
+  <dt>glint</dt>
+  <dd>turn the mirrors, light every lamp</dd>
   <dt>boards</dt>
   <dd>today's best</dd>
 </dl>
@@ -87,11 +93,12 @@
   <dt id="relay"><a class="permalink" href="#relay"><code class="Fl">-relay</code></a>
     <var class="Ar">url</var></dt>
   <dd>Play matches online through the relay at <var class="Ar">url</var>, which
-      must referee ringroll's matches, as the arcade's does. The default is
+      must referee ringroll's and barrage's matches, as the arcade's does. The
+      default is
       <a class="Lk" href="https://relay.usr.games">https://relay.usr.games</a>.
       An empty <var class="Ar">url</var>, as in <code class="Fl">-relay</code>
-      &quot;&quot;, turns online play off, and ringroll's card leaves out its
-      way online.</dd>
+      &quot;&quot;, turns online play off, and the cards of ringroll and barrage
+      leave out their ways online.</dd>
   <dt id="version"><a class="permalink" href="#version"><code class="Fl">-version</code></a></dt>
   <dd>Print the version and quit.</dd>
 </dl>
@@ -139,6 +146,16 @@
       two at once. A target goes down when a shell bursts beside it, or once it
       has fallen three cells. Each shell has a wind of its own, shown before you
       fire. You have twelve shells.</dd>
+  <dt>typebar</dt>
+  <dd>Type the passage as it stands. You have one minute from your first key. A
+      wrong key jams the typebars for a moment, so keep a pace you can
+    hold.</dd>
+  <dt>highwire</dt>
+  <dd>Walk the wire to the far tower. Tap Left and Right to stay upright. A
+      pennant lifts before each gust. Up hurries, Down steadies.</dd>
+  <dt>glint</dt>
+  <dd>Turn the mirrors so the lantern's beam lights every lamp. Fewer turns
+      score more, so trace the beam before you touch a mirror.</dd>
 </dl>
 <p class="Pp">Played from the menu, fuse, silt and tumbler deal a new puzzle
     each go, so the day's round stays unseen until you play it. ringroll's card
@@ -155,7 +172,7 @@
   <dd>Nine balls each, by turns, with a friend on another machine: see
       <a class="Sx" href="#Playing_online">Playing online</a>.</dd>
 </dl>
-<p class="Pp">barrage's card offers three ways to play:</p>
+<p class="Pp">barrage's card offers four ways to play:</p>
 <dl class="Bl-tag">
   <dt>the day's targets</dt>
   <dd>The same range for everyone each day. Signed in from tty1, your best of
@@ -167,8 +184,19 @@
   <dt>two players</dt>
   <dd>Twelve shells each, by turns, at one keyboard, on a new range each
     go.</dd>
+  <dt>a friend online</dt>
+  <dd>Twelve shells each, by turns, with a friend on another machine: see
+      <a class="Sx" href="#Playing_online">Playing online</a>.</dd>
 </dl>
-<p class="Pp">In both matches, whoever brings down more targets wins.</p>
+<p class="Pp">In every match, whoever brings down more targets wins.</p>
+<p class="Pp">typebar's card offers two ways to play:</p>
+<dl class="Bl-tag">
+  <dt>the day's passage</dt>
+  <dd>The same passage for everyone each day. Signed in from tty1, your best of
+      the day goes on its board, the most characters.</dd>
+  <dt>a passage alone</dt>
+  <dd>A new passage each go.</dd>
+</dl>
 <p class="Pp">Once a game played from the menu ends,
     <code class="Ic">Enter</code> plays it again, and
     <code class="Ic">Esc</code> goes back to the menu.
@@ -180,9 +208,10 @@
   online</a></h3>
 <p class="Pp">Two players on two machines, anywhere, with no ports to open at
     home. One chooses Host a match and gives the room's code to the other, who
-    chooses Join a match and types it. The arcade's relay deals the lane and
-    rolls every ball itself. A turn has two minutes. The match ends early if the
-    other player leaves, or the connection to the relay is lost.</p>
+    chooses Join a match and types it. The arcade's relay deals the lane or the
+    range, and rolls every ball and flies every shell itself. A turn has two
+    minutes. The match ends early if the other player leaves, or the connection
+    to the relay is lost.</p>
 <p class="Pp">Started by <code class="Ic">tty1 run merryround</code> after
     <code class="Ic">tty1 login</code>, Host a match lists the room in the
     arcade's lobby under your handle, and Join a match lists the rooms waiting,
@@ -196,11 +225,11 @@
   and signing in</a></h3>
 <p class="Pp">Started by <code class="Ic">tty1 run merryround</code> after
     <code class="Ic">tty1 login</code>, <code class="Nm">merryround</code> posts
-    your round, your runs of the day's lane and your clears of the day's targets
-    to the arcade, which plays each one again to score it. The end card shows
-    the day's board, and boards shows today's best of each. None earns tickets
-    yet. Signed out, the end card says how to sign in, and nothing is
-  posted.</p>
+    your round, your runs of the day's lane and of the day's passage, and your
+    clears of the day's targets to the arcade, which plays each one again to
+    score it. The end card shows the day's board, and boards shows today's best
+    of each. None earns tickets yet. Signed out, the end card says how to sign
+    in, and nothing is posted.</p>
 <p class="Pp">Signed in, each menu row with a board ends with the stamps it has,
     in the order played, par, ace, each filled once you earn it, and the end
     card names a new one.</p>
@@ -215,7 +244,7 @@
     sound / Esc back</p>
 <p class="Pp">Each screen shows its own keys at its foot:</p>
 <dl class="Bl-tag">
-  <dt>the menu, and the cards of ringroll and barrage</dt>
+  <dt>the menu, and the cards of ringroll, barrage and typebar</dt>
   <dd>Up Down choose / Enter play / M sound / Esc back</dd>
   <dt>a title card</dt>
   <dd>Enter play / Esc back</dd>
@@ -255,8 +284,20 @@
     <ul class="Bl-item Bl-compact">
       <li>Left Right angle / Up Down power / Space fire / Esc leave</li>
       <li>Space skip ahead</li>
+      <li>Esc leave</li>
     </ul>
   </dd>
+  <dt>typebar</dt>
+  <dd>
+    <ul class="Bl-item Bl-compact">
+      <li>Type the passage / Esc leave</li>
+      <li>Space skip ahead</li>
+    </ul>
+  </dd>
+  <dt>highwire</dt>
+  <dd>Left Right balance / Up hurry / Down steady / Esc leave</dd>
+  <dt>glint</dt>
+  <dd>Arrows choose a mirror / Space turn it / Esc leave</dd>
   <dt>a game's end card</dt>
   <dd>Enter play again / Esc back</dd>
   <dt>the round's end card</dt>
@@ -272,9 +313,10 @@
 <dl class="Bl-tag">
   <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><code class="Ev">TTY1_PLAY</code></a></dt>
   <dd>A token for playing. With it <code class="Nm">merryround</code> posts your
-      round, your runs of the day's lane and your clears of the day's targets,
-      reads the day's boards and your stamps, and hosts and joins matches online
-      in the arcade's lobby, as you, and does nothing else.</dd>
+      round, your runs of the day's lane and of the day's passage, and your
+      clears of the day's targets, reads the day's boards and your stamps, and
+      hosts and joins matches online in the arcade's lobby, as you, and does
+      nothing else.</dd>
   <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><code class="Ev">TTY1_RELAY</code></a></dt>
   <dd>The relay that token is good at. The token goes to an https address only,
       or to this machine.</dd>
