@@ -11,7 +11,7 @@
       "name": "merryround",
       "players": "2p net",
       "blurb": "Small games, and a round of three each day.",
-      "version": "v0.4.0"
+      "version": "v0.5.0"
     },
     {
       "name": "rustwake",
@@ -34,6 +34,12 @@
       "blurb": "Eight-ball pool, alone or online."
     },
     {
+      "name": "putt",
+      "program": "merryround",
+      "players": "2p",
+      "blurb": "Nine holes on a night green, a new course each day."
+    },
+    {
       "name": "ringroll",
       "program": "merryround",
       "players": "2p net",
@@ -43,7 +49,7 @@
       "name": "round",
       "program": "merryround",
       "players": "1p",
-      "blurb": "Three small games a day, the same for everyone, and one score to share."
+      "blurb": "Three small games a day, dealt from five, the same for everyone, and one score to share."
     },
     {
       "name": "rustwake",
@@ -54,8 +60,8 @@
     {
       "name": "typebar",
       "program": "merryround",
-      "players": "1p",
-      "blurb": "The day's passage, a minute on the keys."
+      "players": "2p net",
+      "blurb": "The day's passage, a minute on the keys: alone, or racing a friend online."
     }
   ]
 }

@@ -22,16 +22,16 @@
     "players": "2p net",
     "blurb": "Small games, and a round of three each day.",
     "about": "One program of small games. The round deals three of its smallest each day, and the others stand alone.",
-    "recording": "A small carousel turns to each of its games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, a ball rolling up a lane into a ring, shells arcing over hills at night, a typewriter typing a passage, a walker with a pole crossing a high wire in the wind, and a lantern's beam turning off mirrors onto lamps."
+    "recording": "A small carousel turns to each of its games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, a lantern's beam turning off mirrors onto lamps, a ball rolling up a lane into a ring, shells arcing over hills at night, a typewriter typing a passage, and a golf ball rolling through a gap in a wall, up a night green toward a flag."
   },
   {
     "name": "round",
     "program": "merryround",
     "players": "1p",
-    "blurb": "Three small games a day, the same for everyone, and one score to share.",
-    "about": "fuse, silt and tumbler, a minute each, one after another in an order drawn from the day. Each scores up to 100, and the round scores their average, in one line to share.",
+    "blurb": "Three small games a day, dealt from five, the same for everyone, and one score to share.",
+    "about": "Three of fuse, silt, tumbler, highwire and glint, a minute each, one after another, drawn from the day. Each scores up to 100, and the round scores their average, in one line to share.",
     "facts": "The round changes at midnight UTC. Signed in from tty1, your first round of the day goes on the day's board.",
-    "recording": "The round's three title cards in turn, each game playing itself behind its name: a spark running along a fuse, sand pouring past pegs into bins, and a safe's dial turning.",
+    "recording": "The round's five title cards in turn, each game playing itself behind its name: a spark running along a fuse, sand pouring past pegs into bins, a safe's dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, and a lantern's beam turning off mirrors onto lamps.",
     "keys": [["Enter", "play"], ["Arrows", "move"], ["Space", "act"], ["M", "sound"], ["Esc", "back"]]
   },
   {
@@ -42,7 +42,7 @@
     "about": "Roll nine balls up the lane, and stop each in a ring to score its number. Bank off the rails to reach the rings behind the walls. Play the day's lane, a new lane alone, nine balls each by turns at one keyboard, or a friend online with a room code.",
     "facts": "The day's lane is the same for everyone. Signed in from tty1, your best of the day goes on its board.",
     "recording": "ringroll playing itself on its title card: blue balls roll up a wooden lane under a striped awning, and one stops in a ring for 10 points.",
-    "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "place the ball, then aim"], ["Space", "next step, then roll"], ["M", "sound"], ["Esc", "back"]]
+    "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "place the ball, then aim"], ["Space", "next step, then roll"], ["M", "sound, on the card"], ["Esc", "back"]]
   },
   {
     "name": "barrage",
@@ -52,17 +52,27 @@
     "about": "Set the angle and the power, mind the wind, and fire. Five targets, fewest shells. The hills crumble where a shell lands: dig a target out, or drop two at once.",
     "facts": "Play the day's targets, against the computer, two players at one keyboard, or a friend online with a room code. Only a clear goes on the board.",
     "recording": "barrage playing itself on its title card: at night, shells arc from a tower with a red flag over the hills, knock the 1 off a hilltop, dig the 2 out of a valley, and drop the 3 and the 4 with one shell.",
-    "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "angle"], ["Space", "fire"], ["M", "sound"], ["Esc", "leave"]]
+    "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "angle"], ["Space", "fire"], ["M", "sound, on the card"], ["Esc", "leave"]]
   },
   {
     "name": "typebar",
     "program": "merryround",
-    "players": "1p",
-    "blurb": "The day's passage, a minute on the keys.",
+    "players": "2p net",
+    "blurb": "The day's passage, a minute on the keys: alone, or racing a friend online.",
     "about": "Type the passage as it stands. You have one minute from your first key. A wrong key jams the typebars for a moment, so keep a pace you can hold.",
-    "facts": "Play the day's passage, the same for everyone, or a new passage alone. Signed in from tty1, your best of the day goes on its board.",
+    "facts": "Play the day's passage, the same for everyone, a new passage alone, or a friend online with a room code. Signed in from tty1, your best of the day goes on its board.",
     "recording": "typebar playing itself on its title card: typebars swing up and ink a passage on a cream sheet as the carriage slides along, two cross in red at a wrong key, and the carriage returns at the line's end.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Type", "the passage, as it stands"], ["M", "sound, on the card"], ["Esc", "leave"]],
     "cells": [80, 24]
+  },
+  {
+    "name": "putt",
+    "program": "merryround",
+    "players": "2p",
+    "blurb": "Nine holes on a night green, a new course each day.",
+    "about": "Putt nine holes in the fewest strokes. Aim, set the power, and putt. Bank off the rails and mind the slopes. Too hard, and the ball skips the cup.",
+    "facts": "Play the day's course, the same for everyone, a new course alone, or two players at one keyboard. Signed in from tty1, your best of the day goes on its board.",
+    "recording": "putt playing itself on its title card: under a string of lamps at night, a white ball glances off a red post, banks off a rail and drops in the cup, then rolls up a long green between patches of sand into the next cup, with a plan of the hole beside the view.",
+    "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "aim"], ["Space", "putt"], ["M", "sound, on the card"], ["Esc", "leave"]]
   }
 ]
