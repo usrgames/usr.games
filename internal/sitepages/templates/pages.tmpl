@@ -212,7 +212,7 @@
   <section>
     <h2>If you sign in</h2>
     <p>You can sign in from tty1, the launcher, to find other players in a game's lobby and to put your scores on the day's boards. You give an email, and we send it a code of six digits to type back. The first time, you pick a handle: the name other players see. To limit how often a code can be asked for and guessed, sign-in counts, in memory, the codes each address asks for each email and the wrong codes it types, by the email's fingerprint, and forgets them within two hours.</p>
-    <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; and, for each game, how many matches counted for you and how many you won. For each terminal you sign in from we keep a session, which ends when you sign out or after 180 days unused. A code is kept, as a fingerprint too, for 10 minutes.</p>
+    <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; whether you turned your card off; and, for each game, how many matches counted for you and how many you won. For each terminal you sign in from we keep a session, which ends when you sign out or after 180 days unused. A code is kept, as a fingerprint too, for 10 minutes.</p>
     <p>Other signed-in players see your handle, the day you joined, the games you played, with your matches and wins, and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of it, and nobody sees your email.</p>
     <p>The account is kept in a database DigitalOcean hosts for us in the United States. The codes are sent by Resend, which keeps a record of each mail it sends: the address it went to and its subject, which holds the code, under Resend's own policy.</p>
     <p>tty1 account delete deletes your account at once, with its sessions, its plan, its games played, its scores, its tickets and its prizes. The database's backups hold it for up to 7 days more, until they age out. Sign-in keeps no log of who signed in: when something fails, it notes what failed, never your email, a code or your handle.</p>
@@ -224,6 +224,7 @@
     <p>Other signed-in players see each day's ten best scores with their handles, and each player sees their own place. If you hide from tty1 who, you still show on the boards, but others see you there only as you stood at the start of the hour, so that a board does not say when you play.</p>
     <p>Where a game pays tickets, a day's best also earns them. For each one given we keep how many, the game and the day it was for, and when. Only you see your tickets, and they are kept as long as your account.</p>
     <p>A game can give you up to three stamps, marks you earn once and keep: one for your first scored run, one for reaching its par, and one for an ace. For each we keep the game, which stamp, and the day you earned it. Only you can see your stamps. They are kept as long as your account and deleted with it.</p>
+    <p>Each week has one card of boxes, the same for everyone, and a run you post can punch its boxes. For each box you punch we keep the week and which box it is, for 30 days after that week. Where a box pays tickets, we keep them as we keep the others: how many, the game, the day, when, and that the card earned them. Only you can see your card, and it is deleted with your account. tty1 card --off turns the card off for you: from then on we keep no boxes for you and the card earns you nothing, and we keep that you turned it off.</p>
   </section>
   <section>
     <h2>Finished matches</h2>
@@ -247,7 +248,7 @@
   <section>
     <h2>Changes</h2>
     <p>More is coming. Before each new part opens, this page will say what it keeps.</p>
-    <p class="dim">Last changed <time datetime="2026-12-05">2026-12-05</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-12-06">2026-12-06</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}
