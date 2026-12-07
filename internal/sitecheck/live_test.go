@@ -44,11 +44,9 @@ func TestTheLiveSite(t *testing.T) {
 	}
 	site := headers(t, "/*")
 	game := strings.Replace(site["Content-Security-Policy"], "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
-	// A game played over the net may also reach the studio's relay, as _headers says.
-	net := map[string]bool{}
-	for _, g := range list(t) {
-		net[g.Name] = strings.Contains(g.Players, "net")
-	}
+	// A game played over the net or with a board may also reach the studio's relay, and so may
+	// /account, as _headers says.
+	relayed := reaches(t)
 	policed := func(t *testing.T, url string, res *http.Response, want string) {
 		t.Helper()
 		if got := res.Header.Values("Content-Security-Policy"); len(got) != 1 || got[0] != want {
@@ -78,11 +76,14 @@ func TestTheLiveSite(t *testing.T) {
 			}
 			made := read(t, "site", name)
 			want := site["Content-Security-Policy"]
-			if plays(made) {
+			switch {
+			case plays(made):
 				want = game
-				if g := strings.TrimSuffix(name, ".html"); net[g] {
+				if g := strings.TrimSuffix(name, ".html"); relayed[g] {
 					want = overTheNet(game, g)
 				}
+			case name == "account.html":
+				want = account(want)
 			}
 			policed(t, url, res, want)
 			// Cloudflare adds its Web Analytics script at the end of a page; all before it is the file.

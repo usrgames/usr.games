@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account: usr.games</title>
+<meta name="description" content="Sign in to keep your scores on the day&#39;s boards. There is no password: we mail you a code.">
+<link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/account.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="tube">
+<header class="mast">
+  <a class="sign" href="/"><img src="/sign.svg" alt="usr.games, the front page" width="720" height="80"></a>
+</header>
+<main id="main" class="doc">
+  <div>
+    <h1 class="hot">Your account.</h1>
+    <p class="about">Sign in to keep your scores on the day's boards. There is no password: we mail you a code.</p>
+  </div>
+  <div class="account">
+    <noscript><p>Signing in here needs scripts. In a terminal, tty1 login signs you in.</p></noscript>
+    <p id="said" role="status"></p>
+    <form id="ask" class="ask" hidden><label for="field">Email</label><input id="field" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required><button type="submit" class="rev">Send a code</button></form>
+    <p id="signed" class="ask" hidden><button type="button" class="rev" id="out">Sign out</button><button type="button" class="rev" id="delete">Delete account</button></p>
+  </div>
+  <p>Tickets you earn here are spent at the prize counter, from tty1.</p>
+  <p class="dim">Accounts are for people 13 and over. The <a href="/terms">house rules</a> apply, and the <a href="/privacy">privacy page</a> says what we keep.</p>
+</main>
+<footer class="foot">
+  <p class="dim">$ ls /usr/share/games</p>
+  <p class="ls"><a href="/tty1">tty1</a><a href="/arcade">arcade</a><a href="/man">man</a><a href="/terminals">terminals</a><a href="/plan">plan</a><a href="/privacy">privacy</a><a href="/terms">terms</a><a href="https://discord.gg/uPFDehrccQ">discord</a></p>
+  <p class="dim">Built on <a href="https://glonk.dev">glonk</a>. A directory since 1971. A studio since 2026. Operated by KOHANTIC LLC.</p>
+</footer>
+</div>
+</body>
+</html>

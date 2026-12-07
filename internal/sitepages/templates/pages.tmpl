@@ -37,7 +37,7 @@
   {{template "games" .}}
 </nav>
 <main id="main" class="page">
-  <div class="att" id="play"{{with index .Play .Game.Name}} data-name="{{$.Game.Name}}" data-game="/play/{{$.Game.Program}}/{{.}}/{{$.Game.Program}}.wasm.gz" data-exec="/play/{{$.Game.Program}}/{{.}}/wasm_exec.js"{{if ne $.Game.Program $.Game.Name}} data-open="{{$.Game.Name}}"{{end}} data-player="{{$.Player}}" data-cols="{{index $.Game.PlaySize 0}}" data-rows="{{index $.Game.PlaySize 1}}"{{end}}><input type="checkbox" id="hold" class="hold">{{template "screen" .Game}}<label for="hold" class="hold">pause</label></div>
+  <div class="att" id="play"{{with index .Play .Game.Name}} data-name="{{$.Game.Name}}" data-game="/play/{{$.Game.Program}}/{{.}}/{{$.Game.Program}}.wasm.gz" data-exec="/play/{{$.Game.Program}}/{{.}}/wasm_exec.js"{{if ne $.Game.Program $.Game.Name}} data-open="{{$.Game.Name}}"{{end}}{{if $.Game.Board}} data-board{{end}} data-player="{{$.Player}}" data-cols="{{index $.Game.PlaySize 0}}" data-rows="{{index $.Game.PlaySize 1}}"{{end}}><input type="checkbox" id="hold" class="hold">{{template "screen" .Game}}<label for="hold" class="hold">pause</label></div>
   <div class="side">
     <div>
       <h1 class="title"><img src="/media/{{.Game.Name}}/name.svg" alt="{{.Game.Name}}(6)" width="{{namew .Game.Name 3}}" height="80"></h1>
