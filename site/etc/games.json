@@ -36,8 +36,8 @@
     {
       "name": "putt",
       "program": "merryround",
-      "players": "2p",
-      "blurb": "Nine holes on a night green, a new course each day."
+      "players": "2p net",
+      "blurb": "Nine holes on a night green, a new course each day: alone, at one keyboard, or online."
     },
     {
       "name": "ringroll",
