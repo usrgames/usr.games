@@ -90,6 +90,14 @@ button.rev:disabled { cursor: progress; }
 .game { justify-self: center; max-width: 100%; }
 .bar { display: flex; flex-wrap: wrap; gap: 0 2ch; align-items: baseline; }
 
+/* The account page's one form, a label, a field and a button on a line, and the buttons of a
+   player signed in. The script shows one or the other. */
+.account { display: flex; flex-direction: column; gap: 12px; }
+.ask { display: flex; flex-wrap: wrap; gap: 8px 2ch; align-items: baseline; }
+.ask[hidden] { display: none; }
+.ask input { flex: 1 1 20ch; min-width: 0; font: inherit; color: var(--hot); text-shadow: inherit; background: transparent; border: 0; border-bottom: 2px solid var(--p); border-radius: 0; padding: 0 4px; }
+.ask input:focus-visible { outline: 2px dashed var(--hot); outline-offset: 3px; }
+
 /* A game's page. */
 .names { margin-top: 14px; }
 .names .cols, .doc .cols { margin-top: 6px; columns: 15ch auto; column-gap: 2ch; }

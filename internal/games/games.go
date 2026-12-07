@@ -34,6 +34,9 @@ type Game struct {
 	// 2026-11-29 (#53); at 200 by 66 they stuttered. A game whose drawing costs more for each cell
 	// plays smaller, and so faster.
 	Cells [2]int `json:"cells,omitempty"`
+	// Board says the game keeps a day's board that a player signed in on the site can post to from
+	// its page: the page may then reach the relay, and asks it for a pass to hand the game.
+	Board bool `json:"board,omitempty"`
 }
 
 // PlaySize returns the size the game plays at in its page: columns, then rows.
@@ -73,8 +76,8 @@ func Load(path string) ([]Game, error) {
 			return nil, fmt.Errorf("%s: %s: players is 1p, 2p, 2p net or net, got %q", path, g.Name, g.Players)
 		case g.Program != "" && g.Program != g.Name && !slices.ContainsFunc(list, func(p Game) bool { return p.Name == g.Program && (p.Program == "" || p.Program == p.Name) }):
 			return nil, fmt.Errorf("%s: %s: its program %q is not an entry that names no program of its own", path, g.Name, g.Program)
-		case holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Recording == "" || g.Facts != "" || len(g.Keys) != 0 || g.Cells != [2]int{}):
-			return nil, fmt.Errorf("%s: %s holds other games: it needs a blurb, an about and a recording, which its page shows, and has no facts, keys or cells, which its games have", path, g.Name)
+		case holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Recording == "" || g.Facts != "" || len(g.Keys) != 0 || g.Cells != [2]int{} || g.Board):
+			return nil, fmt.Errorf("%s: %s holds other games: it needs a blurb, an about and a recording, which its page shows, and has no facts, keys, cells or board, which its games have", path, g.Name)
 		case !holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Facts == "" || g.Recording == "" || len(g.Keys) == 0):
 			return nil, fmt.Errorf("%s: %s: a blurb, an about, facts, a recording and keys are all needed", path, g.Name)
 		case g.Cells != [2]int{} && (g.Cells[0] < 80 || g.Cells[0] > 240 || g.Cells[1] < 24 || g.Cells[1] > 80):

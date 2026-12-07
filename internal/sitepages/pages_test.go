@@ -445,6 +445,9 @@ func pages(t *testing.T) map[string]string {
 	terms := base("Terms: usr.games", "The house rules of usr.games: free games, what you may do with them, a relay for playing matches, and scores, matches, tickets and prizes.", "")
 	terms.Contact = contact
 	render("terms.html", "terms", terms)
+	account := base("Your account: usr.games", "Sign in to keep your scores on the day's boards. There is no password: we mail you a code.", "")
+	account.Scripts = []string{"/account.js"}
+	render("account.html", "account", account)
 	missing := base("No such file or directory: usr.games", "Nothing lives at this address.", "")
 	missing.NoIndex = true
 	render("404.html", "404", missing)

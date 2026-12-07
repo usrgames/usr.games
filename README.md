@@ -6,7 +6,7 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 
 | Path | What |
 |---|---|
-| `games.json` | The one list of games. The pages, the drawn names and the import tags are all made from it. A game that comes in a program holding several names it as its `program`, and that program has an entry of its own. |
+| `games.json` | The one list of games. The pages, the drawn names and the import tags are all made from it. A game that comes in a program holding several names it as its `program`, and that program has an entry of its own. A game with `board` asks the relay for a pass in its page, for a player signed in on `/account`, and its page may reach the relay. |
 | `games.lock.json` | The release of each program the site pins, with the hash of each of its files the site uses. Written by `scripts/pin.sh`. |
 | `man/` | The manual page of each pinned release, byte for byte as the release ships it. The pages at `/man/<name>` are made from them. Written by `scripts/pin.sh`. |
 | `site/media/<game>/<game>.gif`, `.png` | A game's recording and its still, byte for byte as its release ships them: a program that holds several games ships one for each. Its screens show them. Written by `scripts/pin.sh`. |
@@ -16,8 +16,8 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 | `scripts/player.sh` | Keeps glonk's player at one tag. A game built with a glonk whose page protocol changed needs the player of that glonk, so move the two together. |
 | `plan/` | The devlog's notes, one text file each. The page at `/plan` and its feed are made from them. |
 | `site/` | What is served. The pages and the drawings in it are made files: do not edit them by hand. |
-| `site/style.css`, `site/floor.js`, `site/play.js` | The stylesheet, the front page's script and the script that plays a game in its page, written by hand. `play.js` loads nothing until a visitor asks to play, and offers Play only with a fine pointer, room and WebGL2: without WebGL2, xterm.js draws with style attributes, which the content policy refuses. |
-| `site/_headers` | What a browser may load on a page, sent by Cloudflare with every answer. Not served as a file. A page that plays its game has the same policy with `'wasm-unsafe-eval'`, and nothing else, more; a test holds every such page to it. |
+| `site/style.css`, `site/floor.js`, `site/play.js`, `site/account.js` | The stylesheet, the front page's script, the script that plays a game in its page and the account page's script, written by hand. `play.js` loads nothing until a visitor asks to play, and offers Play only with a fine pointer, room and WebGL2: without WebGL2, xterm.js draws with style attributes, which the content policy refuses. For a game with a board it asks the relay for a pass, only where `account.js` left the player's handle in the browser's storage, and hands it to the game as `tty1 run` does. `account.js` signs a player in at the relay, whose cookie holds the session, and keeps the handle alone. |
+| `site/_headers` | What a browser may load on a page, sent by Cloudflare with every answer. Not served as a file. A page that plays its game has the same policy with `'wasm-unsafe-eval'`, and the relay for a game played over the net or with a board, and nothing else, more; `/account` has the relay alone more; a test holds every page to it. |
 | `internal/brand` | Draws the sign, the names, the icons and the link-preview card. |
 | `internal/plan` | Reads the notes in `plan/`. |
 | `internal/sitepages` | Writes the pages, and the devlog's feed, from `games.json`, the notes and its templates. |

@@ -1,0 +1,15 @@
+{{define "account"}}{{template "head" .}}<main id="main" class="doc">
+  <div>
+    <h1 class="hot">Your account.</h1>
+    <p class="about">Sign in to keep your scores on the day's boards. There is no password: we mail you a code.</p>
+  </div>
+  <div class="account">
+    <noscript><p>Signing in here needs scripts. In a terminal, tty1 login signs you in.</p></noscript>
+    <p id="said" role="status"></p>
+    <form id="ask" class="ask" hidden><label for="field">Email</label><input id="field" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required><button type="submit" class="rev">Send a code</button></form>
+    <p id="signed" class="ask" hidden><button type="button" class="rev" id="out">Sign out</button><button type="button" class="rev" id="delete">Delete account</button></p>
+  </div>
+  <p>Tickets you earn here are spent at the prize counter, from tty1.</p>
+  <p class="dim">Accounts are for people 13 and over. The <a href="/terms">house rules</a> apply, and the <a href="/privacy">privacy page</a> says what we keep.</p>
+</main>
+{{template "foot" .}}{{end}}
