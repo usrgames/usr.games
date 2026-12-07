@@ -195,28 +195,29 @@
 {{define "privacy"}}{{template "head" .}}<main id="main" class="doc">
   <div>
     <h1 class="hot">What we keep.</h1>
-    <p class="about">Very little. You can play without an account, these pages set no cookies, and there are no ads.</p>
+    <p class="about">Very little. You can play without an account, there are no ads, and these pages set no cookies unless you sign in here.</p>
   </div>
   <section>
     <h2>On these pages</h2>
-    <p>These pages set no cookies and keep nothing in your browser. Cloudflare serves them, and sees each request the way any host does: your address, your browser and the page you asked for.</p>
+    <p>These pages set no cookies and keep nothing in your browser, unless you sign in on this site, as below. Cloudflare serves them, and sees each request the way any host does: your address, your browser and the page you asked for.</p>
     <p>We count visits with Cloudflare Web Analytics. Cloudflare adds one small script to each page for it. It tells us how many people came, which pages they opened, which site sent them, their country, what kind of browser and device they used, and how fast the page loaded. It uses no cookies, and Cloudflare says it does not fingerprint anyone.</p>
-    <p>A game you play on its page is downloaded from this site and runs in your browser. It saves nothing there: what you do in it is gone when you leave the page.</p>
+    <p>A game you play on its page is downloaded from this site and runs in your browser. It saves nothing there. Unless you are signed in, what you do in it is gone when you leave the page.</p>
   </section>
   <section>
     <h2>In a match over the net</h2>
     <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. When it referees a match of breakshot, playing every shot itself, it also holds the rack, whose turn it is and the shots. When it runs a map of rustwake's co-op, playing the map itself, it also holds the map as it is played: where both players and every enemy are, with their health and ammo, the bolts in flight and what is left to pick up; the moves each player sent in the last second; and where the enemies stood a moment before, to judge each shot as its player saw it. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes, or, if it is listed in the lobby, once its host leaves the lobby.</p>
     <p>When the relay referees a match of another game, it also holds that match while it is played: what both players see, whose turn it is and the moves.</p>
     <p>A match by code asks for no name, and while a match is played nothing of it is written to disk. So that nobody can take every room, it counts, in memory, the rooms and sockets each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
-    <p class="dim note">Outside a match over the net, a game connects to the arcade only when you are signed in from tty1, for the lobby, the boards and your stamps, as below.</p>
+    <p class="dim note">Outside a match over the net, a game connects to the arcade only when you are signed in, for the lobby, the boards and your stamps, as below.</p>
   </section>
   <section>
     <h2>If you sign in</h2>
-    <p>You can sign in from tty1, the launcher, to find other players in a game's lobby and to put your scores on the day's boards. You give an email, and we send it a code of six digits to type back. The first time, you pick a handle: the name other players see. To limit how often a code can be asked for and guessed, sign-in counts, in memory, the codes each address asks for each email and the wrong codes it types, by the email's fingerprint, and forgets them within two hours.</p>
-    <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; whether you turned your card off; and, for each game, how many matches counted for you and how many you won. For each terminal you sign in from we keep a session, which ends when you sign out or after 180 days unused. A code is kept, as a fingerprint too, for 10 minutes.</p>
+    <p>You can sign in from tty1, the launcher, or on this site, to put your scores on the day's boards. From tty1 you can also find other players in a game's lobby. You give an email, and we send it a code of six digits to type back. The first time, you pick a handle: the name other players see. To limit how often a code can be asked for and guessed, sign-in counts, in memory, the codes each address asks for each email and the wrong codes it types, by the email's fingerprint, and forgets them within two hours.</p>
+    <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; whether you turned your card off; and, for each game, how many matches counted for you and how many you won. For each terminal or browser you sign in from we keep a session. It ends when you sign out, or after 180 days unused from a terminal and 30 days unused from a browser. A code is kept, as a fingerprint too, for 10 minutes.</p>
+    <p>When you sign in on this site, the arcade sets one cookie in your browser. It holds your session and nothing else, it is sent only to the arcade, and it is there only to keep you signed in. Your browser also keeps your handle, so these pages can show that you are signed in. Signing out removes both, and your browser may remove them sooner. A game you start in a page while signed in is given a pass that lasts 12 hours, for the boards and your stamps, never the session itself.</p>
     <p>Other signed-in players see your handle, the day you joined, the games you played, with your matches and wins, and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of it, and nobody sees your email.</p>
     <p>The account is kept in a database DigitalOcean hosts for us in the United States. The codes are sent by Resend, which keeps a record of each mail it sends: the address it went to and its subject, which holds the code, under Resend's own policy.</p>
-    <p>tty1 account delete deletes your account at once, with its sessions, its plan, its games played, its scores, its tickets and its prizes. The database's backups hold it for up to 7 days more, until they age out. Sign-in keeps no log of who signed in: when something fails, it notes what failed, never your email, a code or your handle.</p>
+    <p>tty1 account delete, or Delete account on the account page, deletes your account at once, with its sessions, its plan, its games played, its scores, its tickets and its prizes. On the account page you first sign in again with a new code. The database's backups hold it for up to 7 days more, until they age out. Sign-in keeps no log of who signed in: when something fails, it notes what failed, never your email, a code or your handle.</p>
     <p>Accounts are for people 13 and over. We do not knowingly keep an account of anyone younger, and delete one when we learn of it.</p>
   </section>
   <section>
@@ -281,9 +282,9 @@
   </section>
   <section>
     <h2>Accounts</h2>
-    <p>An account is for one person, 13 or over. Keep your sign-in to yourself: anyone with your session plays as you.</p>
+    <p>An account is for one person, 13 or over. Keep your sign-in to yourself: anyone with your session plays as you. On a computer you share, sign out when you are done.</p>
     <p>Your handle and your plan are seen by other players. They may not pretend to be someone else, harass or threaten anyone, be hateful or sexual, or advertise anything. A plan holds no links or addresses; tty1 refuses one that does.</p>
-    <p>We may clear a plan, or remove an account, that breaks these rules. To report one, write to us at the address below. You can delete your own account at any time with tty1 account delete.</p>
+    <p>We may clear a plan, or remove an account, that breaks these rules. To report one, write to us at the address below. You can delete your own account at any time, with tty1 account delete or from the account page.</p>
   </section>
   <section>
     <h2>Scores, matches and tickets</h2>
