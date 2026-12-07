@@ -68,10 +68,10 @@
   {
     "name": "putt",
     "program": "merryround",
-    "players": "2p",
-    "blurb": "Nine holes on a night green, a new course each day.",
+    "players": "2p net",
+    "blurb": "Nine holes on a night green, a new course each day: alone, at one keyboard, or online.",
     "about": "Putt nine holes in the fewest strokes. Aim, set the power, and putt. Bank off the rails and mind the slopes. Too hard, and the ball skips the cup.",
-    "facts": "Play the day's course, the same for everyone, a new course alone, or two players at one keyboard. Signed in from tty1, your best of the day goes on its board.",
+    "facts": "Play the day's course, the same for everyone, a new course alone, two players at one keyboard, or a friend online with a room code. Signed in from tty1, your best of the day goes on its board.",
     "recording": "putt playing itself on its title card: under a string of lamps at night, a white ball glances off a red post, banks off a rail and drops in the cup, then rolls up a long green between patches of sand into the next cup, with a plan of the hole beside the view.",
     "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "aim"], ["Space", "putt"], ["M", "sound, on the card"], ["Esc", "leave"]]
   }
