@@ -47,9 +47,15 @@
   const button = el("button", { type: "button", className: "rev start", textContent: "Play" });
   const offer = el("p", { className: "offer" });
   const say = (text) => offer.replaceChildren(el("span", { className: "dim", textContent: text }));
+  // Beside Play, on a game with a board, who it will play as, by the hint /account keeps.
+  const as = () => {
+    if (board === undefined) return [];
+    const h = hint();
+    return [el("span", { className: "dim" }, ...(h ? [` Playing as ${h}.`] : [" Playing as a guest. ", el("a", { href: "/account", textContent: "Sign in" }), " to keep your scores."]))];
+  };
   const show = () => {
     if (page.classList.contains("playing")) return;
-    if (canPlay()) offer.replaceChildren(button);
+    if (canPlay()) offer.replaceChildren(button, ...as());
     else say(`With a keyboard and a wider screen, ${name} plays right here. Or take it home.`);
   };
   screen.append(offer);
