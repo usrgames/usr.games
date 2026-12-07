@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of tty1(1): usr.games</title>
-<meta name="description" content="The manual page of tty1(1), as its release v0.8.1 ships it.">
+<meta name="description" content="The manual page of tty1(1), as its release v0.9.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">tty1(1)</h1>
-    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.8.1.</p>
+    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.9.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man tty1</p>
   <div class="manual">
@@ -57,6 +57,8 @@
   <b>tty1 profile</b> [<i>handle</i>]
   <br/>
   <b>tty1 scores</b> <i>game</i>
+  <br/>
+  <b>tty1 card</b> [<b>--off</b>|<b>--on</b>]
   <br/>
   <b>tty1 prizes</b>
   <br/>
@@ -144,42 +146,50 @@
   <dd>Shows a player's profile: the handle, with the mark they use beside it and
       the title they use under it, the day they joined, the games they have
       played with the matches and the wins, and their plan. With no handle it
-      shows your own, which alone shows your tickets: the arcade gives them for
-      a day's best clear of a daily rack, and shows them to no one else.</dd>
+      shows your own, which alone shows your tickets: the arcade shows them to
+      no one else. usr.games/arcade says which games earn them.</dd>
   <dt id="tty1~13"><a class="permalink" href="#tty1~13"><b>tty1 scores
     </b><i>game</i></a></dt>
   <dd>Shows today's board of a game: the ten best, by rank, handle and score,
       and your own place, marked, under them if it is not among them. A player's
       mark, if they use one, is beside their handle. Today is the day in
     UTC.</dd>
-  <dt id="tty1~14"><a class="permalink" href="#tty1~14"><b>tty1
+  <dt id="tty1~14"><a class="permalink" href="#tty1~14"><b>tty1 card
+    </b>[<b>--off</b>|<b>--on</b>]</a></dt>
+  <dd>Shows this week's card, the same for everyone: its boxes, each a game and
+      one of its stamps, with &#x25CF; for each you have punched and &#x25CB;
+      for each still to punch. A run you post punches every box it meets. A new
+      card comes each Monday, in UTC. With <b>--off</b>, your runs punch no
+      boxes and the card earns you nothing; <b>--on</b> turns it on again, from
+      your next run.</dd>
+  <dt id="tty1~15"><a class="permalink" href="#tty1~15"><b>tty1
     prizes</b></a></dt>
   <dd>Shows the arcade's prize counter: your tickets, then every prize by kind,
       with its price in tickets, and which are yours and in use. A prize is a
       look and nothing more: a mark beside your handle, a title on your profile,
       or a felt or a cue for a game's table. Nothing at the counter changes a
       score.</dd>
-  <dt id="tty1~15"><a class="permalink" href="#tty1~15"><b>tty1 redeem
+  <dt id="tty1~16"><a class="permalink" href="#tty1~16"><b>tty1 redeem
     </b><i>kind name</i></a></dt>
   <dd>Trades tickets for a prize, as in <b>tty1 redeem felt blue</b>. It says
       what the prize costs and what you have, and goes on once you type
       <b>yes</b>: a prize cannot be traded back.</dd>
-  <dt id="tty1~16"><a class="permalink" href="#tty1~16"><b>tty1 use </b><i>kind
+  <dt id="tty1~17"><a class="permalink" href="#tty1~17"><b>tty1 use </b><i>kind
     name</i></a></dt>
   <dd>Uses a prize of yours in place of what you used of its kind, or goes back
       to the kind's default, as in <b>tty1 use felt green</b> and <b>tty1 use
       mark none</b>. A mark and a title show to signed-in players wherever your
       handle does. A felt and a cue are drawn by the game, from the next time
       <b>tty1 run</b> starts it.</dd>
-  <dt id="tty1~17"><a class="permalink" href="#tty1~17"><b>tty1 plan
+  <dt id="tty1~18"><a class="permalink" href="#tty1~18"><b>tty1 plan
     </b>[<i>text</i>]</a></dt>
   <dd>Sets your plan, the line other players see on your profile: 80 characters
       at most, plain text, with no links or addresses. With no text it shows
       your plan, and with <b>&quot;&quot;</b> it clears it.</dd>
-  <dt id="tty1~18"><a class="permalink" href="#tty1~18"><b>tty1
+  <dt id="tty1~19"><a class="permalink" href="#tty1~19"><b>tty1
     help</b></a></dt>
   <dd>Shows the commands.</dd>
-  <dt id="tty1~19"><a class="permalink" href="#tty1~19"><b>tty1
+  <dt id="tty1~20"><a class="permalink" href="#tty1~20"><b>tty1
     --version</b></a></dt>
   <dd>Says which <b>tty1</b> this is.</dd>
 </dl>
