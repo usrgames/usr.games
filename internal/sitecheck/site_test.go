@@ -855,6 +855,21 @@ func TestTheStylesheetWearsTheBrandsColours(t *testing.T) {
 	}
 }
 
+// The playing game's canvas takes the keyboard, so it wears the page's own focus ring, a link's:
+// the stylesheet that hid the browser's ring there left with xterm.js.
+func TestThePlayingCanvasWearsThePagesRing(t *testing.T) {
+	rules, _ := parseCSS(read(t, "site", "style.css"))
+	decls := map[string][][2]string{}
+	for _, r := range rules {
+		for _, p := range parts(r.sel) {
+			decls[p] = r.decls
+		}
+	}
+	if want, got := decls["a:focus-visible"], decls[".game canvas:focus-visible"]; len(want) == 0 || !slices.Equal(got, want) {
+		t.Errorf("style.css: wanted .game canvas:focus-visible to wear a link's ring, %v, got %v", want, got)
+	}
+}
+
 // glassWords are the only words the glass's rules may hold, so that every colour in them is hex
 // and counted against the brand's caps: rgb(), hsl() or a named colour would slip past.
 var glassWords = map[string]bool{
