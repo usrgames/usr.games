@@ -252,8 +252,8 @@ func TestPagesAreSelfContainedAndPlain(t *testing.T) {
 // A page runs at most one script of the site's, and nothing is written inside a page, so that
 // what runs is a file anyone can read: floor.js on the front page, which asks no one for
 // anything, and play.js on a page that plays its game, which loads the game and glonk's player
-// from this site alone, when asked. Neither play.js nor the player writes a style into the page,
-// which the policy's style-src 'self' would refuse.
+// from this site alone, when asked. None of the three writes a style into the page, which the
+// policy's style-src 'self' would refuse.
 func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 	for _, name := range pages {
 		page := read(t, "site", name)
@@ -283,9 +283,6 @@ func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 			if strings.Contains(script, a) {
 				t.Errorf("%s: wanted it to ask no other site for anything, found %q", file, a)
 			}
-		}
-		if file == "floor.js" {
-			continue
 		}
 		for _, s := range []string{`setAttribute("style"`, "cssText", `createElement("style")`, "innerHTML"} {
 			if strings.Contains(script, s) {
