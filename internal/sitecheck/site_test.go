@@ -860,11 +860,11 @@ func TestTheStylesheetWearsTheBrandsColours(t *testing.T) {
 var glassWords = map[string]bool{
 	"radial-gradient": true, "repeating-linear-gradient": true, "linear-gradient": true,
 	"at": true, "to": true, "top": true, "bottom": true, "left": true, "right": true, "center": true,
-	"circle": true, "ellipse": true, "none": true, "fixed": true, "absolute": true,
+	"circle": true, "ellipse": true, "none": true, "fixed": true, "absolute": true, "auto": true,
 }
 
-// glassProps are the only properties an overlay may set. Any other, background-color or an
-// outline among them, could paint over the page where the caps do not look.
+// glassProps are the only properties a ::before or ::after may set. Any other, background-color
+// or an outline among them, could paint over the page where the caps do not look.
 var glassProps = map[string]bool{
 	"content": true, "position": true, "inset": true, "pointer-events": true, "border-radius": true,
 	"box-shadow": true, "background": true, "display": true,
@@ -878,69 +878,139 @@ type cssRule struct {
 	decls [][2]string
 }
 
-// parseCSS reads a stylesheet into its rules. A block that holds blocks (@media, @keyframes) is
-// a condition on the rules inside it; any other block is a rule.
-func parseCSS(css string) []cssRule {
-	css = regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(css, "")
-	var rules []cssRule
-	var conds []string
-	for i := 0; ; {
-		open := strings.IndexAny(css[i:], "{}")
-		if open < 0 {
-			return rules
-		}
-		if css[i+open] == '}' {
-			conds = conds[:max(0, len(conds)-1)]
-			i += open + 1
-			continue
-		}
-		prelude, body := strings.TrimSpace(css[i:i+open]), i+open+1
-		if next := strings.IndexAny(css[body:], "{}"); next >= 0 && css[body+next] == '{' {
-			conds = append(conds, prelude)
-			i = body
-			continue
-		}
-		end := strings.IndexByte(css[body:], '}')
-		if end < 0 {
-			return rules
-		}
-		r := cssRule{conds: slices.Clone(conds), sel: prelude}
-		for _, d := range strings.Split(css[body:body+end], ";") {
-			if p, v, ok := strings.Cut(d, ":"); ok {
-				r.decls = append(r.decls, [2]string{strings.TrimSpace(p), strings.TrimSpace(v)})
+// parseCSS reads a stylesheet into its rules, lowercased, with strings kept whole, comments
+// dropped and !important left off. A block that holds blocks (@media, @keyframes) is a condition
+// on the rules inside it. It also gives what it could not read plainly: a block that holds both
+// declarations and blocks, as nesting or a brace in a value makes, and a block left open.
+func parseCSS(css string) (rules []cssRule, unread []string) {
+	type block struct {
+		prelude string
+		decls   [][2]string
+		nested  bool
+	}
+	important := regexp.MustCompile(`\s*!\s*important\s*$`)
+	css = strings.ToLower(css)
+	stack := []*block{{}}
+	var buf strings.Builder
+	flush := func() string {
+		s := strings.Join(strings.Fields(buf.String()), " ")
+		buf.Reset()
+		return s
+	}
+	for i := 0; i < len(css); i++ {
+		switch c := css[i]; {
+		case c == '"' || c == '\'':
+			j := i + 1
+			for ; j < len(css) && css[j] != c; j++ {
+				if css[j] == '\\' {
+					j++
+				}
 			}
+			buf.WriteString(css[i:min(j+1, len(css))])
+			i = j
+		case strings.HasPrefix(css[i:], "/*"):
+			end := strings.Index(css[i+2:], "*/")
+			if end < 0 {
+				end = len(css)
+			}
+			buf.WriteByte(' ')
+			i += end + 3
+		case c == '\\':
+			buf.WriteString(css[i:min(i+2, len(css))])
+			i++
+		case c == '{':
+			stack[len(stack)-1].nested = true
+			stack = append(stack, &block{prelude: flush()})
+		case c == ';' || c == '}':
+			top := stack[len(stack)-1]
+			if p, v, ok := strings.Cut(flush(), ":"); ok && len(stack) > 1 {
+				top.decls = append(top.decls, [2]string{strings.TrimSpace(p), important.ReplaceAllString(strings.TrimSpace(v), "")})
+			}
+			if c == ';' {
+				continue
+			}
+			if len(stack) == 1 {
+				unread = append(unread, "a } with no block to close")
+				continue
+			}
+			stack = stack[:len(stack)-1]
+			if top.nested && len(top.decls) > 0 {
+				unread = append(unread, top.prelude)
+			}
+			if !top.nested || len(top.decls) > 0 {
+				var conds []string
+				for _, b := range stack[1:] {
+					conds = append(conds, b.prelude)
+				}
+				rules = append(rules, cssRule{conds, top.prelude, top.decls})
+			}
+		default:
+			buf.WriteByte(c)
 		}
-		rules = append(rules, r)
-		i = body + end + 1
+	}
+	for _, b := range stack[1:] {
+		unread = append(unread, b.prelude+" left open")
+	}
+	return rules, unread
+}
+
+// The glass's tests read the stylesheet through parseCSS, so it holds nothing that parse would
+// misread: a block of both declarations and blocks, a block left open, a registered property,
+// whose initial value the tests do not count, or a selector whose subject they cannot see.
+func TestTheStylesheetReadsPlainly(t *testing.T) {
+	rules, unread := parseCSS(read(t, "site", "style.css"))
+	for _, u := range unread {
+		t.Errorf("style.css: wanted every block closed and holding declarations or blocks, not both, got %q", u)
+	}
+	hidden := regexp.MustCompile(`\\|:(is|where|not|has|matches|-webkit-any|-moz-any)\(`)
+	for _, r := range rules {
+		if strings.HasPrefix(r.sel, "@property") {
+			t.Errorf("style.css: wanted no registered properties, got %q", r.sel)
+		}
+		if hidden.MatchString(r.sel) {
+			t.Errorf("style.css: wanted selectors with no escapes and no :is(), :where(), :not() or :has(), got %q", r.sel)
+		}
 	}
 }
 
+// parts splits a selector list, each selector's ::before and ::after written with two colons.
+func parts(sel string) []string {
+	var out []string
+	for _, s := range strings.Split(sel, ",") {
+		out = append(out, regexp.MustCompile(`(^|[^:]):(before|after)\b`).ReplaceAllString(strings.TrimSpace(s), "$1::$2"))
+	}
+	return out
+}
+
+// pseudo says whether a selector styles a ::before or an ::after.
+func pseudo(sel string) bool {
+	return strings.Contains(sel, "::before") || strings.Contains(sel, "::after")
+}
+
 // subject reads the element a selector styles: the names in its last part (tag, classes, id),
-// and its pseudo-element written as ::after or ::before, whichever colon form it used.
-// Pseudo-classes and attributes are dropped, so .screen:hover::after is .screen's ::after.
+// with :root read as html, and its pseudo-element. Pseudo-classes and attributes are dropped,
+// so .screen:hover::after is .screen's ::after.
 func subject(sel string) (names []string, pseudo string) {
+	sel = strings.ReplaceAll(sel, ":root", "html")
 	f := strings.Fields(strings.NewReplacer(">", " ", "+", " ", "~", " ").Replace(sel))
 	if len(f) == 0 {
 		return nil, ""
 	}
 	last := f[len(f)-1]
-	if m := regexp.MustCompile(`::?(after|before)\b`).FindStringSubmatch(last); m != nil {
-		pseudo = "::" + m[1]
+	if m := regexp.MustCompile(`::(after|before)\b`).FindString(last); m != "" {
+		pseudo = m
 	}
-	base := regexp.MustCompile(`::?[a-zA-Z-]+(\([^)]*\))?|\[[^\]]*\]`).ReplaceAllString(last, "")
-	return regexp.MustCompile(`[.#]?[a-zA-Z_][\w-]*`).FindAllString(base, -1), pseudo
+	base := regexp.MustCompile(`::?[a-z-]+(\([^)]*\))?|\[[^\]]*\]`).ReplaceAllString(last, "")
+	return regexp.MustCompile(`[.#]?[a-z_][\w-]*`).FindAllString(base, -1), pseudo
 }
 
-// styles says whether any selector of a list may style the same pseudo-element as want: one that
-// shares a name with it, or one that names nothing and so styles every element.
-func styles(list, want string) bool {
+// mayStyle says whether a selector may style the same pseudo-element as want: one that shares a
+// name with it, or one that names nothing and so styles every element. The pages' body carries
+// no class and no id, so only a selector naming body or nothing can reach the window's glass.
+func mayStyle(sel, want string) bool {
 	wn, wp := subject(want)
-	for _, s := range strings.Split(list, ",") {
-		if n, p := subject(s); p != "" && p == wp && (len(n) == 0 || slices.ContainsFunc(n, func(x string) bool { return slices.Contains(wn, x) })) {
-			return true
-		}
-	}
-	return false
+	n, p := subject(sel)
+	return p != "" && p == wp && (len(n) == 0 || slices.ContainsFunc(n, func(x string) bool { return slices.Contains(wn, x) }))
 }
 
 // layers splits a background into its layers, at the commas outside any brackets.
@@ -987,8 +1057,9 @@ func alphaOf(hex string) (string, float64) {
 // The tube's glass and its scan lines are overlays, laid over the window and over each attract
 // screen. They take no clicks, blend and blur nothing under them, darken and lighten no more than
 // the brand's caps, so every voice still reads at 4.5 to 1 under them (internal/brand), and stay
-// off a printed page, where they would repeat on every sheet. Every rule that styles an
-// overlay is read, under any condition, and every definition of each variable it uses.
+// off a printed page, where they would repeat on every sheet. Every rule that styles a ::before
+// or an ::after is held to the glass's properties and caps, under any condition, with every
+// definition of each variable it uses; one that paints or covers a box is an overlay.
 func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 	css := read(t, "site", "style.css")
 	for _, blend := range []string{"mix-blend-mode", "backdrop-filter"} {
@@ -996,7 +1067,7 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 			t.Errorf("style.css: wanted no %s, since the glass is plain alpha", blend)
 		}
 	}
-	rules := parseCSS(css)
+	rules, _ := parseCSS(css)
 	var overlays []string
 	defs := map[string][]string{}
 	for _, r := range rules {
@@ -1004,29 +1075,29 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 			if strings.HasPrefix(d[0], "--") {
 				defs[d[0]] = append(defs[d[0]], d[1])
 			}
-			if d[0] == "position" && (d[1] == "fixed" || d[1] == "absolute") {
-				for _, s := range strings.Split(r.sel, ",") {
-					if _, p := subject(s); p != "" {
-						overlays = append(overlays, strings.TrimSpace(s))
+			if d[0] == "background" || d[0] == "inset" {
+				for _, p := range parts(r.sel) {
+					if pseudo(p) && !slices.Contains(overlays, p) {
+						overlays = append(overlays, p)
 					}
 				}
 			}
 		}
 	}
-	if len(overlays) < 2 {
-		t.Errorf("style.css: wanted the glass over the window and over each attract screen, found %d overlays", len(overlays))
+	if !slices.Contains(overlays, "body::after") || len(overlays) < 2 {
+		t.Errorf("style.css: wanted the glass over the window and over each attract screen, found %q", overlays)
 	}
-	hexes := regexp.MustCompile(`#[0-9a-fA-F]+`)
+	hexes := regexp.MustCompile(`#[0-9a-f]+`)
 	words := func(where, val string) {
-		rest := regexp.MustCompile(`"[^"]*"|--[a-zA-Z0-9-]+|#[0-9a-fA-F]+|-?[0-9]*\.?[0-9]+[a-z%]*`).ReplaceAllString(val, " ")
-		for _, w := range regexp.MustCompile(`[a-zA-Z-]+`).FindAllString(rest, -1) {
-			if !glassWords[strings.ToLower(w)] {
+		rest := regexp.MustCompile(`"[^"]*"|--[a-z0-9-]+|#[0-9a-f]+|-?[0-9]*\.?[0-9]+[a-z%]*`).ReplaceAllString(val, " ")
+		for _, w := range regexp.MustCompile(`[a-z-]+`).FindAllString(rest, -1) {
+			if !glassWords[w] {
 				t.Errorf("style.css: wanted only hex colours in %s, found %q", where, w)
 			}
 		}
 	}
 	// expand gives every value v can take, each var() in it replaced by each of its definitions.
-	vars := regexp.MustCompile(`var\((--[a-zA-Z0-9-]+)\)`)
+	vars := regexp.MustCompile(`var\((--[a-z0-9-]+)\)`)
 	var expand func(where, v string, depth int) []string
 	expand = func(where, v string, depth int) []string {
 		m := vars.FindStringSubmatchIndex(v)
@@ -1047,12 +1118,13 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 		}
 		return out
 	}
-	// Every layer but the scan lines is the glass's: black and white alone, and its layers
-	// together within the caps, however the stack repeats them.
+	// Every layer but one of the scan lines, which the brand counts, is the glass's: black and
+	// white alone, and its layers together within the caps, however the stack repeats them.
 	stack := func(sel, val string) {
-		dark, light := 1.0, 1.0
+		dark, light, scan := 1.0, 1.0, false
 		for _, layer := range layers(val) {
-			if layer == brand.ScanLines {
+			if layer == brand.ScanLines && !scan {
+				scan = true
 				continue
 			}
 			var black, white float64
@@ -1075,21 +1147,32 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 			t.Errorf("style.css: wanted the glass of %s no lighter than %.2f, got %.3f", sel, brand.GlassLight, 1-light)
 		}
 	}
+	inset := regexp.MustCompile(`^(0|auto)( (0|auto)){0,3}$`)
 	for _, r := range rules {
-		if !slices.ContainsFunc(overlays, func(o string) bool { return styles(r.sel, o) }) {
+		ps := parts(r.sel)
+		if !slices.ContainsFunc(ps, pseudo) {
 			continue
 		}
+		window := !slices.ContainsFunc(ps, func(p string) bool { return p != "body::after" })
+		glass := slices.ContainsFunc(ps, func(p string) bool {
+			return slices.ContainsFunc(overlays, func(o string) bool { return mayStyle(p, o) })
+		})
+		paper := slices.Equal(r.conds, []string{"@media print"})
 		for _, d := range r.decls {
 			prop, val := d[0], d[1]
 			switch {
-			case !glassProps[prop]:
+			case strings.HasPrefix(prop, "margin") && glass, !glassProps[prop] && !strings.HasPrefix(prop, "margin"):
 				t.Errorf("style.css: wanted only the glass's own properties on %s, got %s", r.sel, prop)
-			case prop == "content" && val != `""`:
+			case prop == "content" && glass && val != `""`:
 				t.Errorf("style.css: wanted %s to write nothing over the page, got content: %s", r.sel, val)
 			case prop == "pointer-events" && val != "none":
 				t.Errorf("style.css: wanted %s to take no clicks, got pointer-events: %s", r.sel, val)
-			case prop == "box-shadow" && !regexp.MustCompile(`^0 0 0 \d+px #000$`).MatchString(val):
-				t.Errorf("style.css: wanted the shadow on %s only to black out the corners outside it, got %s", r.sel, val)
+			case prop == "display" && (!paper || val != "none"):
+				t.Errorf("style.css: wanted %s shown or hidden only by the print rule, got display: %s under %q", r.sel, val, r.conds)
+			case prop == "inset" && (!inset.MatchString(val) || window && val != "0"):
+				t.Errorf("style.css: wanted %s to cover its own box, and the window all of it, got inset: %s", r.sel, val)
+			case prop == "box-shadow" && (!window || !regexp.MustCompile(`^0 0 0 \d+px #000$`).MatchString(val)):
+				t.Errorf("style.css: wanted a shadow only on the window, and only to black out the corners outside it, got %s: %s", r.sel, val)
 			}
 			for _, v := range expand(r.sel, val, 0) {
 				words(r.sel, v)
@@ -1102,7 +1185,7 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 	for _, o := range overlays {
 		takes := false
 		for _, r := range rules {
-			if len(r.conds) == 0 && slices.ContainsFunc(strings.Split(r.sel, ","), func(s string) bool { return strings.TrimSpace(s) == o }) && slices.Contains(r.decls, [2]string{"pointer-events", "none"}) {
+			if len(r.conds) == 0 && slices.Contains(parts(r.sel), o) && slices.Contains(r.decls, [2]string{"pointer-events", "none"}) {
 				takes = true
 			}
 		}
@@ -1111,7 +1194,7 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 		}
 		// Only a print rule at top level always applies on paper.
 		if !slices.ContainsFunc(rules, func(r cssRule) bool {
-			return slices.Equal(r.conds, []string{"@media print"}) && styles(r.sel, o) && slices.Contains(r.decls, [2]string{"display", "none"})
+			return slices.Equal(r.conds, []string{"@media print"}) && slices.Contains(parts(r.sel), o) && slices.Contains(r.decls, [2]string{"display", "none"})
 		}) {
 			t.Errorf("style.css: wanted %s left off a printed page", o)
 		}
@@ -1138,42 +1221,43 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 // Nothing on a page reaches under the glass's rounded corners: at every width the page's inset,
 // its padding, is at least the corner's radius, and the shadow that blacks out the corners
 // reaches as far as the radius does. The padding, the radius and the shadow are each read where
-// the test knows them and refused anywhere else, so none can change at a width it does not check.
+// the test knows them and refused anywhere else, so none can change at a width it does not check,
+// and no other rule names the tube, so none can pull the page past its padding.
 func TestThePageStaysClearOfTheGlasssCorners(t *testing.T) {
-	rules := parseCSS(read(t, "site", "style.css"))
-	var window string
+	rules, _ := parseCSS(read(t, "site", "style.css"))
+	breakpoint := regexp.MustCompile(`^@media \(max-width: (\d+)px\)$`)
+	tube := regexp.MustCompile(`\.tube($|[^\w-])`)
+	var pad, wide, narrow, spread, below string
 	for _, r := range rules {
-		if slices.Contains(r.decls, [2]string{"position", "fixed"}) {
-			for _, s := range strings.Split(r.sel, ",") {
-				if _, p := subject(s); p != "" {
-					window = strings.TrimSpace(s)
+		ps := parts(r.sel)
+		at := strings.Join(r.conds, " ")
+		if slices.ContainsFunc(ps, tube.MatchString) {
+			if r.sel != ".tube" || at != "" || pad != "" {
+				t.Errorf("style.css: wanted .tube named only in its own rule, at top level, got %q under %q", r.sel, at)
+			}
+			for _, d := range r.decls {
+				if d[0] == "padding" && pad == "" {
+					pad = d[1]
+				} else if strings.HasPrefix(d[0], "padding") {
+					t.Errorf("style.css: wanted .tube's padding set once, got %s: %s", d[0], d[1])
 				}
 			}
 		}
-	}
-	if window == "" {
-		t.Fatal("style.css: wanted the glass fixed over the window")
-	}
-	breakpoint := regexp.MustCompile(`^@media \(max-width: (\d+)px\)$`)
-	tube := regexp.MustCompile(`\.tube($|[.:#\[])`)
-	var pad, wide, narrow, spread, below string
-	for _, r := range rules {
+		window := slices.Contains(ps, "body::after")
+		if !slices.ContainsFunc(ps, func(p string) bool { return mayStyle(p, "body::after") }) {
+			continue
+		}
 		for _, d := range r.decls {
-			switch at := strings.Join(r.conds, " "); {
-			case strings.HasPrefix(d[0], "padding") && slices.ContainsFunc(strings.Split(r.sel, ","), func(s string) bool { return tube.MatchString(strings.TrimSpace(s)) }):
-				if at != "" || d[0] != "padding" || pad != "" {
-					t.Errorf("style.css: wanted .tube's padding set once, at top level, got %s: %s in %q under %q", d[0], d[1], r.sel, at)
-				}
-				pad = d[1]
-			case !styles(r.sel, window):
-			case d[0] == "border-radius" && at == "" && wide == "":
+			switch {
+			case d[0] != "border-radius" && d[0] != "box-shadow":
+			case window && d[0] == "border-radius" && at == "" && wide == "":
 				wide = d[1]
-			case d[0] == "border-radius" && len(r.conds) == 1 && breakpoint.MatchString(at) && narrow == "":
+			case window && d[0] == "border-radius" && len(r.conds) == 1 && breakpoint.MatchString(at) && narrow == "":
 				narrow, below = d[1], breakpoint.FindStringSubmatch(at)[1]
-			case d[0] == "box-shadow" && at == "" && spread == "":
+			case window && d[0] == "box-shadow" && at == "" && spread == "":
 				spread = d[1]
-			case d[0] == "border-radius" || d[0] == "box-shadow":
-				t.Errorf("style.css: wanted the glass's %s set at top level and under its one breakpoint, got %s in %q under %q", d[0], d[1], r.sel, at)
+			default:
+				t.Errorf("style.css: wanted the window's %s set on body::after, at top level and under its one breakpoint, got %s in %q under %q", d[0], d[1], r.sel, at)
 			}
 		}
 	}
