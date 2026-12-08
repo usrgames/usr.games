@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -325,6 +326,54 @@ func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 	for _, line := range strings.Split(log, "\n") {
 		if strings.Contains(line, "Content Security Policy") {
 			t.Errorf("/round#play: wanted nothing refused by the policy, got %s", line)
+		}
+	}
+}
+
+// Play is offered only where the game fits the page's column: round's 160 columns at the narrowest
+// cell, 5 pixels, are 800. The window is wider than the column by the page's margins, and by its
+// scrollbar where one is not drawn over the page. So round's page is opened at widths whose column
+// falls either side of 800, with no scrollbar and with one 15 pixels wide, as Chrome draws on Linux
+// and Windows, and at each Play has to be offered exactly where its column holds 800 pixels.
+func TestPlayIsOfferedWhereTheGameFits(t *testing.T) {
+	url, _ := served(t)
+	p := open(t, url+"/round")
+	for _, bar := range []int{0, 15} {
+		if bar > 0 {
+			// A scrollbar of the width asked, drawn beside the page on every system: a stylesheet
+			// of DevTools' own, which the page's policy does not govern.
+			var frames struct {
+				FrameTree struct{ Frame struct{ ID string } }
+			}
+			var sheet struct {
+				ID string `json:"styleSheetId"`
+			}
+			p.call("Emulation.setScrollbarsHidden", map[string]any{"hidden": false}, &struct{}{})
+			p.call("Page.getFrameTree", nil, &frames)
+			p.call("DOM.enable", nil, &struct{}{})
+			p.call("CSS.enable", nil, &struct{}{})
+			p.call("CSS.createStyleSheet", map[string]any{"frameId": frames.FrameTree.Frame.ID}, &sheet)
+			p.call("CSS.setStyleSheetText", map[string]any{"styleSheetId": sheet.ID, "text": fmt.Sprintf("::-webkit-scrollbar { width: %dpx }", bar)}, &struct{}{})
+		} else {
+			p.call("Emulation.setScrollbarsHidden", map[string]any{"hidden": true}, &struct{}{})
+		}
+		for _, width := range []int{860, 869, 870, 879, 880, 886, 887, 900} {
+			p.call("Emulation.setDeviceMetricsOverride", map[string]any{"width": width, "height": 900, "deviceScaleFactor": 1, "mobile": false}, &struct{}{})
+			// play.js asks again when the window is resized, which the frame after next has seen.
+			var got struct {
+				Bar     int
+				Column  float64
+				Offered bool
+			}
+			if err := json.Unmarshal([]byte(p.evaluate(`new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))).then(() => JSON.stringify({bar: innerWidth - document.documentElement.clientWidth, column: document.querySelector(".page").getBoundingClientRect().width, offered: !!document.querySelector(".offer button")}))`)), &got); err != nil {
+				t.Fatal(err)
+			}
+			if got.Bar != bar {
+				t.Fatalf("round at %d pixels: wanted a scrollbar %d pixels wide, got %d", width, bar, got.Bar)
+			}
+			if got.Offered != (got.Column >= 800) {
+				t.Errorf("round at %d pixels with a scrollbar of %d: its column is %g pixels, so wanted Play offered %t, got %t", width, bar, got.Column, !got.Offered, got.Offered)
+			}
 		}
 	}
 }

@@ -13,8 +13,9 @@
   const { name, game, exec, player, open } = screen.dataset;
 
   // The games lay themselves out for the size they are given, which games.json sets for each: a
-  // game whose drawing costs more for each cell plays smaller, and so faster. A cell is never
-  // narrower than 5 pixels, a font of 10, nor wider than 12, a font of 24.
+  // game whose drawing costs more for each cell plays smaller, and so faster. Its font is never
+  // smaller than 10 pixels nor larger than 24, and its cell is never wider than half its font, so
+  // at its smallest no wider than 5 pixels.
   const cols = Number(screen.dataset.cols), rows = Number(screen.dataset.rows), narrowest = 10, widest = 24;
 
   // glonk.js draws the game on a WebGL2 canvas, and cannot draw it without one, so a browser with
@@ -39,10 +40,13 @@
     return e;
   };
 
-  // A keyboard, and room for the game: a fine pointer is the best a page can tell of the first.
+  // A keyboard, and room for the game: a fine pointer is the best a page can tell of the first, and
+  // the game has room where the page's column, which the window's margins and scrollbar leave it,
+  // holds it at its smallest.
+  const column = () => page.getBoundingClientRect().width;
   const canPlay = () =>
     typeof WebAssembly === "object" && "DecompressionStream" in window &&
-    matchMedia(`(any-pointer: fine) and (min-width: ${cols * narrowest * 0.5 + 80}px)`).matches && hasWebGL();
+    matchMedia("(any-pointer: fine)").matches && column() >= cols * narrowest * 0.5 && hasWebGL();
 
   const button = el("button", { type: "button", className: "rev start", textContent: "Play" });
   const offer = el("p", { className: "offer" });
@@ -96,9 +100,11 @@
       page.classList.add("playing");
       page.prepend(box, bar);
       // glonk.js makes a cell as tall as the font's size and half as wide, rounded down to whole
-      // device pixels, so a game's half-block pixels come out square: a font of 10 is a cell 5
-      // pixels wide, and 160 columns are 800.
-      const size = Math.max(narrowest, Math.min(widest, Math.floor(page.clientWidth / (cols * 0.5))));
+      // pixels of the screen, so a game's half-block pixels come out square. Where a pixel of the
+      // page is one or two of the screen's, a font of 10 is a cell 5 pixels wide, and 160 columns
+      // are 800; at other ratios, and for a font of an odd size at a ratio of 1, the cell comes out
+      // a little narrower, never wider.
+      const size = Math.max(narrowest, Math.min(widest, Math.floor(column() / (cols * 0.5))));
       // oto plays the games' sound; its audio worklet is a blob: script the policy refuses, and
       // without audioWorklet it plays through a ScriptProcessorNode, which needs none (#31).
       // shortcut: that node is deprecated and runs on the page's main thread; if a browser drops
