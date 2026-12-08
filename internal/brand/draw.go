@@ -26,10 +26,11 @@ const (
 // read at 4.5 to 1 under both, so the glass may darken and lighten only so far, and tests hold
 // the stylesheet to these.
 const (
-	GlassDark  = 0.25        // the most black the glass lays over its edges
-	GlassLight = 0.08        // the most white its highlight lays over the page
-	ScanLines  = "#00000038" // drawn on one row in three
-	Middle     = "#07180d"   // the page's brighter middle, under the sign
+	GlassDark  = 0.25      // the most black the glass lays over its edges
+	GlassLight = 0.08      // the most white its highlight lays over the page
+	Middle     = "#07180d" // the page's brighter middle, under the sign
+	// ScanLines are clear for two rows and dark on the third, as the stylesheet draws them.
+	ScanLines = "repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px)"
 )
 
 // SignText is the studio's sign: a shebang line that points at the Unix games directory.
