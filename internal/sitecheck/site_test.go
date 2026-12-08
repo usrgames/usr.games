@@ -1036,14 +1036,16 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 }
 
 // Nothing on a page reaches under the glass's rounded corners: at every width the page's inset,
-// its padding, is at least the corner's radius.
+// its padding, is at least the corner's radius, and the shadow that blacks out the corners
+// reaches as far as the radius does.
 func TestThePageStaysClearOfTheGlasssCorners(t *testing.T) {
 	css := read(t, "site", "style.css")
 	pad := regexp.MustCompile(`\.tube \{[^}]*padding: (\d+)px clamp\((\d+)px, ([\d.]+)vw, (\d+)px\) (\d+)px;`).FindStringSubmatch(css)
 	wide := regexp.MustCompile(`body::after \{[^}]*border-radius: (\d+)px;`).FindStringSubmatch(css)
 	narrow := regexp.MustCompile(`@media \(max-width: (\d+)px\) \{\s*body::after \{ border-radius: (\d+)px; \}`).FindStringSubmatch(css)
-	if pad == nil || wide == nil || narrow == nil {
-		t.Fatal("style.css: wanted .tube's padding as top, clamp() for the sides and bottom, and the glass's radius, wide and under its breakpoint")
+	spread := regexp.MustCompile(`body::after \{[^}]*box-shadow: 0 0 0 (\d+)px #000;`).FindStringSubmatch(css)
+	if pad == nil || wide == nil || narrow == nil || spread == nil {
+		t.Fatal("style.css: wanted .tube's padding as top, clamp() for the sides and bottom, the glass's radius, wide and under its breakpoint, and its corners' shadow")
 	}
 	num := func(s string) float64 {
 		v, err := strconv.ParseFloat(s, 64)
@@ -1066,6 +1068,9 @@ func TestThePageStaysClearOfTheGlasssCorners(t *testing.T) {
 			if inset < c.radius {
 				t.Errorf("style.css: %s, wanted the page at least %.0f px inside the window, the glass's radius, got %.1f", c.widths, c.radius, inset)
 			}
+		}
+		if num(spread[1]) < c.radius {
+			t.Errorf("style.css: %s, wanted the corners' shadow to reach the glass's radius, %.0f px, got %s px", c.widths, c.radius, spread[1])
 		}
 	}
 }
