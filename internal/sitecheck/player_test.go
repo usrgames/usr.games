@@ -9,10 +9,8 @@ import (
 	"testing"
 )
 
-// The player a game's page plays with: glonk.js and xterm.js, its WebGL addon and its stylesheet,
-// from one tag of glonk, and the licences of xterm.js and its addon beside them, since the MIT
-// licence travels with the code.
-var playerFiles = []string{"LICENSE-addon-webgl.txt", "LICENSE-xterm.txt", "addon-webgl.js", "glonk.js", "xterm.css", "xterm.js"}
+// The player a game's page plays with: glonk.js, from one tag of glonk, which draws the game itself.
+var playerFiles = []string{"glonk.js"}
 
 // player returns the folder of the one version of glonk's player the site keeps, and its version.
 func player(t *testing.T) (string, string) {
@@ -27,7 +25,7 @@ func player(t *testing.T) (string, string) {
 	return found[0], filepath.Base(found[0])
 }
 
-func TestThePlayerIsGlonksWithItsLicences(t *testing.T) {
+func TestThePlayerIsGlonksAlone(t *testing.T) {
 	dir, _ := player(t)
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -40,25 +38,13 @@ func TestThePlayerIsGlonksWithItsLicences(t *testing.T) {
 	if !slices.Equal(got, playerFiles) {
 		t.Errorf("wanted %v in %s, got %v", playerFiles, dir, got)
 	}
-	for _, licence := range []string{"LICENSE-xterm.txt", "LICENSE-addon-webgl.txt"} {
-		if text := read(t, "site", "play", "glonk", filepath.Base(dir), licence); !strings.Contains(text, "Permission is hereby granted, free of charge") {
-			t.Errorf("%s: wanted the text of the MIT licence", licence)
-		}
-	}
 }
 
 // scripts/player.sh downloads the player from glonk's tag on GitHub. It is tried here on a
 // folder laid out as GitHub's addresses for a tag's files are.
 func TestThePlayerScript(t *testing.T) {
 	tree := t.TempDir()
-	at := map[string]string{
-		"web/glonk.js": "glonk.js", "site/media/xterm/xterm.js": "xterm.js", "site/media/xterm/addon-webgl.js": "addon-webgl.js",
-		"site/media/xterm/xterm.css": "xterm.css", "site/media/xterm/LICENSE-xterm.txt": "xterm's licence",
-		"site/media/xterm/LICENSE-addon-webgl.txt": "the addon's licence",
-	}
-	for path, text := range at {
-		write(t, filepath.Join(tree, "v0.16.2", filepath.FromSlash(path)), []byte(text), 0o644)
-	}
+	write(t, filepath.Join(tree, "v0.17.0", "web", "glonk.js"), []byte("glonk.js"), 0o644)
 	newRoot := func(t *testing.T) string {
 		root := t.TempDir()
 		write(t, filepath.Join(root, "scripts", "player.sh"), readFile(t, filepath.Join("..", "..", "scripts", "player.sh")), 0o755)
@@ -80,13 +66,15 @@ func TestThePlayerScript(t *testing.T) {
 
 	t.Run("it keeps the tag's player in place of the one before", func(t *testing.T) {
 		root := newRoot(t)
-		if status, out := run(t, root, "v0.16.2"); status != 0 {
+		if status, out := run(t, root, "v0.17.0"); status != 0 {
 			t.Fatalf("wanted it kept, got %d: %s", status, out)
 		}
-		for path, text := range at {
-			if got := string(readFile(t, filepath.Join(root, "site", "play", "glonk", "v0.16.2", filepath.Base(path)))); got != text {
-				t.Errorf("%s: wanted %q, got %q", path, text, got)
-			}
+		dir := filepath.Join(root, "site", "play", "glonk", "v0.17.0")
+		if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
+			t.Errorf("wanted glonk.js alone in %s, got %v %v", dir, entries, err)
+		}
+		if got := string(readFile(t, filepath.Join(dir, "glonk.js"))); got != "glonk.js" {
+			t.Errorf("wanted the tag's glonk.js, got %q", got)
 		}
 		if _, err := os.Stat(filepath.Join(root, "site", "play", "glonk", "v0.16.0")); !os.IsNotExist(err) {
 			t.Errorf("wanted the older player gone, got %v", err)

@@ -12,11 +12,11 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 | `site/media/<game>/<game>.gif`, `.png` | A game's recording and its still, byte for byte as its release ships them: a program that holds several games ships one for each. Its screens show them. Written by `scripts/pin.sh`. |
 | `site/play/<game>/<version>/` | A game's build for a web page and the `wasm_exec.js` of the Go that built it, byte for byte as its release ships them, at an address that carries the version. Written by `scripts/pin.sh`. |
 | `scripts/pin.sh` | Pins a release: it checks the studio's signature on the release's manifest and each file against it, then writes the manual page, a game's recording, its build for a web page and their hashes. CI tries it against the latest real releases, and against copies spoiled in each way it must refuse. |
-| `site/play/glonk/<version>/` | glonk's player, from that tag of glonk: `glonk.js`, which starts a game in a page, and xterm.js, its WebGL addon and its stylesheet, which draw it, with their licences. Written by `scripts/player.sh`. |
+| `site/play/glonk/<version>/` | glonk's player, from that tag of glonk: `glonk.js`, which starts a game in a page and draws it on a canvas of its own. Written by `scripts/player.sh`. |
 | `scripts/player.sh` | Keeps glonk's player at one tag. A game built with a glonk whose page protocol changed needs the player of that glonk, so move the two together. |
 | `plan/` | The devlog's notes, one text file each. The page at `/plan` and its feed are made from them. |
 | `site/` | What is served. The pages and the drawings in it are made files: do not edit them by hand. |
-| `site/style.css`, `site/floor.js`, `site/play.js` | The stylesheet, the front page's script and the script that plays a game in its page, written by hand. `play.js` loads nothing until a visitor asks to play, and offers Play only with a fine pointer, room and WebGL2: without WebGL2, xterm.js draws with style attributes, which the content policy refuses. |
+| `site/style.css`, `site/floor.js`, `site/play.js` | The stylesheet, the front page's script and the script that plays a game in its page, written by hand. `play.js` loads nothing until a visitor asks to play, and offers Play only with a fine pointer, room and WebGL2, which glonk's player draws with. |
 | `site/_headers` | What a browser may load on a page, sent by Cloudflare with every answer. Not served as a file. A page that plays its game has the same policy with `'wasm-unsafe-eval'`, and nothing else, more; a test holds every such page to it. |
 | `internal/brand` | Draws the sign, the names, the icons and the link-preview card. |
 | `internal/plan` | Reads the notes in `plan/`. |
@@ -81,6 +81,6 @@ Only `usr.games/tty1` installs with Go: the games' and the arcade's source is pr
 This site's own code and pages are MIT: see [LICENSE](LICENSE). What it holds of others' is under their terms, not this repository's:
 
 - what comes from a release is under that release's licence: a game's build in `site/play/<game>/`, its recording (`site/media/<game>/<game>.gif` and `.png`), the manual pages in `man/` and `site/man/`, and the copies of releases the tests read in `internal/sitecheck/testdata/releases/`;
-- glonk's player in `site/play/glonk/` is glonk's and xterm.js's, MIT, with their licences beside it;
+- glonk's player in `site/play/glonk/` is glonk's, MIT;
 - `wasm_exec.js`, beside each game, is Go's;
 - the typeface in `site/media/fonts` is under the SIL Open Font License, its text beside it.

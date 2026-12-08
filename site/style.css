@@ -96,6 +96,10 @@ button.rev:disabled { cursor: progress; }
 .page.playing { grid-template-columns: minmax(0, 1fr); }
 .page.playing > .att { display: none; }
 .game { justify-self: center; max-width: 100%; }
+/* glonk's player draws the game on a canvas that takes the keyboard: a block, so no line's gap
+   sits under it, and when focused it wears the page's own ring. */
+.game canvas { display: block; }
+.game canvas:focus-visible { outline: 2px dashed var(--hot); outline-offset: 3px; }
 .bar { display: flex; flex-wrap: wrap; gap: 0 2ch; align-items: baseline; }
 
 /* A game's page. */
