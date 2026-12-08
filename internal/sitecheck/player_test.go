@@ -1,12 +1,22 @@
 package sitecheck
 
 import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 )
 
 // The player a game's page plays with: glonk.js, from one tag of glonk, which draws the game itself.
@@ -94,5 +104,169 @@ func TestThePlayerScript(t *testing.T) {
 				t.Error("wanted the player left as it was")
 			}
 		})
+	}
+}
+
+// served serves site/ as Cloudflare does: a page at its name without .html, and every answer with
+// the headers of each rule of _headers its address matches, in order, a "! Name" taking off what
+// a rule before it set.
+func served(t *testing.T) string {
+	t.Helper()
+	type block struct {
+		pattern string
+		lines   []string
+	}
+	var blocks []block
+	for _, line := range strings.Split(read(t, "site", "_headers"), "\n") {
+		switch {
+		case line == "" || strings.HasPrefix(line, "#"):
+		case !strings.HasPrefix(line, " "):
+			blocks = append(blocks, block{pattern: line})
+		case len(blocks) > 0:
+			blocks[len(blocks)-1].lines = append(blocks[len(blocks)-1].lines, strings.TrimSpace(line))
+		}
+	}
+	files := http.FileServer(http.Dir(site))
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, b := range blocks {
+			prefix, splat := strings.CutSuffix(b.pattern, "*")
+			if !(splat && strings.HasPrefix(r.URL.Path, prefix) || r.URL.Path == b.pattern) {
+				continue
+			}
+			for _, line := range b.lines {
+				if name, off := strings.CutPrefix(line, "! "); off {
+					w.Header().Del(name)
+				} else if name, value, ok := strings.Cut(line, ": "); ok {
+					w.Header().Add(name, value)
+				}
+			}
+		}
+		if r.URL.Path != "/" && path.Ext(r.URL.Path) == "" {
+			r.URL.Path += ".html"
+		}
+		files.ServeHTTP(w, r)
+	}))
+	t.Cleanup(server.Close)
+	return server.URL
+}
+
+// chrome returns a Chrome or Chromium of this machine, "" where it has none.
+func chrome() string {
+	for _, name := range []string{"google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"} {
+		if p, err := exec.LookPath(name); err == nil {
+			return p
+		}
+	}
+	return ""
+}
+
+// A page that plays runs its game under the policy _headers gives it, which refuses any style
+// written into the page: glonk's player draws on its own canvas and writes none. One play page,
+// opened at #play in a headless Chrome 1000 pixels wide, has to be playing, its game's box exactly
+// the canvas of 160 columns of 5 pixels by 53 rows of 10, and Chrome must log no refusal of the
+// policy. It skips itself where there is no Chrome; CI runs it by name and fails it if it skipped.
+func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
+	bin := chrome()
+	if bin == "" {
+		t.Skip("no Chrome here to play a page in")
+	}
+	// Chrome is asked over the pipe --remote-debugging-pipe opens: it reads at 3 and writes at 4.
+	in, ask, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	answers, out, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	// No GPU on CI's machines: SwiftShader draws WebGL2 there in software.
+	cmd := exec.CommandContext(ctx, bin, "--headless", "--user-data-dir="+t.TempDir(), "--no-first-run",
+		"--disable-background-networking", "--disable-component-update", "--enable-unsafe-swiftshader",
+		"--window-size=1000,900", "--enable-logging=stderr", "--remote-debugging-pipe")
+	var log bytes.Buffer
+	cmd.Stderr, cmd.ExtraFiles = &log, []*os.File{in, out}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	in.Close()
+	out.Close()
+	// Chrome is killed, so Wait's error says nothing; once it returns, its log is whole.
+	stop := sync.OnceFunc(func() {
+		ask.Close()
+		cancel()
+		_ = cmd.Wait()
+	})
+	defer stop()
+
+	// call sends one command of Chrome's DevTools protocol and returns its result, passing over
+	// the events between.
+	read, id := bufio.NewReader(answers), 0
+	call := func(session, method string, params map[string]any, result any) {
+		t.Helper()
+		id++
+		msg, err := json.Marshal(struct {
+			ID      int            `json:"id"`
+			Session string         `json:"sessionId,omitempty"`
+			Method  string         `json:"method"`
+			Params  map[string]any `json:"params,omitempty"`
+		}{id, session, method, params})
+		if err == nil {
+			_, err = ask.Write(append(msg, 0))
+		}
+		for err == nil {
+			var b []byte
+			if b, err = read.ReadBytes(0); err != nil {
+				break
+			}
+			var m struct {
+				ID     int
+				Result json.RawMessage
+				Error  *struct{ Message string }
+			}
+			if err = json.Unmarshal(b[:len(b)-1], &m); err != nil || m.ID != id {
+				continue
+			}
+			if m.Error != nil {
+				err = errors.New(m.Error.Message)
+			} else if err = json.Unmarshal(m.Result, result); err == nil {
+				return
+			}
+		}
+		stop()
+		t.Fatalf("Chrome, %s: %v\n%s", method, err, log.String())
+	}
+	var target struct{ TargetID string }
+	call("", "Target.createTarget", map[string]any{"url": served(t) + "/round#play"}, &target)
+	var attached struct{ SessionID string }
+	call("", "Target.attachToTarget", map[string]any{"targetId": target.TargetID, "flatten": true}, &attached)
+
+	evaluate := func(expression string) string {
+		var got struct{ Result struct{ Value string } }
+		call(attached.SessionID, "Runtime.evaluate", map[string]any{"expression": expression, "returnByValue": true}, &got)
+		return got.Result.Value
+	}
+
+	// The page as it stands, read until its game is drawing or a minute has passed. play.js marks
+	// the page playing before glonk.js starts the game, which then adds its canvas.
+	var dom string
+	for end := time.Now().Add(time.Minute); time.Now().Before(end) && !strings.Contains(dom, "<canvas"); time.Sleep(100 * time.Millisecond) {
+		dom = evaluate("document.documentElement.outerHTML")
+	}
+	time.Sleep(time.Second) // a refusal while it draws is logged too
+	box := evaluate(`(b => b.width + " by " + b.height)(document.querySelector(".game")?.getBoundingClientRect() ?? {})`)
+	stop()
+
+	_, main, _ := strings.Cut(dom, "<main")
+	main = main[:min(len(main), 600)]
+	if !strings.Contains(dom, `class="page playing"`) || !strings.Contains(dom, "<canvas") {
+		t.Errorf("/round#play: wanted the game playing on its canvas, got <main%s", main)
+	} else if box != "800 by 530" {
+		t.Errorf("/round#play: wanted the game's box 800 by 530 pixels, its canvas alone, got %s", box)
+	}
+	for _, line := range strings.Split(log.String(), "\n") {
+		if strings.Contains(line, "Content Security Policy") {
+			t.Errorf("/round#play: wanted nothing refused by the policy, got %s", line)
+		}
 	}
 }

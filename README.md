@@ -16,7 +16,7 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 | `scripts/player.sh` | Keeps glonk's player at one tag. A game built with a glonk whose page protocol changed needs the player of that glonk, so move the two together. |
 | `plan/` | The devlog's notes, one text file each. The page at `/plan` and its feed are made from them. |
 | `site/` | What is served. The pages and the drawings in it are made files: do not edit them by hand. |
-| `site/style.css`, `site/floor.js`, `site/play.js` | The stylesheet, the front page's script and the script that plays a game in its page, written by hand. `play.js` loads nothing until a visitor asks to play, and offers Play only with a fine pointer, room and WebGL2, which glonk's player draws with. |
+| `site/style.css`, `site/floor.js`, `site/play.js` | The stylesheet, the front page's script and the script that plays a game in its page, written by hand. `play.js` loads nothing until a visitor asks to play, and offers Play only with a fine pointer, room and WebGL2, which glonk's player draws with. A test plays one page in a headless Chrome, where there is one, under the content policy `_headers` gives it. |
 | `site/_headers` | What a browser may load on a page, sent by Cloudflare with every answer. Not served as a file. A page that plays its game has the same policy with `'wasm-unsafe-eval'`, and nothing else, more; a test holds every such page to it. |
 | `internal/brand` | Draws the sign, the names, the icons and the link-preview card. |
 | `internal/plan` | Reads the notes in `plan/`. |
