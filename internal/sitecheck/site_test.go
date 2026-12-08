@@ -854,6 +854,71 @@ func TestTheStylesheetWearsTheBrandsColours(t *testing.T) {
 	}
 }
 
+// The tube's glass and its scan lines are overlays, laid over the window and over each attract
+// screen. They take no clicks, blend and blur nothing under them, and darken and lighten no more
+// than the brand's caps, so every voice still reads at 4.5 to 1 under them (internal/brand).
+func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
+	css := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(read(t, "site", "style.css"), "")
+	for _, blend := range []string{"mix-blend-mode", "backdrop-filter"} {
+		if strings.Contains(css, blend) {
+			t.Errorf("style.css: wanted no %s, since the glass is plain alpha", blend)
+		}
+	}
+	overlays := 0
+	for _, m := range regexp.MustCompile(`([^{}]*::(?:after|before))\s*\{([^{}]*)\}`).FindAllStringSubmatch(css, -1) {
+		sel, decls := strings.TrimSpace(m[1]), m[2]
+		if !regexp.MustCompile(`position: (fixed|absolute)`).MatchString(decls) {
+			continue
+		}
+		overlays++
+		if !strings.Contains(decls, "pointer-events: none") {
+			t.Errorf("style.css: wanted %s to take no clicks", sel)
+		}
+		if strings.Contains(decls, "filter") {
+			t.Errorf("style.css: wanted no filter on %s", sel)
+		}
+	}
+	if overlays < 2 {
+		t.Errorf("style.css: wanted the glass over the window and over each attract screen, found %d overlays", overlays)
+	}
+	for _, m := range regexp.MustCompile(`#([0-9a-fA-F]{8}|[0-9a-fA-F]{4})\b`).FindAllStringSubmatch(css, -1) {
+		hex := strings.ToLower(m[1])
+		if len(hex) == 4 {
+			hex = string([]byte{hex[0], hex[0], hex[1], hex[1], hex[2], hex[2], hex[3], hex[3]})
+		}
+		var a int
+		fmt.Sscanf(hex[6:], "%02x", &a)
+		switch alpha := float64(a) / 255; {
+		case hex[:6] == "000000" && alpha > brand.GlassDark:
+			t.Errorf("style.css: wanted no black over the page past %.2f, got %s", brand.GlassDark, m[0])
+		case hex[:6] == "ffffff" && alpha > brand.GlassLight:
+			t.Errorf("style.css: wanted no white over the page past %.2f, got %s", brand.GlassLight, m[0])
+		}
+	}
+	// An opaque colour in the glass would hide the words under it.
+	for _, name := range []string{"--shine", "--falloff"} {
+		m := regexp.MustCompile(name + `: ([^;]*);`).FindStringSubmatch(css)
+		if m == nil {
+			t.Errorf("style.css: wanted the glass's %s", name)
+			continue
+		}
+		for _, c := range regexp.MustCompile(`#[0-9a-fA-F]+`).FindAllString(m[1], -1) {
+			if n := len(c) - 1; n != 4 && n != 8 {
+				t.Errorf("style.css: wanted every colour of %s laid at an alpha, got %s", name, c)
+			}
+		}
+	}
+	if !strings.Contains(css, "@media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }") {
+		t.Error("style.css: wanted the glass's highlight and fall-off left out for anyone who asks for more contrast")
+	}
+	// The brand reckons the contrast over these, so the stylesheet must draw them.
+	for _, hex := range []string{brand.ScanLines, brand.Middle} {
+		if !strings.Contains(css, hex) {
+			t.Errorf("style.css: wanted %s, which the brand's contrast counts", hex)
+		}
+	}
+}
+
 // fields reads what SSH writes one after another in a key or a certificate: a text or a blob
 // as four bytes of length and then that many bytes, and a number as eight bytes or four.
 type fields struct {

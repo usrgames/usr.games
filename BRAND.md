@@ -34,6 +34,8 @@ A blink asks for a key: four blinks, then it holds still. A game's recording pla
 
 Every voice is readable on the glass at 4.5 to 1 or better; a test holds that.
 
+The page sits behind the glass of one tube. Its corners are rounded, its edges fall off into the dark, and a soft highlight lies on the glass. The words stay flat and sharp: only the glass is drawn curved. An attract screen is a small tube of the same glass. A game plays flat inside the same tube, in its own colours. Nothing here moves by itself, and every voice still reads at 4.5 to 1 at the darkest edge a word can reach; a test holds that.
+
 ## Type
 
 Words are set in VT323, which redraws the letters of a DEC terminal. The file is `site/media/fonts/VT323-Regular.ttf`, served from the site, with its licence beside it (SIL Open Font License 1.1, Copyright 2011 The VT323 Project Authors).
@@ -54,7 +56,7 @@ Lines in use:
 - **An attract screen.** Beside the listing, one screen shows the game you are on: its recording, its name, what it is, and an invitation to play.
 - **Play.** On a game's page, Play runs the game itself in place of its screen, which widens to the whole page while it runs. The game keeps its own colours. Without a keyboard or room, a note says so and points home.
 
-The listing grows downward and nothing is redesigned. The line under it counts the games. From eight games up it is meant to gain three controls that rewrite the command (A to Z, newest first, only games against someone); those are not built yet.
+The listing grows downward and nothing is redesigned. The line under it counts the games. From eight games up it gains three controls that rewrite the command (A to Z, newest first, only games against someone). The listing has reached eight, so they are due; they are not built yet.
 
 ## Files
 

@@ -17,6 +17,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -224,25 +225,64 @@ func TestTheSmallMarkIsSharpAtSixteenPixels(t *testing.T) {
 	}
 }
 
-func luminance(hex string) float64 {
+// A shade is a colour's red, green and blue, 0 to 255, kept unrounded while overlays blend.
+type shade [3]float64
+
+func shadeOf(hex string) shade {
 	c := rgb(hex)
-	lin := func(v uint8) float64 {
-		f := float64(v) / 255
+	return shade{float64(c.R), float64(c.G), float64(c.B)}
+}
+
+// over lays grey v (0 black, 255 white) at alpha a over s, as a browser blends an overlay.
+func (s shade) over(v, a float64) shade {
+	for i := range s {
+		s[i] = s[i]*(1-a) + v*a
+	}
+	return s
+}
+
+func (s shade) luminance() float64 {
+	lin := func(v float64) float64 {
+		f := v / 255
 		if f <= 0.03928 {
 			return f / 12.92
 		}
 		return math.Pow((f+0.055)/1.055, 2.4)
 	}
-	return 0.2126*lin(c.R) + 0.7152*lin(c.G) + 0.0722*lin(c.B)
+	return 0.2126*lin(s[0]) + 0.7152*lin(s[1]) + 0.0722*lin(s[2])
+}
+
+func contrast(a, b shade) float64 {
+	hi, lo := max(a.luminance(), b.luminance()), min(a.luminance(), b.luminance())
+	return (hi + 0.05) / (lo + 0.05)
 }
 
 // Every voice of the one colour is used for words, so each must be readable on the glass, and
-// the glass on plain phosphor, which is how a reversed row is drawn.
+// the glass on plain phosphor, which is how a reversed row is drawn. Words also lie under the
+// tube's glass and its scan lines, on the glass or on the page's brighter middle, so they must
+// read as well where the glass is darkest and where its highlight is brightest. A letter is
+// taller than a scan line, so the lines count by their average, one row in three.
 func TestEveryVoiceCanBeReadOnTheGlass(t *testing.T) {
-	for _, hex := range []string{Phosphor, Bright, Dim} {
-		hi, lo := max(luminance(hex), luminance(Glass)), min(luminance(hex), luminance(Glass))
-		if ratio := (hi + 0.05) / (lo + 0.05); ratio < 4.5 {
-			t.Errorf("wanted %s on the glass at 4.5 to 1 or more, got %.2f", hex, ratio)
+	a, err := strconv.ParseUint(strings.TrimPrefix(ScanLines, "#000000"), 16, 8)
+	if err != nil {
+		t.Fatalf("wanted the scan lines as black with an alpha, got %s", ScanLines)
+	}
+	scan := float64(a) / 255 / 3
+	under := []struct {
+		what string
+		lay  func(shade) shade
+	}{
+		{"on", func(s shade) shade { return s }},
+		{"under the darkest glass on", func(s shade) shade { return s.over(0, scan).over(0, GlassDark) }},
+		{"under the brightest glass on", func(s shade) shade { return s.over(0, scan).over(255, GlassLight) }},
+	}
+	for _, ground := range []string{Glass, Middle} {
+		for _, u := range under {
+			for _, hex := range []string{Phosphor, Bright, Dim} {
+				if ratio := contrast(u.lay(shadeOf(hex)), u.lay(shadeOf(ground))); ratio < 4.5 {
+					t.Errorf("wanted %s %s %s at 4.5 to 1 or more, got %.2f", hex, u.what, ground, ratio)
+				}
+			}
 		}
 	}
 }
