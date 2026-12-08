@@ -143,6 +143,8 @@ h2 a { text-decoration-thickness: 1px; }
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } }
 /* Anyone who asks for more contrast gets the glass's rounded corners alone. */
 @media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }
+/* On paper the glass would repeat on every sheet and black out the words at each break. */
+@media print { body::after, .att .screen::after { display: none; } }
 @media (max-width: 820px) {
   body::after { border-radius: 14px; }
   .floor, .page { grid-template-columns: minmax(0, 1fr); }
