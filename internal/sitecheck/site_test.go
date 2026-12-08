@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"html"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -20,6 +21,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode"
 
 	"github.com/usrgames/usr.games/internal/brand"
 	"github.com/usrgames/usr.games/internal/games"
@@ -1290,6 +1292,185 @@ func TestThePageStaysClearOfTheGlasssCorners(t *testing.T) {
 		}
 		if num(shadow[1]) < c.radius {
 			t.Errorf("style.css: %s, wanted the corners' shadow to reach the glass's radius, %.0f px, got %s px", c.widths, c.radius, shadow[1])
+		}
+	}
+}
+
+// narrowCells is how many of VT323's cells a line holds in a phone's window, 390 px wide: the
+// 350 px inside .tube's least padding, 20 px a side, over a cell of 0.4 em at 23 px.
+const narrowCells = 38
+
+// wider gives what on a page could make it wider than a phone's window, under the rules of a
+// stylesheet at top level: a pre that scrolls in no box of its own, since its lines never wrap,
+// and a run of text longer than narrowCells that no line can break. A run ends at a space and at
+// a box: an element neither inline by its tag nor by the stylesheet, or one a flex or grid lays
+// out. overflow-wrap breaks a run, but not under white-space: nowrap, nor in a table cell, which
+// widens to its longest word unless overflow-wrap is anywhere. Only selectors of tags and
+// classes apart by spaces are read: a part spelled with anything else names no element.
+func wider(page string, rules []cssRule) []string {
+	type elem struct {
+		tag, wrap, space        string
+		classes                 []string
+		box, lays, scroll, cell bool
+	}
+	is := func(c string, e elem) bool {
+		names := strings.Split(c, ".")
+		return (names[0] == "" || names[0] == e.tag) && !slices.ContainsFunc(names[1:], func(n string) bool { return !slices.Contains(e.classes, n) })
+	}
+	styles := func(sel string, stack []elem) bool {
+		want := strings.Fields(sel)
+		i := len(stack) - 1
+		if len(want) == 0 || !is(want[len(want)-1], stack[i]) {
+			return false
+		}
+		for j := len(want) - 2; j >= 0; j-- {
+			for i--; i >= 0 && !is(want[j], stack[i]); i-- {
+			}
+			if i < 0 {
+				return false
+			}
+		}
+		return true
+	}
+	inline := map[string]bool{"a": true, "b": true, "i": true, "code": true, "var": true, "span": true, "em": true, "strong": true, "small": true, "kbd": true, "samp": true, "abbr": true, "label": true}
+	void := map[string]bool{"br": true, "img": true, "input": true, "meta": true, "link": true, "hr": true, "wbr": true, "source": true}
+	class := regexp.MustCompile(`class="([^"]*)"`)
+	// Only the rules at top level that set what wider reads are matched against each element.
+	var kept []cssRule
+	for _, r := range rules {
+		if len(r.conds) == 0 && slices.ContainsFunc(r.decls, func(d [2]string) bool {
+			return slices.Contains([]string{"display", "overflow-wrap", "white-space", "overflow-x"}, d[0])
+		}) {
+			kept = append(kept, r)
+		}
+	}
+	var found []string
+	var stack, at []elem
+	var unit strings.Builder
+	held := false
+	flush := func() {
+		if n := len([]rune(unit.String())); n > narrowCells && !at[len(at)-1].scroll {
+			if e := at[len(at)-1]; held || !(e.wrap == "anywhere" || e.wrap == "break-word" && !e.cell) {
+				found = append(found, fmt.Sprintf("%q, %d cells, where no line can break it", unit.String(), n))
+			}
+		}
+		unit.Reset()
+		held = false
+	}
+	if i := strings.Index(page, "<body"); i >= 0 {
+		page = page[i:]
+	}
+	for _, m := range regexp.MustCompile(`<!--[\s\S]*?-->|<(/?)([a-z][a-z0-9]*)([^>]*)>|[^<]+`).FindAllStringSubmatch(page, -1) {
+		tag := m[2]
+		switch {
+		case strings.HasPrefix(m[0], "<!--"):
+		case tag == "" && len(stack) > 0:
+			top := stack[len(stack)-1]
+			nowrap := top.space == "nowrap"
+			for _, r := range html.UnescapeString(m[0]) {
+				if unicode.IsSpace(r) && !nowrap {
+					flush()
+					continue
+				}
+				if unit.Len() == 0 {
+					at = slices.Clone(stack)
+				}
+				unit.WriteRune(r)
+				held = held || nowrap
+			}
+		case tag == "":
+		case m[1] == "/":
+			for i := len(stack) - 1; i >= 0; i-- {
+				if stack[i].tag == tag {
+					if stack[i].box {
+						flush()
+					}
+					stack = stack[:i]
+					break
+				}
+			}
+		case void[tag] || strings.HasSuffix(m[3], "/"):
+			flush()
+		default:
+			e := elem{tag: tag, box: !inline[tag], cell: tag == "td" || tag == "th"}
+			laid := false
+			if len(stack) > 0 {
+				up := stack[len(stack)-1]
+				e.wrap, e.space, e.scroll, e.cell, laid = up.wrap, up.space, up.scroll, up.cell || e.cell, up.lays
+			}
+			if c := class.FindStringSubmatch(m[3]); c != nil {
+				e.classes = strings.Fields(c[1])
+			}
+			probe := append(slices.Clip(stack), e)
+			for _, r := range kept {
+				for _, sel := range parts(r.sel) {
+					if !styles(sel, probe) {
+						continue
+					}
+					for _, d := range r.decls {
+						switch d[0] {
+						case "display":
+							e.box, e.lays = d[1] != "inline", strings.Contains(d[1], "flex") || strings.Contains(d[1], "grid")
+						case "overflow-wrap":
+							e.wrap = d[1]
+						case "white-space":
+							e.space = d[1]
+						case "overflow-x":
+							e.scroll = e.scroll || d[1] == "auto" || d[1] == "scroll"
+						}
+					}
+				}
+			}
+			e.box = e.box || laid
+			if e.box {
+				flush()
+			}
+			stack = append(stack, e)
+			if tag == "pre" && !e.scroll {
+				found = append(found, "a pre that scrolls in no box of its own")
+			}
+		}
+	}
+	flush()
+	return found
+}
+
+// No page is wider than a phone's window, 390 px. A manual page is what mandoc wrote from a
+// release, and may hold a word or a pre longer than a line there. The test has no browser and
+// lays nothing out, so it cannot see an indent or a column, which leave a line fewer cells, text
+// in another font, a box wider than its text, or a rule under @media.
+func TestNoPageIsWiderThanAPhonesWindow(t *testing.T) {
+	rules, _ := parseCSS(read(t, "site", "style.css"))
+	for _, p := range pages {
+		for _, w := range wider(read(t, "site", p), rules) {
+			t.Errorf("%s: wanted nothing wider than a phone's window, %d cells, got %s", p, narrowCells, w)
+		}
+	}
+	// What wider reads, on made-up pages: a line holds narrowCells, a word runs on through bold
+	// and ends at <br> and at a box, only overflow-wrap breaks it, never under nowrap nor in a
+	// cell, a box that scrolls holds all inside it, and a rule under @media is not read.
+	sheet, _ := parseCSS(`.m { overflow-wrap: break-word; } .m code { white-space: nowrap; } .a { overflow-wrap: anywhere; } .s { overflow-x: auto; } .s b { overflow-x: visible; } .k { display: block; } .f { display: flex; } @media print { .m code { white-space: normal; } }`)
+	long := strings.Repeat("x", narrowCells+1)
+	for page, want := range map[string]bool{
+		`<body><p>` + long[1:] + `</p></body>`:                                                                           false,
+		`<body><p>` + long + `</p></body>`:                                                                               true,
+		`<body><p><b>` + long[:9] + `</b>` + long[9:] + `</p></body>`:                                                    true,
+		`<body><p>` + long[:20] + `<br>` + long[20:] + `</p></body>`:                                                     false,
+		`<body><p>` + long[:20] + `<!-- -->` + long[20:] + `</p></body>`:                                                 true,
+		`<body><p>` + long[:20] + `<a class="k">` + long[:20] + `</a>` + long[:20] + `</p></body>`:                       false,
+		`<body><p class="f"><a>` + long[:20] + `</a><a>` + long[20:] + `</a></p></body>`:                                 false,
+		`<body><p>` + strings.Repeat("&#x2588;", narrowCells) + `</p></body>`:                                            false,
+		`<body><div class="m"><p>` + long + `</p></div></body>`:                                                          false,
+		`<body><div class="m"><p><code><var>` + strings.Repeat("x ", narrowCells/2+1) + `</var></code></p></div></body>`: true,
+		`<body><p><code>` + strings.Repeat("x ", narrowCells/2+1) + `</code></p></body>`:                                 false,
+		`<body><div class="m"><table><tr><td><b>` + long + `</b></td></tr></table></div></body>`:                         true,
+		`<body><div class="a"><table><tr><td>` + long + `</td></tr></table></div></body>`:                                false,
+		`<body><div class="m"><pre>x</pre></div></body>`:                                                                 true,
+		`<body><div class="s"><pre>` + long + `</pre></div></body>`:                                                      false,
+		`<body><div class="s"><p><b>` + long + `</b></p></div></body>`:                                                   false,
+	} {
+		if got := wider(page, sheet); len(got) > 0 != want {
+			t.Errorf("wider(%s): wanted something too wide %v, got %q", page, want, got)
 		}
 	}
 }
