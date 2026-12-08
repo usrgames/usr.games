@@ -7,6 +7,10 @@
   --p: #45ff86;
   --hot: #d6ffe4;
   --dim: #2fd16a;
+  /* The tube's glass: one soft highlight, and edges that fall off into the dark. internal/brand
+     caps both, so that every voice still reads at 4.5 to 1 under them. */
+  --shine: radial-gradient(40% 30% at 28% 16%, #ffffff0f, #fff0);
+  --falloff: radial-gradient(#0000 60%, #0000003f);
   color-scheme: dark;
 }
 
@@ -17,8 +21,9 @@ body {
   font: 23px/1.3 "VT323", ui-monospace, Menlo, monospace; text-shadow: 0 0 9px #45ff8699;
   background: radial-gradient(120% 600px at 50% 240px, #07180d 0%, var(--glass) 80%) no-repeat var(--glass);
 }
-/* Scan lines over the whole screen. They sit above the page and take no clicks. */
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
+/* The glass and its scan lines over the whole screen, a game playing included. They sit above
+   the page and take no clicks. The shadow fills the window's corners outside the curve. */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; border-radius: 28px; box-shadow: 0 0 0 28px #000; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
 
 p, h1, h2, dl, dd { margin: 0; }
 h1, h2 { font: inherit; }
@@ -64,6 +69,9 @@ img { display: block; max-width: 100%; height: auto; }
 .att[hidden] { display: none; }
 .att .pic { width: 100%; }
 .att .name { height: 26px; width: auto; align-self: flex-start; }
+/* Its screen is a small tube of the same glass. */
+.att .pic, .att .screen::after { border-radius: 10px; }
+.att .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--shine), var(--falloff); }
 
 /* A game's recording plays over its still, which shows while the recording loads and in its
    place for anyone who asks for less motion or ticks pause. A hidden screen loads its
@@ -133,7 +141,10 @@ h2 a { text-decoration-thickness: 1px; }
 .foot .ls + p { margin-top: 12px; }
 
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } }
+/* Anyone who asks for more contrast gets the glass's rounded corners alone. */
+@media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }
 @media (max-width: 820px) {
+  body::after { border-radius: 14px; }
   .floor, .page { grid-template-columns: minmax(0, 1fr); }
   /* On a phone the screen sits right under the listing it answers to. */
   .floor { grid-template-areas: "list" "screen" "home"; }

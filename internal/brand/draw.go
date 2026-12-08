@@ -22,6 +22,16 @@ const (
 	Dim      = "#2fd16a" // what can be read second
 )
 
+// The tube's glass lies over every page with its scan lines (site/style.css). Words must still
+// read at 4.5 to 1 under both, so the glass may darken and lighten only so far, and tests hold
+// the stylesheet to these.
+const (
+	GlassDark  = 0.25        // the most black the glass lays over its edges
+	GlassLight = 0.08        // the most white its highlight lays over the page
+	ScanLines  = "#00000038" // drawn on one row in three
+	Middle     = "#07180d"   // the page's brighter middle, under the sign
+)
+
 // SignText is the studio's sign: a shebang line that points at the Unix games directory.
 const SignText = "#!/usr/games"
 
