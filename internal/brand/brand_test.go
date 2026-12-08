@@ -17,6 +17,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -261,13 +262,20 @@ func contrast(a, b shade) float64 {
 // the glass on plain phosphor, which is how a reversed row is drawn. Words also lie under the
 // tube's glass and its scan lines, on the glass or on the page's brighter middle, so they must
 // read as well where the glass is darkest and where its highlight is brightest. A letter is
-// taller than a scan line, so the lines count by their average, one row in three.
+// taller than a scan line, so the lines count by their average: their black, for the share of
+// each repeat that is dark.
 func TestEveryVoiceCanBeReadOnTheGlass(t *testing.T) {
-	a, err := strconv.ParseUint(strings.TrimPrefix(ScanLines, "#000000"), 16, 8)
-	if err != nil {
-		t.Fatalf("wanted the scan lines as black with an alpha, got %s", ScanLines)
+	m := regexp.MustCompile(`^repeating-linear-gradient\(to bottom, #0000 0 (\d+)px, #000000([0-9a-f]{2}) (\d+)px (\d+)px\)$`).FindStringSubmatch(ScanLines)
+	if m == nil || m[1] != m[3] {
+		t.Fatalf("wanted the scan lines as clear rows, then black rows with an alpha, got %s", ScanLines)
 	}
-	scan := float64(a) / 255 / 3
+	a, _ := strconv.ParseUint(m[2], 16, 8)
+	clear, _ := strconv.Atoi(m[1])
+	period, _ := strconv.Atoi(m[4])
+	if period <= clear {
+		t.Fatalf("wanted a dark row in each repeat of the scan lines, got %s", ScanLines)
+	}
+	scan := float64(a) / 255 * float64(period-clear) / float64(period)
 	under := []struct {
 		what string
 		lay  func(shade) shade

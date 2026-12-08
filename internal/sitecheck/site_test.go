@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -854,10 +855,59 @@ func TestTheStylesheetWearsTheBrandsColours(t *testing.T) {
 	}
 }
 
+// glassWords are the only words the glass's rules may hold, so that every colour in them is hex
+// and counted against the brand's caps: rgb(), hsl() or a named colour would slip past.
+var glassWords = map[string]bool{
+	"radial-gradient": true, "repeating-linear-gradient": true, "linear-gradient": true,
+	"at": true, "to": true, "top": true, "bottom": true, "left": true, "right": true, "center": true,
+	"circle": true, "ellipse": true, "none": true, "fixed": true, "absolute": true, "var": true,
+}
+
+// layers splits a background into its layers, at the commas outside any brackets.
+func layers(v string) []string {
+	var out []string
+	depth, start := 0, 0
+	for i, r := range v {
+		switch r {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case ',':
+			if depth == 0 {
+				out = append(out, strings.TrimSpace(v[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	return append(out, strings.TrimSpace(v[start:]))
+}
+
+// alphaOf reads a hex colour as its six digits and its alpha, 0 to 1. One without an alpha is
+// opaque.
+func alphaOf(hex string) (string, float64) {
+	h := strings.ToLower(strings.TrimPrefix(hex, "#"))
+	if len(h) == 3 || len(h) == 4 {
+		var b []byte
+		for i := range len(h) {
+			b = append(b, h[i], h[i])
+		}
+		h = string(b)
+	}
+	if len(h) == 6 {
+		h += "ff"
+	}
+	a, err := strconv.ParseUint(h[min(6, len(h)):], 16, 8)
+	if len(h) != 8 || err != nil {
+		return h, 1
+	}
+	return h[:6], float64(a) / 255
+}
+
 // The tube's glass and its scan lines are overlays, laid over the window and over each attract
-// screen. They take no clicks, blend and blur nothing under them, and darken and lighten no more
-// than the brand's caps, so every voice still reads at 4.5 to 1 under them (internal/brand). They
-// stay off a printed page, where they would repeat on every sheet.
+// screen. They take no clicks, blend and blur nothing under them, darken and lighten no more than
+// the brand's caps, so every voice still reads at 4.5 to 1 under them (internal/brand), and stay
+// off a printed page, where they would repeat on every sheet.
 func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 	css := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(read(t, "site", "style.css"), "")
 	for _, blend := range []string{"mix-blend-mode", "backdrop-filter"} {
@@ -865,64 +915,157 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 			t.Errorf("style.css: wanted no %s, since the glass is plain alpha", blend)
 		}
 	}
-	var overlays []string
-	for _, m := range regexp.MustCompile(`([^{}]*::(?:after|before))\s*\{([^{}]*)\}`).FindAllStringSubmatch(css, -1) {
-		sel, decls := strings.TrimSpace(m[1]), m[2]
-		if !regexp.MustCompile(`position: (fixed|absolute)`).MatchString(decls) {
-			continue
-		}
-		overlays = append(overlays, sel)
-		if !strings.Contains(decls, "pointer-events: none") {
-			t.Errorf("style.css: wanted %s to take no clicks", sel)
-		}
-		if strings.Contains(decls, "filter") {
-			t.Errorf("style.css: wanted no filter on %s", sel)
+	hexes := regexp.MustCompile(`#[0-9a-fA-F]+`)
+	words := func(where, val string) {
+		rest := regexp.MustCompile(`"[^"]*"|--[a-z-]+|#[0-9a-fA-F]+|-?[0-9]*\.?[0-9]+[a-z%]*`).ReplaceAllString(val, " ")
+		for _, w := range regexp.MustCompile(`[a-zA-Z-]+`).FindAllString(rest, -1) {
+			if !glassWords[strings.ToLower(w)] {
+				t.Errorf("style.css: wanted only hex colours in %s, found %q", where, w)
+			}
 		}
 	}
-	if len(overlays) < 2 {
-		t.Errorf("style.css: wanted the glass over the window and over each attract screen, found %d overlays", len(overlays))
-	}
-	// On paper the glass would repeat on every sheet.
-	paper := regexp.MustCompile(`@media print \{\s*([^{}]*)\{([^{}]*)\}\s*\}`).FindStringSubmatch(css)
-	for _, o := range overlays {
-		if paper == nil || !slices.ContainsFunc(strings.Split(paper[1], ","), func(s string) bool { return strings.TrimSpace(s) == o }) || !strings.Contains(paper[2], "display: none") {
-			t.Errorf("style.css: wanted %s left off a printed page", o)
-		}
-	}
-	for _, m := range regexp.MustCompile(`#([0-9a-fA-F]{8}|[0-9a-fA-F]{4})\b`).FindAllStringSubmatch(css, -1) {
-		hex := strings.ToLower(m[1])
-		if len(hex) == 4 {
-			hex = string([]byte{hex[0], hex[0], hex[1], hex[1], hex[2], hex[2], hex[3], hex[3]})
-		}
-		var a int
-		fmt.Sscanf(hex[6:], "%02x", &a)
-		switch alpha := float64(a) / 255; {
-		case hex[:6] == "000000" && alpha > brand.GlassDark:
-			t.Errorf("style.css: wanted no black over the page past %.2f, got %s", brand.GlassDark, m[0])
-		case hex[:6] == "ffffff" && alpha > brand.GlassLight:
-			t.Errorf("style.css: wanted no white over the page past %.2f, got %s", brand.GlassLight, m[0])
-		}
-	}
-	// An opaque colour in the glass would hide the words under it.
+	vars := map[string]string{}
 	for _, name := range []string{"--shine", "--falloff"} {
 		m := regexp.MustCompile(name + `: ([^;]*);`).FindStringSubmatch(css)
 		if m == nil {
 			t.Errorf("style.css: wanted the glass's %s", name)
 			continue
 		}
-		for _, c := range regexp.MustCompile(`#[0-9a-fA-F]+`).FindAllString(m[1], -1) {
-			if n := len(c) - 1; n != 4 && n != 8 {
-				t.Errorf("style.css: wanted every colour of %s laid at an alpha, got %s", name, c)
+		vars[name] = m[1]
+		words(name, m[1])
+	}
+	// Every layer but the scan lines is the glass's: black and white alone, and all its layers
+	// together within the caps, however the stack repeats them.
+	stack := func(sel, val string) {
+		val = regexp.MustCompile(`var\((--[a-z-]+)\)`).ReplaceAllStringFunc(val, func(v string) string { return vars[v[4:len(v)-1]] })
+		dark, light := 1.0, 1.0
+		for _, layer := range layers(val) {
+			if layer == brand.ScanLines {
+				continue
 			}
+			var black, white float64
+			for _, c := range hexes.FindAllString(layer, -1) {
+				switch rgb, a := alphaOf(c); rgb {
+				case "000000":
+					black = max(black, a)
+				case "ffffff":
+					white = max(white, a)
+				default:
+					t.Errorf("style.css: wanted the glass of %s in black and white alone, got %s", sel, c)
+				}
+			}
+			dark, light = dark*(1-black), light*(1-white)
+		}
+		if 1-dark > brand.GlassDark {
+			t.Errorf("style.css: wanted the glass of %s no darker than %.2f, got %.3f", sel, brand.GlassDark, 1-dark)
+		}
+		if 1-light > brand.GlassLight {
+			t.Errorf("style.css: wanted the glass of %s no lighter than %.2f, got %.3f", sel, brand.GlassLight, 1-light)
+		}
+	}
+	rules := regexp.MustCompile(`([^{}]*)\{([^{}]*)\}`).FindAllStringSubmatch(css, -1)
+	// An overlay is a pseudo-element laid over a box. A rule names one when a selector of it ends
+	// as the overlay's does, so a later rule cannot undo what the overlay's own rule sets.
+	last := func(sel string) string {
+		f := strings.Fields(sel)
+		if len(f) == 0 {
+			return ""
+		}
+		return f[len(f)-1]
+	}
+	var overlays []string
+	for _, r := range rules {
+		sel, decls := strings.TrimSpace(r[1]), r[2]
+		if regexp.MustCompile(`::(after|before)`).MatchString(sel) && regexp.MustCompile(`position: (fixed|absolute)`).MatchString(decls) {
+			overlays = append(overlays, sel)
+			if !strings.Contains(decls, "pointer-events: none") {
+				t.Errorf("style.css: wanted %s to take no clicks", sel)
+			}
+		}
+	}
+	if len(overlays) < 2 {
+		t.Errorf("style.css: wanted the glass over the window and over each attract screen, found %d overlays", len(overlays))
+	}
+	for _, r := range rules {
+		sel, decls := strings.TrimSpace(r[1]), r[2]
+		if !slices.ContainsFunc(strings.Split(sel, ","), func(s string) bool {
+			return slices.ContainsFunc(overlays, func(o string) bool { return last(s) == last(o) })
+		}) {
+			continue
+		}
+		for _, d := range strings.Split(decls, ";") {
+			prop, val, ok := strings.Cut(d, ":")
+			if !ok {
+				continue
+			}
+			prop, val = strings.TrimSpace(prop), strings.TrimSpace(val)
+			switch {
+			case prop == "pointer-events" && val != "none":
+				t.Errorf("style.css: wanted %s to take no clicks, got pointer-events: %s", sel, val)
+			case strings.Contains(prop, "filter"):
+				t.Errorf("style.css: wanted no filter on %s", sel)
+			case prop == "background" || prop == "background-image":
+				stack(sel, val)
+			}
+			words(sel, val)
+		}
+	}
+	paper := regexp.MustCompile(`@media print \{\s*([^{}]*)\{([^{}]*)\}\s*\}`).FindStringSubmatch(css)
+	for _, o := range overlays {
+		if paper == nil || !slices.ContainsFunc(strings.Split(paper[1], ","), func(s string) bool { return strings.TrimSpace(s) == o }) || !strings.Contains(paper[2], "display: none") {
+			t.Errorf("style.css: wanted %s left off a printed page", o)
+		}
+	}
+	for _, m := range regexp.MustCompile(`#([0-9a-fA-F]{8}|[0-9a-fA-F]{4})\b`).FindAllString(css, -1) {
+		switch rgb, a := alphaOf(m); {
+		case rgb == "000000" && a > brand.GlassDark:
+			t.Errorf("style.css: wanted no black over the page past %.2f, got %s", brand.GlassDark, m)
+		case rgb == "ffffff" && a > brand.GlassLight:
+			t.Errorf("style.css: wanted no white over the page past %.2f, got %s", brand.GlassLight, m)
 		}
 	}
 	if !strings.Contains(css, "@media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }") {
 		t.Error("style.css: wanted the glass's highlight and fall-off left out for anyone who asks for more contrast")
 	}
 	// The brand reckons the contrast over these, so the stylesheet must draw them.
-	for _, hex := range []string{brand.ScanLines, brand.Middle} {
-		if !strings.Contains(css, hex) {
-			t.Errorf("style.css: wanted %s, which the brand's contrast counts", hex)
+	for _, drawn := range []string{brand.ScanLines, brand.Middle} {
+		if !strings.Contains(css, drawn) {
+			t.Errorf("style.css: wanted %s, which the brand's contrast counts", drawn)
+		}
+	}
+}
+
+// Nothing on a page reaches under the glass's rounded corners: at every width the page's inset,
+// its padding, is at least the corner's radius.
+func TestThePageStaysClearOfTheGlasssCorners(t *testing.T) {
+	css := read(t, "site", "style.css")
+	pad := regexp.MustCompile(`\.tube \{[^}]*padding: (\d+)px clamp\((\d+)px, ([\d.]+)vw, (\d+)px\) (\d+)px;`).FindStringSubmatch(css)
+	wide := regexp.MustCompile(`body::after \{[^}]*border-radius: (\d+)px;`).FindStringSubmatch(css)
+	narrow := regexp.MustCompile(`@media \(max-width: (\d+)px\) \{\s*body::after \{ border-radius: (\d+)px; \}`).FindStringSubmatch(css)
+	if pad == nil || wide == nil || narrow == nil {
+		t.Fatal("style.css: wanted .tube's padding as top, clamp() for the sides and bottom, and the glass's radius, wide and under its breakpoint")
+	}
+	num := func(s string) float64 {
+		v, err := strconv.ParseFloat(s, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	top, least, vw, most, bottom := num(pad[1]), num(pad[2]), num(pad[3]), num(pad[4]), num(pad[5])
+	// The sides grow with the window, so each range is narrowest at its narrowest window.
+	breakpoint := num(narrow[1])
+	for _, c := range []struct {
+		widths       string
+		side, radius float64
+	}{
+		{"up to " + narrow[1] + " px", least, num(narrow[2])},
+		{"wider than " + narrow[1] + " px", min(max(least, vw*(breakpoint+1)/100), most), num(wide[1])},
+	} {
+		for _, inset := range []float64{top, c.side, bottom} {
+			if inset < c.radius {
+				t.Errorf("style.css: %s, wanted the page at least %.0f px inside the window, the glass's radius, got %.1f", c.widths, c.radius, inset)
+			}
 		}
 	}
 }
