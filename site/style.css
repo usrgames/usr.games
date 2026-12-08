@@ -9,8 +9,8 @@
   --dim: #2fd16a;
   /* The tube's glass: one soft highlight, and edges that fall off into the dark. internal/brand
      caps both, so that every voice still reads at 4.5 to 1 under them. */
-  --shine: radial-gradient(40% 30% at 28% 16%, #ffffff0f, #fff0);
-  --falloff: radial-gradient(#0000 60%, #0000003f);
+  --shine: radial-gradient(40% 30% at 28% 16%, #ffffff14, #fff0);
+  --falloff: radial-gradient(#0000 50%, #0000003f);
   color-scheme: dark;
 }
 
@@ -23,7 +23,7 @@ body {
 }
 /* The glass and its scan lines over the whole screen, a game playing included. They sit above
    the page and take no clicks. The shadow fills the window's corners outside the curve. */
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; border-radius: 28px; box-shadow: 0 0 0 28px #000; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; border-radius: 32px; box-shadow: 0 0 0 32px #000; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
 
 p, h1, h2, dl, dd { margin: 0; }
 h1, h2 { font: inherit; }
@@ -70,7 +70,7 @@ img { display: block; max-width: 100%; height: auto; }
 .att .pic { width: 100%; }
 .att .name { height: 26px; width: auto; align-self: flex-start; }
 /* Its screen is a small tube of the same glass. */
-.att .pic, .att .screen::after { border-radius: 10px; }
+.att .pic, .att .screen::after { border-radius: 12px; }
 .att .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--shine), var(--falloff); }
 
 /* A game's recording plays over its still, which shows while the recording loads and in its
@@ -146,7 +146,7 @@ h2 a { text-decoration-thickness: 1px; }
 /* On paper the glass would repeat on every sheet and black out the words at each break. */
 @media print { body::after, .att .screen::after { display: none; } }
 @media (max-width: 820px) {
-  body::after { border-radius: 14px; }
+  body::after { border-radius: 18px; }
   .floor, .page { grid-template-columns: minmax(0, 1fr); }
   /* On a phone the screen sits right under the listing it answers to. */
   .floor { grid-template-areas: "list" "screen" "home"; }
