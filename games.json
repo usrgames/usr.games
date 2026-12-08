@@ -22,7 +22,7 @@
     "players": "2p net",
     "blurb": "Small games, and a round of three each day.",
     "about": "One program of small games. The round deals three of its smallest each day, and the others stand alone.",
-    "recording": "A small carousel turns to each of its games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, a lantern's beam turning off mirrors onto lamps, a ball rolling up a lane into a ring, shells arcing over hills at night, a typewriter typing a passage, and a golf ball rolling through a gap in a wall, up a night green toward a flag."
+    "recording": "A small carousel turns to each of its games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, a lantern's beam turning off mirrors onto lamps, a ball rolling up a lane into a ring, shells arcing over hills at night, a typewriter typing a passage, a golf ball rolling through a gap in a wall, up a night green toward a flag, and words climbing a ladder one letter a rung."
   },
   {
     "name": "round",
@@ -74,5 +74,16 @@
     "facts": "Play the day's course, the same for everyone, a new course alone, two players at one keyboard, or a friend online with a room code. Signed in from tty1, your best of the day goes on its board.",
     "recording": "putt playing itself on its title card: under a string of lamps at night, a white ball glances off a red post, banks off a rail and drops in the cup, then rolls up a long green between patches of sand into the next cup, with a plan of the hole beside the view.",
     "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "aim"], ["Space", "putt"], ["M", "sound, on the card"], ["Esc", "leave"]]
+  },
+  {
+    "name": "ladder",
+    "program": "merryround",
+    "players": "1p",
+    "blurb": "Two words and a ladder between them, one letter a rung, the same for everyone each day.",
+    "about": "Climb from the bottom word to the top one. Change one letter a rung, and make a word every time. Fewer rungs score more.",
+    "facts": "Play the day's ladder, the same for everyone, or a ladder alone. Signed in from tty1, your first climb of the day goes on its board.",
+    "recording": "ladder playing itself on its title card: under a dim moon, words are typed onto the rungs of a ladder, from WILD at the foot through WIND, WAND and LAND toward PIPE at the top, and a PIPE typed too soon flashes red and is cleared.",
+    "keys": [["Up Down", "choose a way"], ["Enter", "play, then set the rung"], ["Type", "a word"], ["Backspace", "undo a letter"], ["M", "sound, on the card"], ["Esc", "leave"]],
+    "cells": [80, 24]
   }
 ]
