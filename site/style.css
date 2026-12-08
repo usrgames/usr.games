@@ -119,8 +119,11 @@ ul.cols { padding: 0; margin-bottom: 0; list-style: none; }
 h2 a { text-decoration-thickness: 1px; }
 
 /* A manual page, as mandoc writes it, shown the way a terminal shows one: bold in the bright
-   voice, italic underlined, and each item's text indented under it. */
-.manual { display: flex; flex-direction: column; gap: 22px; }
+   voice, italic underlined, and each item's text indented under it. A word longer than a phone's
+   line breaks where it must, and a pre scrolls in its own box, so the page is never wider than
+   its window. */
+.manual { display: flex; flex-direction: column; gap: 22px; overflow-wrap: break-word; }
+.manual pre { overflow-x: auto; }
 .manual h2 { margin-bottom: 0; }
 .manual h3 { margin: 0; font: inherit; color: var(--hot); }
 .manual section > * + * { margin-top: 8px; }
