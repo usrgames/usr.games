@@ -34,7 +34,7 @@ A blink asks for a key: four blinks, then it holds still. A game's recording pla
 
 Every voice is readable on the glass at 4.5 to 1 or better; a test holds that.
 
-The page sits behind the glass of one tube. Its corners are rounded, its edges fall off into the dark, and a soft highlight lies on the glass. The words stay flat and sharp: only the glass is drawn curved. An attract screen is a small tube of the same glass. A game plays flat inside the same tube, in its own colours. Nothing here moves by itself, and every voice still reads at 4.5 to 1 at the darkest edge a word can reach; a test holds that.
+The page sits behind the glass of one tube. Its corners are rounded, its edges fall off into the dark, and a soft highlight lies on the glass. The words stay flat and sharp: only the glass is drawn curved. An attract screen is a small tube of the same glass. A game plays flat inside the same tube, in its own colours. Nothing here moves by itself, and every voice still reads at 4.5 to 1 at the darkest edge a word can reach, the scan lines counted by their average; a test holds that.
 
 ## Type
 
