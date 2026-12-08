@@ -141,7 +141,7 @@ h2 a { text-decoration-thickness: 1px; }
 .foot .ls + p { margin-top: 12px; }
 
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } }
-/* Anyone who asks for more contrast gets the glass's rounded corners alone. */
+/* Anyone who asks for more contrast gets the glass's rounded corners and scan lines alone. */
 @media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }
 /* On paper the glass would repeat on every sheet and black out the words at each break. */
 @media print { body::after, .att .screen::after { display: none; } }
