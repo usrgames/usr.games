@@ -51,7 +51,8 @@
     with a friend at one keyboard, or with a friend online. typebar is the day's
     passage, a minute on the keys, alone or racing a friend online. putt is nine
     holes on a night green, a new course each day: alone, at one keyboard, or
-    online.</p>
+    online. ladder is two words and a ladder between them, one letter a rung,
+    the same for everyone each day.</p>
 <p class="Pp">The round changes at midnight UTC. Signed in from tty1, your first
     round of the day goes on the day's board.</p>
 <p class="Pp">It needs a terminal of at least 80 columns by 24 rows. In a
@@ -79,6 +80,8 @@
   <dd>the day's passage, a minute on the keys</dd>
   <dt>putt</dt>
   <dd>nine holes on the night green, fewest strokes</dd>
+  <dt>ladder</dt>
+  <dd>the day's two words, one letter a rung</dd>
   <dt>boards</dt>
   <dd>today's best</dd>
   <dt>card</dt>
@@ -167,6 +170,9 @@
       off the rails and mind the slopes. Too hard, and the ball skips the cup.
       After six strokes on a hole the ball is picked up, and the hole scores
     7.</dd>
+  <dt>ladder</dt>
+  <dd>Climb from the bottom word to the top one. Change one letter a rung, and
+      make a word every time. Fewer rungs score more.</dd>
 </dl>
 <p class="Pp">Played from the menu, fuse, silt, tumbler, highwire and glint deal
     a new puzzle each go, so the day's round stays unseen until you play it.
@@ -227,6 +233,20 @@
   <dd>Nine holes each, by turns, with a friend on another machine: see
       <a class="Sx" href="#Playing_online">Playing online</a>.</dd>
 </dl>
+<p class="Pp">ladder's card offers two ways to play:</p>
+<dl class="Bl-tag">
+  <dt>the day's ladder</dt>
+  <dd>The same ladder for everyone each day. Signed in from tty1, the first time
+      you reach the top each day goes on its board. Once you reach the top, the
+      end card shows a line to share, and when it quits,
+      <code class="Nm">merryround</code> prints the first one:
+    <div class="Bd Pp Bd-indent Li">
+    <pre>usr.games ladder 2026-12-09  5 rungs, par 5</pre>
+    </div>
+  </dd>
+  <dt>a ladder alone</dt>
+  <dd>A new ladder each go.</dd>
+</dl>
 <p class="Pp">Once a game played from the menu ends,
     <code class="Ic">Enter</code> plays it again, and
     <code class="Ic">Esc</code> goes back to the menu.
@@ -258,11 +278,12 @@
 <p class="Pp">Started by <code class="Ic">tty1 run merryround</code> after
     <code class="Ic">tty1 login</code>, <code class="Nm">merryround</code> posts
     your round, your runs of the day's lane, the day's passage and the day's
-    course, and your clears of the day's targets to the arcade, which plays each
-    one again to score it. The end card shows the day's board, and boards shows
-    today's best of each. A run's box says the tickets it earned, if any.
-    usr.games/arcade says which games earn them. Signed out, the end card says
-    how to sign in, and nothing is posted.</p>
+    course, your clears of the day's targets, and your climbs of the day's
+    ladder to the arcade, which plays each one again to score it. The end card
+    shows the day's board, and boards shows today's best of each. A run's box
+    says the tickets it earned, if any. usr.games/arcade says which games earn
+    them. Signed out, the end card says how to sign in, and nothing is
+  posted.</p>
 <p class="Pp">Signed in, each menu row with a board ends with the stamps it has,
     in the order played, par, ace, each filled once you earn it, and the end
     card names a new one.</p>
@@ -281,7 +302,8 @@
     sound / Esc back</p>
 <p class="Pp">Each screen shows its own keys at its foot:</p>
 <dl class="Bl-tag">
-  <dt>the menu, and the cards of ringroll, barrage, typebar and putt</dt>
+  <dt>the menu, and the cards of ringroll, barrage, typebar, putt and
+    ladder</dt>
   <dd>Up Down choose / Enter play / M sound / Esc back</dd>
   <dt>a title card</dt>
   <dd>Enter play / Esc back</dd>
@@ -343,6 +365,14 @@
       <li>Space skip ahead</li>
     </ul>
   </dd>
+  <dt>ladder</dt>
+  <dd>
+    <ul class="Bl-item Bl-compact">
+      <li>Type a word / Enter set the rung / Backspace undo a letter / Esc
+        leave</li>
+      <li>Space skip ahead</li>
+    </ul>
+  </dd>
   <dt>a game's end card</dt>
   <dd>Enter play again / Esc back</dd>
   <dt>the round's end card</dt>
@@ -361,9 +391,10 @@
   <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><code class="Ev">TTY1_PLAY</code></a></dt>
   <dd>A token for playing. With it <code class="Nm">merryround</code> posts your
       round, your runs of the day's lane, the day's passage and the day's
-      course, and your clears of the day's targets, reads the day's boards, your
-      stamps and this week's card, and hosts and joins matches online in the
-      arcade's lobby, as you, and does nothing else.</dd>
+      course, your clears of the day's targets, and your climbs of the day's
+      ladder, reads the day's boards, your stamps and this week's card, and
+      hosts and joins matches online in the arcade's lobby, as you, and does
+      nothing else.</dd>
   <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><code class="Ev">TTY1_RELAY</code></a></dt>
   <dd>The relay that token is good at. The token goes to an https address only,
       or to this machine.</dd>
