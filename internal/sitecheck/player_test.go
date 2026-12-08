@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -108,24 +109,36 @@ func TestThePlayerScript(t *testing.T) {
 }
 
 // served serves site/ as Cloudflare does: a page at its name without .html, and every answer with
-// the headers of each rule of _headers its address matches, in order, a "! Name" taking off what
-// a rule before it set.
-func served(t *testing.T) string {
+// the headers of each rule of _headers its address matches, in the file's order, each rule taking
+// off the headers it names with "! " before it sets its own. It returns the server's address, and
+// the headers it last sent for an address.
+func served(t *testing.T) (string, func(at string) http.Header) {
 	t.Helper()
 	type block struct {
 		pattern string
-		lines   []string
+		off     []string
+		set     [][2]string
 	}
 	var blocks []block
 	for _, line := range strings.Split(read(t, "site", "_headers"), "\n") {
+		text := strings.TrimSpace(line)
+		name, value, ok := strings.Cut(text, ": ")
 		switch {
 		case line == "" || strings.HasPrefix(line, "#"):
 		case !strings.HasPrefix(line, " "):
 			blocks = append(blocks, block{pattern: line})
-		case len(blocks) > 0:
-			blocks[len(blocks)-1].lines = append(blocks[len(blocks)-1].lines, strings.TrimSpace(line))
+		case len(blocks) == 0:
+			t.Fatalf("_headers: wanted an address before %q", line)
+		case strings.HasPrefix(text, "! "):
+			blocks[len(blocks)-1].off = append(blocks[len(blocks)-1].off, strings.TrimPrefix(text, "! "))
+		case ok:
+			blocks[len(blocks)-1].set = append(blocks[len(blocks)-1].set, [2]string{name, value})
+		default:
+			t.Fatalf("_headers: wanted \"Name: value\", got %q", line)
 		}
 	}
+	var mu sync.Mutex
+	sent := map[string]http.Header{}
 	files := http.FileServer(http.Dir(site))
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for _, b := range blocks {
@@ -133,21 +146,27 @@ func served(t *testing.T) string {
 			if !(splat && strings.HasPrefix(r.URL.Path, prefix) || r.URL.Path == b.pattern) {
 				continue
 			}
-			for _, line := range b.lines {
-				if name, off := strings.CutPrefix(line, "! "); off {
-					w.Header().Del(name)
-				} else if name, value, ok := strings.Cut(line, ": "); ok {
-					w.Header().Add(name, value)
-				}
+			for _, name := range b.off {
+				w.Header().Del(name)
+			}
+			for _, h := range b.set {
+				w.Header().Add(h[0], h[1])
 			}
 		}
+		mu.Lock()
+		sent[r.URL.Path] = w.Header().Clone()
+		mu.Unlock()
 		if r.URL.Path != "/" && path.Ext(r.URL.Path) == "" {
 			r.URL.Path += ".html"
 		}
 		files.ServeHTTP(w, r)
 	}))
 	t.Cleanup(server.Close)
-	return server.URL
+	return server.URL, func(at string) http.Header {
+		mu.Lock()
+		defer mu.Unlock()
+		return sent[at]
+	}
 }
 
 // chrome returns a Chrome or Chromium of this machine, "" where it has none.
@@ -160,12 +179,16 @@ func chrome() string {
 	return ""
 }
 
-// A page that plays runs its game under the policy _headers gives it, which refuses any style
-// written into the page: glonk's player draws on its own canvas and writes none. One play page,
-// opened at #play in a headless Chrome 1000 pixels wide, has to be playing, its game's box exactly
-// the canvas of 160 columns of 5 pixels by 53 rows of 10, and Chrome must log no refusal of the
-// policy. It skips itself where there is no Chrome; CI runs it by name and fails it if it skipped.
-func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
+// A page open in a headless Chrome: call sends the page one command of Chrome's DevTools protocol
+// and reads its result, and stop ends Chrome and returns all it logged.
+type tab struct {
+	call func(method string, params map[string]any, result any)
+	stop func() string
+}
+
+// open opens url in a headless Chrome 1000 pixels wide. It skips the test where there is no Chrome.
+func open(t *testing.T, url string) tab {
+	t.Helper()
 	bin := chrome()
 	if bin == "" {
 		t.Skip("no Chrome here to play a page in")
@@ -188,23 +211,31 @@ func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 		"--enable-logging=stderr", "--remote-debugging-pipe")
 	var log bytes.Buffer
 	cmd.Stderr, cmd.ExtraFiles = &log, []*os.File{in, out}
+	// Chrome and the helpers it starts are a process group of their own, killed together, and Wait
+	// stops waiting for the log 5 seconds after, should anything still hold it open.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	cmd.WaitDelay = 5 * time.Second
 	if err := cmd.Start(); err != nil {
+		cancel()
 		t.Fatal(err)
 	}
 	in.Close()
 	out.Close()
 	// Chrome is killed, so Wait's error says nothing; once it returns, its log is whole.
-	stop := sync.OnceFunc(func() {
+	stop := sync.OnceValue(func() string {
 		ask.Close()
 		cancel()
 		_ = cmd.Wait()
+		answers.Close()
+		return log.String()
 	})
-	defer stop()
+	t.Cleanup(func() { stop() })
 
-	// call sends one command of Chrome's DevTools protocol and returns its result, passing over
-	// the events between.
+	// send sends one command, to the page's session or to Chrome's, and reads its result, passing
+	// over the events between.
 	read, id := bufio.NewReader(answers), 0
-	call := func(session, method string, params map[string]any, result any) {
+	send := func(session, method string, params map[string]any, result any) {
 		t.Helper()
 		id++
 		msg, err := json.Marshal(struct {
@@ -235,32 +266,55 @@ func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 				return
 			}
 		}
-		stop()
-		t.Fatalf("Chrome, %s: %v\n%s", method, err, log.String())
+		t.Fatalf("Chrome, %s: %v\n%s", method, err, stop())
 	}
 	var target struct{ TargetID string }
-	call("", "Target.createTarget", map[string]any{"url": served(t) + "/round#play"}, &target)
+	send("", "Target.createTarget", map[string]any{"url": url}, &target)
 	var attached struct{ SessionID string }
-	call("", "Target.attachToTarget", map[string]any{"targetId": target.TargetID, "flatten": true}, &attached)
-
-	evaluate := func(expression string) string {
-		var got struct{ Result struct{ Value string } }
-		call(attached.SessionID, "Runtime.evaluate", map[string]any{"expression": expression, "returnByValue": true}, &got)
-		return got.Result.Value
+	send("", "Target.attachToTarget", map[string]any{"targetId": target.TargetID, "flatten": true}, &attached)
+	return tab{
+		call: func(method string, params map[string]any, result any) {
+			t.Helper()
+			send(attached.SessionID, method, params, result)
+		},
+		stop: stop,
 	}
+}
+
+// evaluate runs a script's expression in the page and returns its value, a string, once it is
+// one: a promise is waited for.
+func (p tab) evaluate(expression string) string {
+	var got struct{ Result struct{ Value string } }
+	p.call("Runtime.evaluate", map[string]any{"expression": expression, "returnByValue": true, "awaitPromise": true}, &got)
+	return got.Result.Value
+}
+
+// A page that plays runs its game under the policy _headers gives it, which refuses any style
+// written into the page: glonk's player draws on its own canvas and writes none. One play page,
+// opened at #play in a headless Chrome 1000 pixels wide, has to be served with its policy, be
+// playing, its game's box exactly the canvas of 160 columns of 5 pixels by 53 rows of 10, and
+// Chrome must log no refusal of the policy. It skips itself where there is no Chrome; CI runs it
+// by name and fails it if it skipped.
+func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
+	url, sent := served(t)
+	p := open(t, url+"/round#play")
 
 	// The page as it stands, read until its game is drawing or a minute has passed. play.js marks
 	// the page playing before glonk.js starts the game, which then adds its canvas.
 	var dom string
 	for end := time.Now().Add(time.Minute); time.Now().Before(end) && !strings.Contains(dom, "<canvas"); time.Sleep(100 * time.Millisecond) {
-		dom = evaluate("document.documentElement.outerHTML")
+		dom = p.evaluate("document.documentElement.outerHTML")
 	}
 	time.Sleep(time.Second) // a refusal while it draws is logged too
-	box := evaluate(`(b => b.width + " by " + b.height)(document.querySelector(".game")?.getBoundingClientRect() ?? {})`)
+	box := p.evaluate(`(b => b.width + " by " + b.height)(document.querySelector(".game")?.getBoundingClientRect() ?? {})`)
 	// What play.js asks before it offers Play, and what it says instead.
-	gate := evaluate(`JSON.stringify({webgl2: !!document.createElement("canvas").getContext("webgl2"), finePointer: matchMedia("(any-pointer: fine)").matches, width: innerWidth, offer: document.querySelector(".offer")?.textContent})`)
-	stop()
+	gate := p.evaluate(`JSON.stringify({webgl2: !!document.createElement("canvas").getContext("webgl2"), finePointer: matchMedia("(any-pointer: fine)").matches, column: document.querySelector(".page").getBoundingClientRect().width, offer: document.querySelector(".offer")?.textContent})`)
+	log := p.stop()
 
+	// Without its policy the page would break none, so it has to have been served with it.
+	if got, want := sent("/round").Values("Content-Security-Policy"), rule(t, "/round")["Content-Security-Policy"]; len(got) != 1 || got[0] != want {
+		t.Errorf("/round: wanted it served with its policy alone, %q, got %q", want, got)
+	}
 	_, main, _ := strings.Cut(dom, "<main")
 	main = main[:min(len(main), 600)]
 	if !strings.Contains(dom, `class="page playing"`) || !strings.Contains(dom, "<canvas") {
@@ -268,7 +322,7 @@ func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 	} else if box != "800 by 530" {
 		t.Errorf("/round#play: wanted the game's box 800 by 530 pixels, its canvas alone, got %s", box)
 	}
-	for _, line := range strings.Split(log.String(), "\n") {
+	for _, line := range strings.Split(log, "\n") {
 		if strings.Contains(line, "Content Security Policy") {
 			t.Errorf("/round#play: wanted nothing refused by the policy, got %s", line)
 		}
