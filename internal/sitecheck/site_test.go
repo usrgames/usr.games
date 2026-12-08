@@ -856,7 +856,8 @@ func TestTheStylesheetWearsTheBrandsColours(t *testing.T) {
 
 // The tube's glass and its scan lines are overlays, laid over the window and over each attract
 // screen. They take no clicks, blend and blur nothing under them, and darken and lighten no more
-// than the brand's caps, so every voice still reads at 4.5 to 1 under them (internal/brand).
+// than the brand's caps, so every voice still reads at 4.5 to 1 under them (internal/brand). They
+// stay off a printed page, where they would repeat on every sheet.
 func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 	css := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(read(t, "site", "style.css"), "")
 	for _, blend := range []string{"mix-blend-mode", "backdrop-filter"} {
@@ -864,13 +865,13 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 			t.Errorf("style.css: wanted no %s, since the glass is plain alpha", blend)
 		}
 	}
-	overlays := 0
+	var overlays []string
 	for _, m := range regexp.MustCompile(`([^{}]*::(?:after|before))\s*\{([^{}]*)\}`).FindAllStringSubmatch(css, -1) {
 		sel, decls := strings.TrimSpace(m[1]), m[2]
 		if !regexp.MustCompile(`position: (fixed|absolute)`).MatchString(decls) {
 			continue
 		}
-		overlays++
+		overlays = append(overlays, sel)
 		if !strings.Contains(decls, "pointer-events: none") {
 			t.Errorf("style.css: wanted %s to take no clicks", sel)
 		}
@@ -878,8 +879,15 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 			t.Errorf("style.css: wanted no filter on %s", sel)
 		}
 	}
-	if overlays < 2 {
-		t.Errorf("style.css: wanted the glass over the window and over each attract screen, found %d overlays", overlays)
+	if len(overlays) < 2 {
+		t.Errorf("style.css: wanted the glass over the window and over each attract screen, found %d overlays", len(overlays))
+	}
+	// On paper the glass would repeat on every sheet.
+	paper := regexp.MustCompile(`@media print \{\s*([^{}]*)\{([^{}]*)\}\s*\}`).FindStringSubmatch(css)
+	for _, o := range overlays {
+		if paper == nil || !slices.ContainsFunc(strings.Split(paper[1], ","), func(s string) bool { return strings.TrimSpace(s) == o }) || !strings.Contains(paper[2], "display: none") {
+			t.Errorf("style.css: wanted %s left off a printed page", o)
+		}
 	}
 	for _, m := range regexp.MustCompile(`#([0-9a-fA-F]{8}|[0-9a-fA-F]{4})\b`).FindAllStringSubmatch(css, -1) {
 		hex := strings.ToLower(m[1])
