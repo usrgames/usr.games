@@ -180,10 +180,12 @@ func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
-	// No GPU on CI's machines: SwiftShader draws WebGL2 there in software.
+	// No GPU on CI's machines: SwiftShader draws WebGL2 there in software. Headless Chrome on Linux
+	// reports no pointer, so it is told it has a mouse, as the desktop play.js offers Play on.
 	cmd := exec.CommandContext(ctx, bin, "--headless", "--user-data-dir="+t.TempDir(), "--no-first-run",
 		"--disable-background-networking", "--disable-component-update", "--enable-unsafe-swiftshader",
-		"--window-size=1000,900", "--enable-logging=stderr", "--remote-debugging-pipe")
+		"--blink-settings=primaryPointerType=4,availablePointerTypes=4", "--window-size=1000,900",
+		"--enable-logging=stderr", "--remote-debugging-pipe")
 	var log bytes.Buffer
 	cmd.Stderr, cmd.ExtraFiles = &log, []*os.File{in, out}
 	if err := cmd.Start(); err != nil {
