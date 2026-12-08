@@ -255,12 +255,14 @@ func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 	}
 	time.Sleep(time.Second) // a refusal while it draws is logged too
 	box := evaluate(`(b => b.width + " by " + b.height)(document.querySelector(".game")?.getBoundingClientRect() ?? {})`)
+	// What play.js asks before it offers Play, and what it says instead.
+	gate := evaluate(`JSON.stringify({webgl2: !!document.createElement("canvas").getContext("webgl2"), finePointer: matchMedia("(any-pointer: fine)").matches, width: innerWidth, offer: document.querySelector(".offer")?.textContent})`)
 	stop()
 
 	_, main, _ := strings.Cut(dom, "<main")
 	main = main[:min(len(main), 600)]
 	if !strings.Contains(dom, `class="page playing"`) || !strings.Contains(dom, "<canvas") {
-		t.Errorf("/round#play: wanted the game playing on its canvas, got <main%s", main)
+		t.Errorf("/round#play: wanted the game playing on its canvas, got %s and <main%s", gate, main)
 	} else if box != "800 by 530" {
 		t.Errorf("/round#play: wanted the game's box 800 by 530 pixels, its canvas alone, got %s", box)
 	}
