@@ -159,6 +159,9 @@ func installerCases(t *testing.T, shell, tty1, relay string) {
 			if !strings.Contains(out, want) || !strings.Contains(out, "\n    "+s.line+"\n") {
 				t.Errorf("wanted to be told to add %s to %s, got %q", s.line, s.file, out)
 			}
+			if !strings.Contains(out, "\nThen start it with: tty1\nOr start it now, by its full path: "+tr.self()+"\n") {
+				t.Errorf("wanted to be told to start it now at %s, after how to start it later, got %q", tr.self(), out)
+			}
 			tr.installed()
 		})
 	}
@@ -166,8 +169,8 @@ func installerCases(t *testing.T, shell, tty1, relay string) {
 	t.Run("on the PATH", func(t *testing.T) {
 		tr := newTrial(t, shell, tty1)
 		tr.path = filepath.Join(tr.home, ".local", "bin") + ":" + tr.path
-		if _, out, _ := tr.run(); strings.Contains(out, "on your PATH") || !strings.Contains(out, "Start it with: tty1") {
-			t.Errorf("wanted no word about the PATH, got %q", out)
+		if _, out, _ := tr.run(); strings.Contains(out, "on your PATH") || strings.Contains(out, "full path") || !strings.Contains(out, "Start it with: tty1") {
+			t.Errorf("wanted no word about the PATH or the full path, got %q", out)
 		}
 	})
 
