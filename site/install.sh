@@ -133,7 +133,7 @@ main() {
 		*) file="$HOME/.profile" ;;
 		esac
 		say "" "$bin is not on your PATH yet. Add this line to $file, then open a new terminal:" "" "    $line" "" \
-			"Then start it with: tty1"
+			"Then start it with: tty1" "Or start it now, by its full path: $bin/tty1"
 		;;
 	esac
 }
