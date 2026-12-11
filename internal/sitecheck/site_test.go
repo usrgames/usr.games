@@ -758,7 +758,7 @@ func TestTheListingHoldsEveryGameAndCountsThem(t *testing.T) {
 	if len(gs) == 1 {
 		want = "1 game."
 	}
-	if !strings.Contains(index, want+" Up and down to choose") {
+	if !strings.Contains(index, want+" Arrows to choose, return to play.") {
 		t.Errorf("wanted the line under the listing to say %q", want)
 	}
 	last := -1
