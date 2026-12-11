@@ -416,7 +416,7 @@ func pages(t *testing.T) map[string]string {
 		}
 		render(g.Name+".html", "game", p)
 	}
-	render("tty1.html", "tty1", base("tty1: the usr.games launcher", "One command that installs the games, keeps them current, and starts them.", "tty1"))
+	render("tty1.html", "tty1", base("tty1: the usr.games launcher", "One command that opens the arcade, installs the games, keeps them current, and starts them.", "tty1"))
 	render("arcade.html", "arcade", base("arcade: the usr.games server", "What the arcade's server does, and what it keeps.", "arcade"))
 	render("terminals.html", "terminals", base("Bring a good terminal: usr.games", "Which terminals show the games at their best, and what you see in the others.", ""))
 	index := base("The manual: usr.games", "The manual pages of the games and of tty1, as each release ships them.", "")
