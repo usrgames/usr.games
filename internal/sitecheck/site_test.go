@@ -895,8 +895,7 @@ var glassWords = map[string]bool{
 // glassProps are the only properties a ::before or ::after may set. Any other, background-color
 // or an outline among them, could paint over the page where the caps do not look.
 var glassProps = map[string]bool{
-	"content": true, "position": true, "inset": true, "pointer-events": true, "border-radius": true,
-	"box-shadow": true, "background": true, "display": true,
+	"content": true, "position": true, "inset": true, "pointer-events": true, "background": true, "display": true,
 }
 
 // A cssRule is one rule of the stylesheet: the at-rules it sits in, outermost first, its
@@ -1200,8 +1199,6 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 				t.Errorf("style.css: wanted %s shown or hidden only by the print rule, got display: %s under %q", r.sel, val, r.conds)
 			case prop == "inset" && (!inset.MatchString(val) || window && val != "0"):
 				t.Errorf("style.css: wanted %s to cover its own box, and the window all of it, got inset: %s", r.sel, val)
-			case prop == "box-shadow" && (!window || !regexp.MustCompile(`^0 0 0 \d+px #000$`).MatchString(val)):
-				t.Errorf("style.css: wanted a shadow only on the window, and only to black out the corners outside it, got %s: %s", r.sel, val)
 			}
 			for _, v := range expand(r.sel, val, 0) {
 				words(r.sel, v)
@@ -1247,78 +1244,15 @@ func TestTheGlassTakesNoClicksAndKeepsToTheBrandsCaps(t *testing.T) {
 	}
 }
 
-// Nothing on a page reaches under the glass's rounded corners: at every width the page's inset,
-// its padding, is at least the corner's radius, and the shadow that blacks out the corners
-// reaches as far as the radius does. The padding, the radius and the shadow are each read where
-// the test knows them and refused anywhere else, so none can change at a width it does not check,
-// and no other rule names the tube, so none can pull the page past its padding.
-func TestThePageStaysClearOfTheGlasssCorners(t *testing.T) {
+// Every corner the site draws is square, the window's glass included (BRAND.md): no rule rounds
+// one, under any condition.
+func TestEveryCornerIsSquare(t *testing.T) {
 	rules, _ := parseCSS(read(t, "site", "style.css"))
-	breakpoint := regexp.MustCompile(`^@media \(max-width: (\d+)px\)$`)
-	tube := regexp.MustCompile(`\.tube($|[^\w-])`)
-	var pad, wide, narrow, spread, below string
 	for _, r := range rules {
-		ps := parts(r.sel)
-		at := strings.Join(r.conds, " ")
-		if slices.ContainsFunc(ps, tube.MatchString) {
-			if r.sel != ".tube" || at != "" || pad != "" {
-				t.Errorf("style.css: wanted .tube named only in its own rule, at top level, got %q under %q", r.sel, at)
-			}
-			for _, d := range r.decls {
-				if d[0] == "padding" && pad == "" {
-					pad = d[1]
-				} else if strings.HasPrefix(d[0], "padding") {
-					t.Errorf("style.css: wanted .tube's padding set once, got %s: %s", d[0], d[1])
-				}
-			}
-		}
-		window := slices.Contains(ps, "body::after")
-		if !slices.ContainsFunc(ps, func(p string) bool { return mayStyle(p, "body::after") }) {
-			continue
-		}
 		for _, d := range r.decls {
-			switch {
-			case d[0] != "border-radius" && d[0] != "box-shadow":
-			case window && d[0] == "border-radius" && at == "" && wide == "":
-				wide = d[1]
-			case window && d[0] == "border-radius" && len(r.conds) == 1 && breakpoint.MatchString(at) && narrow == "":
-				narrow, below = d[1], breakpoint.FindStringSubmatch(at)[1]
-			case window && d[0] == "box-shadow" && at == "" && spread == "":
-				spread = d[1]
-			default:
-				t.Errorf("style.css: wanted the window's %s set on body::after, at top level and under its one breakpoint, got %s in %q under %q", d[0], d[1], r.sel, at)
+			if strings.HasSuffix(d[0], "radius") {
+				t.Errorf("style.css: wanted every corner square, got %s: %s on %s under %q", d[0], d[1], r.sel, r.conds)
 			}
-		}
-	}
-	pads := regexp.MustCompile(`^(\d+)px clamp\((\d+)px, ([\d.]+)vw, (\d+)px\) (\d+)px$`).FindStringSubmatch(pad)
-	px := regexp.MustCompile(`^(\d+)px$`)
-	shadow := regexp.MustCompile(`^0 0 0 (\d+)px #000$`).FindStringSubmatch(spread)
-	if pads == nil || !px.MatchString(wide) || !px.MatchString(narrow) || shadow == nil {
-		t.Fatalf("style.css: wanted .tube's padding as top, clamp() for the sides and bottom, the glass's radius, wide and under its breakpoint, and its corners' shadow; got %q, %q, %q, %q", pad, wide, narrow, spread)
-	}
-	num := func(s string) float64 {
-		v, err := strconv.ParseFloat(strings.TrimSuffix(s, "px"), 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return v
-	}
-	top, least, vw, most, bottom := num(pads[1]), num(pads[2]), num(pads[3]), num(pads[4]), num(pads[5])
-	// The sides grow with the window, so each range is narrowest at its narrowest window.
-	for _, c := range []struct {
-		widths       string
-		side, radius float64
-	}{
-		{"up to " + below + " px", least, num(narrow)},
-		{"wider than " + below + " px", min(max(least, vw*(num(below)+1)/100), most), num(wide)},
-	} {
-		for _, inset := range []float64{top, c.side, bottom} {
-			if inset < c.radius {
-				t.Errorf("style.css: %s, wanted the page at least %.0f px inside the window, the glass's radius, got %.1f", c.widths, c.radius, inset)
-			}
-		}
-		if num(shadow[1]) < c.radius {
-			t.Errorf("style.css: %s, wanted the corners' shadow to reach the glass's radius, %.0f px, got %s px", c.widths, c.radius, shadow[1])
 		}
 	}
 }

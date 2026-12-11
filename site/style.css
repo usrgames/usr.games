@@ -22,10 +22,8 @@ body {
   background: radial-gradient(120% 600px at 50% 240px, #07180d 0%, var(--glass) 80%) no-repeat var(--glass);
 }
 /* The glass and its scan lines over the whole screen, a game playing included. They sit above
-   the page and take no clicks. Its corners are square: the radius stays, at 0px, and so does the
-   shadow that blacked out a curve's corners, now wholly outside the window, since the corners'
-   test reads both. */
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; border-radius: 0px; box-shadow: 0 0 0 32px #000; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
+   the page and take no clicks. Its corners are square, as every corner is. */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
 
 p, h1, h2, dl, dd { margin: 0; }
 h1, h2 { font: inherit; }
@@ -172,7 +170,6 @@ h2 a { text-decoration-thickness: 1px; }
 /* On paper the glass would repeat on every sheet and black out the words at each break. */
 @media print { body::after, .screen::after { display: none; } }
 @media (max-width: 820px) {
-  body::after { border-radius: 0px; }
   .page { grid-template-columns: minmax(0, 1fr); }
   /* On a phone nothing is faced by a pointer, so the words sit in the faced screen's ring. */
   .cell.on { transform: none; }
