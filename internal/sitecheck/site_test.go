@@ -774,6 +774,20 @@ func TestTheListingHoldsEveryGameAndCountsThem(t *testing.T) {
 	}
 }
 
+// A game's page says how to take it home: the installer's line, then tty1 and the game's own name,
+// which brings it home and plays it. A game a program holds is started by its own name too, never
+// the program's, which would open the program's own menu.
+func TestAGamesPageSaysHowToTakeItHome(t *testing.T) {
+	for _, g := range games.Rows(list(t)) {
+		want := `<h2>Take it home</h2>
+      <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p><span class="dim">$</span> tty1 ` + g.Name + `</p>`
+		if page := read(t, "site", g.Name+".html"); !strings.Contains(page, want) {
+			t.Errorf("%s.html: wanted Take it home to give the installer's line, then tty1 %s", g.Name, g.Name)
+		}
+	}
+}
+
 // A program that holds several games is no row and has no page: to a player each of its games
 // is a game of its own, with its own page, and the program's name is not shown. No page links
 // to where its page was, which answers with the not-found page.
