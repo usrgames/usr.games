@@ -32,69 +32,60 @@
 <main id="main">
 <p class="pitch hot">An arcade in your terminal. Free play.</p>
 <div class="floor">
-  <div class="list">
-    <p class="cmd"><span class="dim">$</span> ls -l /usr/games</p>
-    <a class="row" href="/barrage#play"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>2p net</span><span>barrage(6)</span></a>
-    <a class="row" href="/breakshot#play"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>2p net</span><span>breakshot(6)</span></a>
-    <a class="row" href="/ladder#play"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>1p</span><span>ladder(6)</span></a>
-    <a class="row" href="/putt#play"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>2p net</span><span>putt(6)</span></a>
-    <a class="row" href="/ringroll#play"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>2p net</span><span>ringroll(6)</span></a>
-    <a class="row" href="/round#play"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>1p</span><span>round(6)</span></a>
-    <a class="row" href="/rustwake#play"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>2p net</span><span>rustwake(6)</span></a>
-    <a class="row" href="/typebar#play"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>2p net</span><span>typebar(6)</span></a>
-    <p class="hint dim">8 games. Up and down to choose, return to play.<span class="cursor blink"></span></p>
+  <input type="checkbox" id="hold" class="hold">
+  <label for="hold" class="hold">pause</label>
+  <div class="wall">
+    <div class="cell"><a class="row" href="/barrage#play"><span class="screen"><img class="pic" src="/media/barrage/barrage.png" alt="barrage playing itself on its title card: at night, shells arc from a tower with a red flag over the hills, knock the 1 off a hilltop, dig the 2 out of a valley, and drop the 3 and the 4 with one shell." width="660" height="336"><img class="pic moving" src="/media/barrage/barrage.gif" alt="" width="660" height="336" loading="lazy"></span><span class="cap"><span>barrage(6)</span><span>2p net</span></span></a></div>
+    <div class="cell"><a class="row" href="/breakshot#play"><span class="screen"><img class="pic" src="/media/breakshot/breakshot.png" alt="breakshot playing itself: seen from above, the cue lines up on the cue ball, aimed down a dotted line at the rack, and the break spreads the balls across the green table." width="660" height="336"><img class="pic moving" src="/media/breakshot/breakshot.gif" alt="" width="660" height="336" loading="lazy" hidden></span><span class="cap"><span>breakshot(6)</span><span>2p net</span></span></a></div>
+    <div class="cell"><a class="row" href="/ladder#play"><span class="screen"><img class="pic" src="/media/ladder/ladder.png" alt="ladder playing itself on its title card: under a dim moon, words are typed onto the rungs of a ladder, from WILD at the foot through WIND, WAND and LAND toward PIPE at the top, and a PIPE typed too soon flashes red and is cleared." width="660" height="336"><img class="pic moving" src="/media/ladder/ladder.gif" alt="" width="660" height="336" loading="lazy" hidden></span><span class="cap"><span>ladder(6)</span><span>1p</span></span></a></div>
+    <div class="cell"><a class="row" href="/putt#play"><span class="screen"><img class="pic" src="/media/putt/putt.png" alt="putt playing itself on its title card: under a string of lamps at night, a white ball glances off a red post, banks off a rail and drops in the cup, then rolls up a long green between patches of sand into the next cup, with a plan of the hole beside the view." width="660" height="336"><img class="pic moving" src="/media/putt/putt.gif" alt="" width="660" height="336" loading="lazy" hidden></span><span class="cap"><span>putt(6)</span><span>2p net</span></span></a></div>
+    <div class="cell"><a class="row" href="/ringroll#play"><span class="screen"><img class="pic" src="/media/ringroll/ringroll.png" alt="ringroll playing itself on its title card: blue balls roll up a wooden lane under a striped awning, and one stops in a ring for 10 points." width="660" height="336"><img class="pic moving" src="/media/ringroll/ringroll.gif" alt="" width="660" height="336" loading="lazy" hidden></span><span class="cap"><span>ringroll(6)</span><span>2p net</span></span></a></div>
+    <div class="cell"><a class="row" href="/round#play"><span class="screen"><img class="pic" src="/media/round/round.png" alt="The round&#39;s five title cards in turn, each game playing itself behind its name: a spark running along a fuse, sand pouring past pegs into bins, a safe&#39;s dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, and a lantern&#39;s beam turning off mirrors onto lamps." width="660" height="336"><img class="pic moving" src="/media/round/round.gif" alt="" width="660" height="336" loading="lazy" hidden></span><span class="cap"><span>round(6)</span><span>1p</span></span></a></div>
+    <div class="cell"><a class="row" href="/rustwake#play"><span class="screen"><img class="pic" src="/media/rustwake/rustwake.png" alt="rustwake playing itself: the overseer in Control fires three bolts at your gun." width="660" height="336"><img class="pic moving" src="/media/rustwake/rustwake.gif" alt="" width="660" height="336" loading="lazy" hidden></span><span class="cap"><span>rustwake(6)</span><span>2p net</span></span></a></div>
+    <div class="cell"><a class="row" href="/typebar#play"><span class="screen"><img class="pic" src="/media/typebar/typebar.png" alt="typebar playing itself on its title card: typebars swing up and ink a passage on a cream sheet as the carriage slides along, two cross in red at a wrong key, and the carriage returns at the line&#39;s end." width="660" height="336"><img class="pic moving" src="/media/typebar/typebar.gif" alt="" width="660" height="336" loading="lazy" hidden></span><span class="cap"><span>typebar(6)</span><span>2p net</span></span></a></div>
   </div>
-  <div class="preview">
-    <input type="checkbox" id="hold" class="hold">
+  <div class="faced">
     <div class="att">
-      <div class="screen"><img class="pic" src="/media/barrage/barrage.png" alt="barrage playing itself on its title card: at night, shells arc from a tower with a red flag over the hills, knock the 1 off a hilltop, dig the 2 out of a valley, and drop the 3 and the 4 with one shell." width="660" height="336"><img class="pic moving" src="/media/barrage/barrage.gif" alt="" width="660" height="336" loading="lazy"></div>
       <img class="name" src="/media/barrage/name.svg" alt="barrage(6)" width="600" height="80">
       <p class="dim">Five targets over crumbling hills, in the fewest shells: alone, at one keyboard, or online.</p>
       <p><a class="rev" href="/barrage#play">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
     <div class="att" hidden>
-      <div class="screen"><img class="pic" src="/media/breakshot/breakshot.png" alt="breakshot playing itself: seen from above, the cue lines up on the cue ball, aimed down a dotted line at the rack, and the break spreads the balls across the green table." width="660" height="336"><img class="pic moving" src="/media/breakshot/breakshot.gif" alt="" width="660" height="336" loading="lazy"></div>
       <img class="name" src="/media/breakshot/name.svg" alt="breakshot(6)" width="720" height="80">
       <p class="dim">Eight-ball pool, alone or online.</p>
       <p><a class="rev" href="/breakshot#play">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
     <div class="att" hidden>
-      <div class="screen"><img class="pic" src="/media/ladder/ladder.png" alt="ladder playing itself on its title card: under a dim moon, words are typed onto the rungs of a ladder, from WILD at the foot through WIND, WAND and LAND toward PIPE at the top, and a PIPE typed too soon flashes red and is cleared." width="660" height="336"><img class="pic moving" src="/media/ladder/ladder.gif" alt="" width="660" height="336" loading="lazy"></div>
       <img class="name" src="/media/ladder/name.svg" alt="ladder(6)" width="540" height="80">
       <p class="dim">Two words and a ladder between them, one letter a rung, the same for everyone each day.</p>
       <p><a class="rev" href="/ladder#play">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
     <div class="att" hidden>
-      <div class="screen"><img class="pic" src="/media/putt/putt.png" alt="putt playing itself on its title card: under a string of lamps at night, a white ball glances off a red post, banks off a rail and drops in the cup, then rolls up a long green between patches of sand into the next cup, with a plan of the hole beside the view." width="660" height="336"><img class="pic moving" src="/media/putt/putt.gif" alt="" width="660" height="336" loading="lazy"></div>
       <img class="name" src="/media/putt/name.svg" alt="putt(6)" width="420" height="80">
       <p class="dim">Nine holes on a night green, a new course each day: alone, at one keyboard, or online.</p>
       <p><a class="rev" href="/putt#play">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
     <div class="att" hidden>
-      <div class="screen"><img class="pic" src="/media/ringroll/ringroll.png" alt="ringroll playing itself on its title card: blue balls roll up a wooden lane under a striped awning, and one stops in a ring for 10 points." width="660" height="336"><img class="pic moving" src="/media/ringroll/ringroll.gif" alt="" width="660" height="336" loading="lazy"></div>
       <img class="name" src="/media/ringroll/name.svg" alt="ringroll(6)" width="660" height="80">
       <p class="dim">Nine balls up a lane into the rings: alone, at one keyboard, or online.</p>
       <p><a class="rev" href="/ringroll#play">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
     <div class="att" hidden>
-      <div class="screen"><img class="pic" src="/media/round/round.png" alt="The round&#39;s five title cards in turn, each game playing itself behind its name: a spark running along a fuse, sand pouring past pegs into bins, a safe&#39;s dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, and a lantern&#39;s beam turning off mirrors onto lamps." width="660" height="336"><img class="pic moving" src="/media/round/round.gif" alt="" width="660" height="336" loading="lazy"></div>
       <img class="name" src="/media/round/name.svg" alt="round(6)" width="480" height="80">
       <p class="dim">Three small games a day, dealt from five, the same for everyone, and one score to share.</p>
       <p><a class="rev" href="/round#play">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
     <div class="att" hidden>
-      <div class="screen"><img class="pic" src="/media/rustwake/rustwake.png" alt="rustwake playing itself: the overseer in Control fires three bolts at your gun." width="660" height="336"><img class="pic moving" src="/media/rustwake/rustwake.gif" alt="" width="660" height="336" loading="lazy"></div>
       <img class="name" src="/media/rustwake/name.svg" alt="rustwake(6)" width="660" height="80">
       <p class="dim">Clear the rogue machines out of a dark plant.</p>
       <p><a class="rev" href="/rustwake#play">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
     <div class="att" hidden>
-      <div class="screen"><img class="pic" src="/media/typebar/typebar.png" alt="typebar playing itself on its title card: typebars swing up and ink a passage on a cream sheet as the carriage slides along, two cross in red at a wrong key, and the carriage returns at the line&#39;s end." width="660" height="336"><img class="pic moving" src="/media/typebar/typebar.gif" alt="" width="660" height="336" loading="lazy"></div>
       <img class="name" src="/media/typebar/name.svg" alt="typebar(6)" width="600" height="80">
       <p class="dim">The day&#39;s passage, a minute on the keys: alone, or racing a friend online.</p>
       <p><a class="rev" href="/typebar#play">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
-    <label for="hold" class="hold">pause</label>
+    <p class="hint dim">8 games. Up and down to choose, return to play.<span class="cursor blink"></span></p>
   </div>
   <div class="homecol">
     <section>
