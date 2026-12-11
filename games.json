@@ -20,9 +20,7 @@
   {
     "name": "merryround",
     "players": "2p net",
-    "blurb": "Small games, and a round of three each day.",
-    "about": "One program of small games. The round deals three of its smallest each day, and the others stand alone.",
-    "recording": "A small carousel turns to each of its games, and each one's title card plays a few seconds of it: a spark running along a fuse, sand pouring into bins, a safe's dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, a lantern's beam turning off mirrors onto lamps, a ball rolling up a lane into a ring, shells arcing over hills at night, a typewriter typing a passage, a golf ball rolling through a gap in a wall, up a night green toward a flag, and words climbing a ladder one letter a rung."
+    "blurb": "Small games, and a round of three each day."
   },
   {
     "name": "round",

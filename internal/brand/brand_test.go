@@ -56,7 +56,8 @@ func files(t *testing.T) []drawn {
 		{path: "site/icon-512.png", pic: MarkPNG(512)},
 		{path: "site/card.png", pic: Card()},
 	}
-	for _, g := range list(t) {
+	// A program that holds games has no page, so its name is not drawn: its games' are.
+	for _, g := range games.Rows(list(t)) {
 		out = append(out, drawn{path: "site/media/" + g.Name + "/name.svg", text: Name(g.Name + "(6)")})
 	}
 	for _, tool := range games.Tools {

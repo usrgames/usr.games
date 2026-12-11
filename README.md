@@ -38,7 +38,7 @@ make lint    # staticcheck, pinned; it needs the network the first time
 
 To add a game, once its first release with a recording is out: add its entry to `games.json`, with a `recording` that says what the recording shows for anyone who cannot see it, pin the release with `scripts/pin.sh NAME VERSION`, run `make site`, and commit what it wrote. A game is listed only once its recording is pinned, since its screens show nothing else.
 
-A program that holds several games has an entry with its `players`, a `blurb`, an `about` and a `recording`, and each of its games an entry of its own that names it as its `program`. Its release carries a recording for each game, `ROW.gif` and `ROW.png`, which `scripts/pin.sh` takes beside the program's. Each game's page plays the program's build opened at that game, and the program's own page shows its recording, lists its games and plays nothing.
+A program that holds several games has an entry with its `players` and a `blurb`, which `tty1`'s list gives, and each of its games an entry of its own that names it as its `program`. Its release carries a recording for each game, `ROW.gif` and `ROW.png`, which `scripts/pin.sh` takes; the program's own recording is not taken. Each game's page plays the program's build opened at that game. The program has no page and is no row, since to a player each of its games is a game of its own.
 
 After a release of a game or of `tty1`, pin it, so that the site shows the manual page the release ships, and a game's recording and its build for a web page:
 

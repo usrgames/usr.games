@@ -180,8 +180,9 @@ func TestThePinScript(t *testing.T) {
 }
 
 // A program that holds several games ships a recording of each beside its own, in the manifest
-// the studio signs. No release of the studio's has one yet, so the release here is made up and
-// signed with a key made for the test, which the trial trusts in place of the studio's root.
+// the studio signs. The site takes each game's, for its screens, and not the program's own, since
+// the program is no row and has no screen. The release here is made up and signed with a key made
+// for the test, which the trial trusts in place of the studio's root.
 func TestThePinScriptTakesTheRecordingOfEachGameAProgramHolds(t *testing.T) {
 	const version = "v0.2.0"
 	list := `[{"name": "rustwake"}, {"name": "merryround"}, {"name": "round", "program": "merryround"}, {"name": "ringroll", "program": "merryround"}]`
@@ -199,7 +200,7 @@ func TestThePinScriptTakesTheRecordingOfEachGameAProgramHolds(t *testing.T) {
 		return p
 	}
 
-	t.Run("it pins each game's recording beside the program's, in the game's folder", func(t *testing.T) {
+	t.Run("it pins each game's recording in the game's folder, and not the program's own", func(t *testing.T) {
 		p := trial(t, `{"merryround": {"files": {"merryround.6.html": "`+strings.Repeat("a", 64)+`", "fuse.gif": "`+strings.Repeat("b", 64)+`", "fuse.png": "`+strings.Repeat("c", 64)+`"}, "version": "v0.1.0"}}`+"\n")
 		for path, text := range map[string]string{
 			"man/merryround.6.html": "older", "site/media/fuse/fuse.gif": "an older game's recording", "site/media/fuse/fuse.png": "its still",
@@ -211,7 +212,7 @@ func TestThePinScriptTakesTheRecordingOfEachGameAProgramHolds(t *testing.T) {
 		p.signed("merryround", version, files)
 		p.pinned("merryround", version)
 		want := map[string]string{"site/media/round/name.svg": "the name"}
-		for _, f := range []string{"merryround.6.html", "merryround.gif", "merryround.png", "round.gif", "round.png", "ringroll.gif", "ringroll.png", "merryround.wasm.gz", "wasm_exec.js"} {
+		for _, f := range []string{"merryround.6.html", "round.gif", "round.png", "ringroll.gif", "ringroll.png", "merryround.wasm.gz", "wasm_exec.js"} {
 			want[games.Path("merryround", version, f)] = files[f]
 		}
 		if got := p.files(); !maps.Equal(got, want) {
@@ -223,8 +224,8 @@ func TestThePinScriptTakesTheRecordingOfEachGameAProgramHolds(t *testing.T) {
 			}
 		}
 		pins := p.lock()
-		if len(pins) != 1 || pins["merryround"].Version != version || len(pins["merryround"].Files) != 9 {
-			t.Errorf("wanted games.lock.json to name merryround's nine files at %s, got %v", version, pins)
+		if len(pins) != 1 || pins["merryround"].Version != version || len(pins["merryround"].Files) != 7 {
+			t.Errorf("wanted games.lock.json to name merryround's seven files at %s, got %v", version, pins)
 		}
 		for f, sum := range pins["merryround"].Files {
 			if got := sha256.Sum256([]byte(files[f])); hex.EncodeToString(got[:]) != sum {
