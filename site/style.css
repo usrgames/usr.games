@@ -59,7 +59,7 @@ img { display: block; max-width: 100%; height: auto; }
    and Play on it. The width sets the columns: three at most, one on a phone. */
 .floor { margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
 .floor > label.hold { align-self: flex-end; }
-.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 22px; }
 .cell { position: relative; transition: transform .18s, box-shadow .18s; }
 .row { display: block; padding: 6px; text-decoration: none; }
 .row .screen { display: block; }
