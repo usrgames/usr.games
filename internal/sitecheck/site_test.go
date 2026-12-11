@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"html"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -740,37 +741,62 @@ func TestEveryPageNamesTheFeed(t *testing.T) {
 	}
 }
 
-// The front page lists every game once, in a row and on a screen, and the line under the
-// listing counts them, so the line under the sign never has to. A program that holds several
-// games is not a row: its games are.
-func TestTheListingHoldsEveryGameAndCountsThem(t *testing.T) {
-	index, gs := read(t, "site", "index.html"), games.Rows(list(t))
-	if got := strings.Count(index, `<a class="row"`); got != len(gs) {
-		t.Errorf("wanted %d rows in the listing, got %d", len(gs), got)
+// The line under the wall, after the count of games: Kyro's words, in pages.tmpl.
+const wallLine = "Arrows to choose, return to play."
+
+// The front page is a wall of screens, as tty1's floor is: every game once, A to Z, each a link to
+// its page that names the game and how many play before the still of its recording, whose
+// description is the still's. Every game's words, its blurb, Play to the same page and "or press
+// return", are in the page, so that without the script they are there to be shown. One screen is
+// faced as the page comes, the first: its recording plays and its words show, and every other's
+// recording and words are hidden until floor.js faces it. The line under the wall counts the
+// games, so the line under the sign never has to. A program that holds several games is not a
+// screen: its games are.
+func TestTheWallHoldsEveryGameAndCountsThem(t *testing.T) {
+	index, gs := read(t, "site", "index.html"), games.ByName(games.Rows(list(t)))
+	if got := strings.Count(index, `<div class="cell">`); got != len(gs) {
+		t.Errorf("wanted %d screens on the wall, got %d", len(gs), got)
 	}
 	if got := strings.Count(index, `<div class="att"`); got != len(gs) {
-		t.Errorf("wanted %d screens beside the listing, got %d", len(gs), got)
+		t.Errorf("wanted the words of %d games, got %d", len(gs), got)
 	}
-	if got := strings.Count(index, `<div class="att" hidden>`); got != len(gs)-1 {
-		t.Errorf("wanted every screen but the first hidden until its row is chosen, got %d hidden", got)
+	last := -1
+	for i, g := range gs {
+		name, hidden := regexp.QuoteMeta(g.Name), map[bool]string{true: "", false: " hidden"}[i == 0]
+		link := `href="/` + name + `(?:#play)?"`
+		screen := regexp.MustCompile(`<div class="cell"><a class="row" ` + link + `><span class="cap"><span>` + name + `\(6\)</span><span>` + regexp.QuoteMeta(g.Players) + `</span></span>` +
+			`<span class="screen"><img class="pic" src="/media/` + name + `/` + name + `\.png" alt="` + regexp.QuoteMeta(html.EscapeString(g.Recording)) + `" width="660" height="336">` +
+			`<img class="pic moving" src="/media/` + name + `/` + name + `\.gif" alt="" width="660" height="336" loading="lazy"` + hidden + `></span></a></div>`)
+		at := screen.FindStringIndex(index)
+		if at == nil {
+			t.Errorf("wanted a screen for %s: a link to its page with its name first, then how many play, then its still described as its recording is, and its recording %s", g.Name, map[bool]string{true: "playing", false: "hidden"}[i == 0])
+			continue
+		}
+		if at[0] < last {
+			t.Errorf("wanted the screens from A to Z, found %s out of place", g.Name)
+		}
+		last = at[0]
+		words := regexp.MustCompile(`<div class="att"` + hidden + `>\s*<img class="name" src="/media/` + name + `/name\.svg" alt="` + name + `\(6\)" width="\d+" height="80">\s*` +
+			`<p class="dim">` + regexp.QuoteMeta(html.EscapeString(g.Blurb)) + `</p>\s*<p><a class="rev" ` + link + `>&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>\s*</div>`)
+		if !words.MatchString(index) {
+			t.Errorf("wanted %s's words in the page, %s: its name, its blurb, Play to its page and \"or press return\"", g.Name, map[bool]string{true: "shown", false: "hidden"}[i == 0])
+		}
+		if links := regexp.MustCompile(link).FindAllString(index, -1); len(links) != 2 || links[0] != links[1] {
+			t.Errorf("wanted %s's screen and its Play to lead to the same page, got %q", g.Name, links)
+		}
+	}
+	if got := strings.Count(index, `class="pic moving"`) - strings.Count(index, `loading="lazy" hidden>`); got != 1 {
+		t.Errorf("wanted one recording playing as the page comes, the faced screen's, got %d", got)
+	}
+	if got := strings.Count(index, `<div class="att">`); got != 1 {
+		t.Errorf("wanted one game's words shown as the page comes, the faced screen's, got %d", got)
 	}
 	want := fmt.Sprintf("%d games.", len(gs))
 	if len(gs) == 1 {
 		want = "1 game."
 	}
-	if !strings.Contains(index, want+" Arrows to choose, return to play.") {
-		t.Errorf("wanted the line under the listing to say %q", want)
-	}
-	last := -1
-	for _, g := range games.ByName(gs) {
-		i := strings.Index(index, `<a class="row" href="/`+g.Name)
-		if i < 0 {
-			t.Errorf("wanted a row for %s", g.Name)
-		}
-		if i < last {
-			t.Errorf("wanted the rows from A to Z, found %s out of place", g.Name)
-		}
-		last = i
+	if !strings.Contains(index, `<p class="hint dim">`+want+" "+wallLine) {
+		t.Errorf("wanted the line under the wall to say %q", want+" "+wallLine)
 	}
 }
 

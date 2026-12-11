@@ -1,0 +1,195 @@
+package sitecheck
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+)
+
+// wall opens the front page in a headless Chrome, with the page's focus as a window in front has
+// it, and waits until floor.js has made the wall the menu and the letters have loaded. It asks only
+// what the page can answer at once, never a promise that a navigation would cut short.
+func wall(t *testing.T) tab {
+	t.Helper()
+	url, _ := served(t)
+	p := open(t, url+"/")
+	p.call("Emulation.setFocusEmulationEnabled", map[string]any{"enabled": true}, &struct{}{})
+	for end := time.Now().Add(time.Minute); ; time.Sleep(100 * time.Millisecond) {
+		if p.evaluate(`String(location.pathname === "/" && document.readyState === "complete" && document.fonts.status === "loaded" && !!document.querySelector(".floor.tile"))`) == "true" {
+			return p
+		}
+		if time.Now().After(end) {
+			t.Fatal("the front page: wanted it loaded, with the wall as its menu, within a minute")
+		}
+	}
+}
+
+// size sets the window's size in CSS pixels, and waits until the page has it.
+func (p tab) size(t *testing.T, width, height int) {
+	t.Helper()
+	p.call("Emulation.setDeviceMetricsOverride", map[string]any{"width": width, "height": height, "deviceScaleFactor": 1, "mobile": false}, &struct{}{})
+	want := fmt.Sprintf("%d by %d", width, height)
+	for end := time.Now().Add(10 * time.Second); p.evaluate(`innerWidth + " by " + innerHeight`) != want; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("wanted the window %s pixels", want)
+		}
+	}
+}
+
+// state is which screen is lit and which holds the keyboard's focus, by their place on the wall,
+// -1 for none.
+type state struct{ Lit, Focus int }
+
+func (p tab) state(t *testing.T) state {
+	t.Helper()
+	var s state
+	if err := json.Unmarshal([]byte(p.evaluate(`JSON.stringify((cells => ({lit: cells.findIndex(c => c.classList.contains("on")), focus: cells.findIndex(c => c.contains(document.activeElement))}))([...document.querySelectorAll(".wall .cell")]))`)), &s); err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+// point moves the pointer to x, y in the window.
+func (p tab) point(x, y float64) {
+	p.call("Input.dispatchMouseEvent", map[string]any{"type": "mouseMoved", "x": x, "y": y}, &struct{}{})
+}
+
+// press presses a key and lets it go.
+func (p tab) press(key string, code int) {
+	for _, kind := range []string{"rawKeyDown", "keyUp"} {
+		p.call("Input.dispatchKeyEvent", map[string]any{"type": kind, "key": key, "code": key, "windowsVirtualKeyCode": code}, &struct{}{})
+	}
+}
+
+// facedWords faces each screen of the wall's last row in turn and puts each game's blurb in its
+// words, the motion of each change run to its end. It gives every way the words then fail: their
+// box reaching the line under the wall or the install lines, or their Play and "or press return"
+// not shown.
+const facedWords = `JSON.stringify((() => {
+  const cells = [...document.querySelectorAll(".wall .cell")];
+  const blurbs = [...new Set([...document.querySelectorAll(".att p.dim")].map((p) => p.textContent))];
+  const lastTop = Math.max(...cells.map((c) => c.offsetTop));
+  const hint = document.querySelector(".hint"), home = document.querySelector(".homecol");
+  const fails = [];
+  for (const cell of cells.filter((c) => c.offsetTop === lastTop)) {
+    const name = cell.querySelector(".cap").firstElementChild.textContent;
+    cell.querySelector(".row").focus({ preventScroll: true });
+    const words = cell.querySelector(".att:not([hidden])");
+    if (!cell.classList.contains("on") || !words) { fails.push(name + ": not faced, or its words not on it"); continue; }
+    const blurb = words.querySelector("p.dim"), was = blurb.textContent;
+    for (const b of blurbs) {
+      blurb.textContent = b;
+      document.getAnimations().forEach((a) => a.finish());
+      const box = words.getBoundingClientRect(), line = hint.getBoundingClientRect().top, lines = home.getBoundingClientRect().top;
+      if (box.bottom > Math.min(line, lines)) fails.push(name + " with the blurb " + JSON.stringify(b) + ": its words end at " + Math.round(box.bottom) + ", the line under the wall starts at " + Math.round(line) + " and the install lines at " + Math.round(lines));
+      for (const shown of [words.querySelector("a.rev"), words.querySelector(".blink")]) {
+        const r = shown.getBoundingClientRect(), s = getComputedStyle(shown);
+        if (!r.width || s.visibility !== "visible" || s.opacity !== "1") fails.push(name + ": " + JSON.stringify(shown.textContent.trim()) + " not shown on its words");
+      }
+    }
+    blurb.textContent = was;
+  }
+  return fails;
+})())`
+
+// The front page's wall, in a headless Chrome. Each game's words hang from its screen when it is
+// faced, over the row below, so no row moves: under the last row the wall keeps room for them, and
+// at every width a window may have, from a phone's to a wide desktop's, they have to end above the
+// line under the wall with every game's blurb, the longest included, and show their Play and "or
+// press return". The keyboard's focus is always on the lit screen, whether the keys or the pointer
+// faced it. The pointer on the words keeps the face, and on the part of the screen below that they
+// leave in view faces that screen. Asked for less motion, the faced screen is lit without growing.
+// It skips itself where there is no Chrome; CI runs it by name and fails it if it skipped.
+func TestTheWallInABrowser(t *testing.T) {
+	p := wall(t)
+
+	t.Run("the faced words end above the line under the wall at every width", func(t *testing.T) {
+		widths := []int{819, 820, 821}
+		for w := 320; w <= 1920; w += 10 {
+			widths = append(widths, w)
+		}
+		for _, w := range widths {
+			p.size(t, w, 800)
+			var fails []string
+			if err := json.Unmarshal([]byte(p.evaluate(facedWords)), &fails); err != nil {
+				t.Fatal(err)
+			}
+			for _, f := range fails {
+				t.Errorf("%d px wide: %s", w, f)
+			}
+		}
+	})
+
+	t.Run("the screen with focus is the one lit", func(t *testing.T) {
+		p.size(t, 1280, 800)
+		// The first screen faced, and nothing focused.
+		p.evaluate(`document.querySelector(".wall .row").focus(), document.activeElement.blur(), scrollTo(0, 0), ""`)
+		p.press("ArrowRight", 39)
+		if got := p.state(t); got != (state{1, 1}) {
+			t.Errorf("after the right arrow, wanted the second screen lit and focused, got %+v", got)
+		}
+		p.press("ArrowDown", 40)
+		if got := p.state(t); got != (state{3, 3}) {
+			t.Errorf("after the down arrow, two columns wide, wanted the fourth screen lit and focused, got %+v", got)
+		}
+		var at [2]float64
+		if err := json.Unmarshal([]byte(p.evaluate(`JSON.stringify((s => (s.scrollIntoView({block: "center"}), (r => [r.x + r.width / 2, r.y + r.height / 2])(s.getBoundingClientRect())))(document.querySelectorAll(".wall .screen")[0]))`)), &at); err != nil {
+			t.Fatal(err)
+		}
+		p.point(at[0], at[1])
+		if got := p.state(t); got != (state{0, 0}) {
+			t.Errorf("after the pointer moved onto the first screen, wanted it lit and the focus with it, got %+v", got)
+		}
+	})
+
+	t.Run("the pointer faces a screen by the part the words leave in view", func(t *testing.T) {
+		p.size(t, 1280, 800)
+		p.evaluate(`document.activeElement.blur(), ""`)
+		// The first screen faced, with the screen below it in view, and where its words end.
+		var g struct{ X, First, Words, Top, Bottom float64 }
+		if err := json.Unmarshal([]byte(p.evaluate(`JSON.stringify((cells => {
+		  scrollTo(0, cells[0].getBoundingClientRect().top + scrollY - 40);
+		  const a = cells[0].querySelector(".screen").getBoundingClientRect(), b = cells[2].querySelector(".screen").getBoundingClientRect();
+		  return {x: b.x + b.width / 2, first: a.y + a.height / 2, top: b.top, bottom: b.bottom};
+		})([...document.querySelectorAll(".wall .cell")]))`)), &g); err != nil {
+			t.Fatal(err)
+		}
+		p.point(g.X-1, g.First)
+		if err := json.Unmarshal([]byte(p.evaluate(`JSON.stringify({words: document.querySelector(".cell.on .att").getBoundingClientRect().bottom})`)), &g); err != nil {
+			t.Fatal(err)
+		}
+		if g.Words-10 <= g.Top || g.Words >= g.Bottom-20 {
+			t.Fatalf("wanted the first screen's words over the top of the screen below and part of it left in view, got the words to %g and that screen from %g to %g", g.Words, g.Top, g.Bottom)
+		}
+		p.point(g.X, g.Words-10)
+		if got := p.state(t).Lit; got != 0 {
+			t.Errorf("with the pointer on the first screen's words, over the screen below, wanted the first still lit, got %d", got)
+		}
+		p.point(g.X, (g.Words+g.Bottom)/2)
+		if got := p.state(t).Lit; got != 2 {
+			t.Errorf("with the pointer on the screen below, under the words, wanted it lit, got %d", got)
+		}
+	})
+
+	t.Run("asked for less motion, the faced screen does not grow", func(t *testing.T) {
+		p.size(t, 1280, 800)
+		scale := `getComputedStyle(document.querySelector(".cell.on")).transform`
+		if got := p.evaluate(scale); got == "none" {
+			t.Fatalf("wanted the faced screen a little larger, to know the test can see it, got transform %s", got)
+		}
+		p.call("Emulation.setEmulatedMedia", map[string]any{"features": []map[string]string{{"name": "prefers-reduced-motion", "value": "reduce"}}}, &struct{}{})
+		defer p.call("Emulation.setEmulatedMedia", map[string]any{"features": []map[string]string{}}, &struct{}{})
+		if got := p.evaluate(scale); got != "none" {
+			t.Errorf("asked for less motion, wanted the faced screen its own size, got transform %s", got)
+		}
+		if got := p.evaluate(`String([...document.querySelectorAll(".moving")].every(m => getComputedStyle(m).display === "none"))`); got != "true" {
+			t.Error("asked for less motion, wanted no recording shown")
+		}
+	})
+
+	if log := p.stop(); strings.Contains(log, "Uncaught") {
+		t.Errorf("wanted no error from the page's script, got %s", log)
+	}
+}

@@ -34,14 +34,15 @@ jobs:
       - name: go.mod is tidy
         run: go mod tidy -diff
       - run: make check
-      # A page that plays, in Chrome, under its policy, and Play offered where its game fits. The
-      # tests skip themselves where there is no Chrome, so here they are run by name and have to
-      # have passed.
-      - name: a page that plays breaks no policy, and fits where it is offered
+      # A page that plays, in Chrome, under its policy, and Play offered where its game fits; and
+      # the front page's wall at every width, by keys and by pointer. The tests skip themselves
+      # where there is no Chrome, so here they are run by name and have to have passed.
+      - name: a page that plays breaks no policy and fits where it is offered, and the wall works
         run: |
-          go test ./internal/sitecheck -run '^(TestAPageThatPlaysBreaksNoPolicy|TestPlayIsOfferedWhereTheGameFits)$' -count=1 -v | tee chrome.txt
+          go test ./internal/sitecheck -run '^(TestAPageThatPlaysBreaksNoPolicy|TestPlayIsOfferedWhereTheGameFits|TestTheWallInABrowser)$' -count=1 -v | tee chrome.txt
           grep -- '--- PASS: TestAPageThatPlaysBreaksNoPolicy ' chrome.txt
           grep -- '--- PASS: TestPlayIsOfferedWhereTheGameFits ' chrome.txt
+          grep -- '--- PASS: TestTheWallInABrowser ' chrome.txt
       # make check skips shellcheck where there is none. Here it has to have run.
       - name: the installer and the scripts are clean by shellcheck
         run: |
