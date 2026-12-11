@@ -73,8 +73,11 @@ img { display: block; max-width: 100%; height: auto; }
 .cell.on .row:focus-visible { outline: none; }
 /* floor.js marks the floor .tile and moves the faced screen's words onto it. They hang from it,
    over the row below, so no row moves. They close its ring: the same sides, no top, and a glass
-   that hides the ring's bottom edge. The wall keeps room under it for the last row's words.
-   Without the script the first game's words stay under the wall. */
+   that hides the ring's bottom edge. The wall keeps room under it for the last row's words:
+   measured, the longest blurb's end 159 px under the wall where they are narrowest, in two columns
+   about 940 to 1050 px wide, and their glow 28 px further, against 204 px to the line under the
+   wall; TestTheWallInABrowser holds them above it at every width. Without the script the first
+   game's words stay under the wall. */
 .tile .wall { margin-bottom: 170px; }
 .tile .cell .att { position: absolute; top: calc(100% - 3px); left: -2px; right: -2px; gap: 8px; padding: 7px 14px 14px; border-top: 0; background: var(--glass); box-shadow: 0 16px 22px -10px #45ff8688; }
 .tile .cell .att .name { display: none; }
