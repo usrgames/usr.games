@@ -22,8 +22,10 @@ body {
   background: radial-gradient(120% 600px at 50% 240px, #07180d 0%, var(--glass) 80%) no-repeat var(--glass);
 }
 /* The glass and its scan lines over the whole screen, a game playing included. They sit above
-   the page and take no clicks. The shadow fills the window's corners outside the curve. */
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; border-radius: 32px; box-shadow: 0 0 0 32px #000; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
+   the page and take no clicks. Its corners are square: the radius stays, at 0px, and so does the
+   shadow that blacked out a curve's corners, now wholly outside the window, since the corners'
+   test reads both. */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; border-radius: 0px; box-shadow: 0 0 0 32px #000; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
 
 p, h1, h2, dl, dd { margin: 0; }
 h1, h2 { font: inherit; }
@@ -59,7 +61,7 @@ img { display: block; max-width: 100%; height: auto; }
 .floor { margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
 .floor > label.hold { align-self: flex-end; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
-.row { display: block; padding: 6px; border-radius: 16px; text-decoration: none; transition: transform .18s, box-shadow .18s; }
+.row { display: block; padding: 6px; text-decoration: none; transition: transform .18s, box-shadow .18s; }
 .row .screen { display: block; }
 .row .pic { filter: grayscale(1) sepia(1) hue-rotate(90deg) saturate(2.6) brightness(.55); transition: filter .18s; }
 .row .cap { display: flex; justify-content: space-between; gap: 1ch; margin-top: 6px; padding: 0 6px; color: var(--dim); }
@@ -75,12 +77,11 @@ img { display: block; max-width: 100%; height: auto; }
 .note { margin-top: 8px; }
 
 /* An attract screen. A display rule would undo the hidden attribute, so it is restated. */
-.att { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border: 2px solid var(--p); border-radius: 18px; box-shadow: 0 0 12px #45ff8655, inset 0 0 22px #45ff8622; }
+.att { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border: 2px solid var(--p); box-shadow: 0 0 12px #45ff8655, inset 0 0 22px #45ff8622; }
 .att[hidden] { display: none; }
 .att .pic { width: 100%; }
 .att .name { height: 26px; width: auto; align-self: flex-start; }
-/* Its screen is a small tube of the same glass. */
-.pic, .screen::after { border-radius: 12px; }
+/* Its screen is a small tube of the same glass, square-cornered. */
 .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--shine), var(--falloff); }
 
 /* A game's recording plays over its still, which shows while the recording loads and in its
@@ -159,12 +160,12 @@ h2 a { text-decoration-thickness: 1px; }
 .foot .ls + p { margin-top: 12px; }
 
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } .row, .row .pic { transition: none; } }
-/* Anyone who asks for more contrast gets the glass's rounded corners and scan lines alone. */
+/* Anyone who asks for more contrast gets the glass's scan lines alone. */
 @media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }
 /* On paper the glass would repeat on every sheet and black out the words at each break. */
 @media print { body::after, .screen::after { display: none; } }
 @media (max-width: 820px) {
-  body::after { border-radius: 18px; }
+  body::after { border-radius: 0px; }
   .page { grid-template-columns: minmax(0, 1fr); }
   /* On a phone nothing is faced by a pointer, so the words stay where they fall. */
   .faced { position: static; }
