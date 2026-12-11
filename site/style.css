@@ -22,8 +22,8 @@ body {
   background: radial-gradient(120% 600px at 50% 240px, #07180d 0%, var(--glass) 80%) no-repeat var(--glass);
 }
 /* The glass and its scan lines over the whole screen, a game playing included. They sit above
-   the page and take no clicks. The shadow fills the window's corners outside the curve. */
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; border-radius: 32px; box-shadow: 0 0 0 32px #000; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
+   the page and take no clicks. Its corners are square, as every corner is. */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
 
 p, h1, h2, dl, dd { margin: 0; }
 h1, h2 { font: inherit; }
@@ -52,26 +52,51 @@ img { display: block; max-width: 100%; height: auto; }
 .mast .sign.big img { height: clamp(34px, 5.2vw, 60px); }
 .pitch { margin-top: 14px; font-size: 30px; line-height: 1.1; }
 
-/* The front page: the listing is the menu, and one screen beside it shows the game you are on.
-   The screen stays in view while a long listing scrolls past it. */
-.floor { margin-top: 34px; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-areas: "list screen" "home screen"; gap: 34px clamp(20px, 3.4vw, 44px); align-items: start; }
-.list { grid-area: list; }
-.preview { grid-area: screen; position: sticky; top: 16px; }
-.cmd { margin-bottom: 4px; }
-.row { display: grid; grid-template-columns: 11ch 5ch 6ch 7ch minmax(0, 1fr); gap: 0 1ch; padding: 2px 8px; text-decoration: none; }
-.row:hover, .row:focus-visible, .row.on { background: var(--p); color: var(--glass); text-shadow: none; box-shadow: 0 0 12px #45ff8688; }
+/* The front page is a wall of screens, as tty1's floor is: every game a small screen showing its
+   still in its own colours, and the one you face playing, lit and a little larger, with its blurb
+   and Play on it. The width sets the columns, each at least 420 px: two at most, since the page
+   is at most 1096 px wide inside, and one below about 940 px. */
+.floor { margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
+.floor > label.hold { align-self: flex-end; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 22px; }
+.cell { position: relative; transition: transform .18s, box-shadow .18s; }
+/* A screen's link names its game first, so a screen reader says the name before the recording's
+   long description: the name bar comes first in the page and is drawn under the screen. */
+.row { display: flex; flex-direction: column; padding: 6px; text-decoration: none; }
+.row .screen { order: -1; }
+.row .cap { display: flex; justify-content: space-between; gap: 1ch; margin-top: 6px; padding: 0 6px; color: var(--dim); }
+.cell.on { z-index: 2; transform: scale(1.04); box-shadow: 0 0 0 2px var(--p), 0 0 22px #45ff8688; }
+.cell.on .pic { filter: drop-shadow(0 0 5px #45ff86aa); }
+.cell.on .cap, .row:focus-visible .cap { background: var(--p); color: var(--glass); text-shadow: none; }
+/* Keys face what they focus, and focus follows the face, so on the lit screen its ring and the
+   reversed name mark focus; a dashed ring as well would cut it from its words. A screen focused
+   and not lit, as without the script, keeps the page's dashed ring. */
+.cell.on .row:focus-visible { outline: none; }
+/* Forced colours drop the lit screen's ring and reversed name, so there it keeps the dashed one. */
+@media (forced-colors: active) { .cell.on .row:focus-visible { outline: 2px dashed var(--hot); } }
+/* floor.js marks the floor .tile and moves the faced screen's words onto it. They hang from it,
+   over the row below, so no row moves. They close its ring: the same sides, no top, and a glass
+   that hides the ring's bottom edge. The wall keeps room under it for the last row's words:
+   measured, the longest blurb's end 159 px under the wall where they are narrowest, in two columns
+   about 940 to 1050 px wide, and their glow 28 px further, against 204 px to the line under the
+   wall; TestTheWallInABrowser holds them above it at every width. Without the script the first
+   game's words stay under the wall. */
+.tile .wall { margin-bottom: 170px; }
+.tile .cell .att { position: absolute; top: calc(100% - 3px); left: -2px; right: -2px; gap: 8px; padding: 7px 14px 14px; border-top: 0; background: var(--glass); box-shadow: 0 16px 22px -10px #45ff8688; }
+.tile .cell .att .name { display: none; }
+.faced { padding-top: 10px; }
 .hint { margin-top: 10px; }
-.homecol { grid-area: home; display: flex; flex-direction: column; gap: 22px; }
+.homecol { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 22px clamp(20px, 3.4vw, 44px); }
+.homecol section { flex: 1 1 320px; }
 .note { margin-top: 8px; }
 
 /* An attract screen. A display rule would undo the hidden attribute, so it is restated. */
-.att { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border: 2px solid var(--p); border-radius: 18px; box-shadow: 0 0 12px #45ff8655, inset 0 0 22px #45ff8622; }
+.att { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border: 2px solid var(--p); box-shadow: 0 0 12px #45ff8655, inset 0 0 22px #45ff8622; }
 .att[hidden] { display: none; }
 .att .pic { width: 100%; }
 .att .name { height: 26px; width: auto; align-self: flex-start; }
-/* Its screen is a small tube of the same glass. */
-.att .pic, .att .screen::after { border-radius: 12px; }
-.att .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--shine), var(--falloff); }
+/* Its screen is a small tube of the same glass, square-cornered. */
+.screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--shine), var(--falloff); }
 
 /* A game's recording plays over its still, which shows while the recording loads and in its
    place for anyone who asks for less motion or ticks pause. A hidden screen loads its
@@ -79,10 +104,11 @@ img { display: block; max-width: 100%; height: auto; }
    of reach, and its label draws it. */
 .screen { position: relative; }
 .screen .moving { position: absolute; inset: 0; }
+/* img's display: block would undo the hidden attribute, so it is restated. */
+.moving[hidden] { display: none; }
 .hold:checked ~ * .moving { display: none; }
 input.hold { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 label.hold { align-self: flex-start; cursor: pointer; color: var(--dim); }
-.preview > label.hold { display: inline-block; margin-top: 10px; }
 label.hold:hover { text-decoration: underline; }
 label.hold::before { content: "[ ] "; content: "[ ] " / ""; }
 .hold:checked ~ label.hold::before { content: "[x] "; content: "[x] " / ""; }
@@ -147,19 +173,18 @@ h2 a { text-decoration-thickness: 1px; }
 .foot .ls { display: flex; flex-wrap: wrap; gap: 0 3ch; }
 .foot .ls + p { margin-top: 12px; }
 
-@media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } }
-/* Anyone who asks for more contrast gets the glass's rounded corners and scan lines alone. */
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } .cell { transition: none; } .cell.on { transform: none; } }
+/* Anyone who asks for more contrast gets the glass's scan lines alone. */
 @media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }
 /* On paper the glass would repeat on every sheet and black out the words at each break. */
-@media print { body::after, .att .screen::after { display: none; } }
+@media print { body::after, .screen::after { display: none; } }
 @media (max-width: 820px) {
-  body::after { border-radius: 18px; }
-  .floor, .page { grid-template-columns: minmax(0, 1fr); }
-  /* On a phone the screen sits right under the listing it answers to. */
-  .floor { grid-template-areas: "list" "screen" "home"; }
-  .preview { position: static; }
-  .row { grid-template-columns: 7ch minmax(0, 1fr); }
-  .row .perm, .row .own, .row .grp { display: none; }
+  .page { grid-template-columns: minmax(0, 1fr); }
+  /* Here the faced screen's words sit under it, in its ring, so a face moves the rows below. A
+     tap faces nothing; only the keys and a mouse do. */
+  .cell.on { transform: none; }
+  .tile .wall { margin-bottom: 0; }
+  .tile .cell .att { position: static; border: 0; box-shadow: none; }
   .keys.wide { grid-template-columns: minmax(0, 1fr); }
   .keys.wide dd { margin-bottom: 8px; }
 }

@@ -30,11 +30,11 @@ One colour, and the four voices a terminal gives it.
 | Dim | `#2fd16a` | What can be read second: prompts, notes, captions. |
 | Reversed | glass on plain | What is yours, and what you can press. |
 
-A blink asks for a key: four blinks, then it holds still. A game's recording plays on its screen, over and over, and holds still for anyone who asks for less motion or ticks pause under it. Nothing else moves by itself.
+A blink asks for a key: four blinks, then it holds still. A game's recording plays on its screen, over and over, and holds still for anyone who asks for less motion or ticks pause. Nothing else moves by itself.
 
 Every voice is readable on the glass at 4.5 to 1 or better; a test holds that.
 
-The page sits behind the glass of one tube. Its corners are rounded, its edges fall off into the dark, and a soft highlight lies on the glass. The words stay flat and sharp: only the glass is drawn curved. An attract screen is a small tube of the same glass. A game plays flat inside the same tube, in its own colours. Nothing here moves by itself, and every voice still reads at 4.5 to 1 at the darkest edge a word can reach, the scan lines counted by their average; a test holds that.
+The page sits behind the glass of one tube. Its edges fall off into the dark, and a soft highlight lies on the glass. Its corners are square, as every corner the site draws is (a test holds that). The words stay flat and sharp: only the glass is drawn curved. An attract screen is a small tube of the same glass. A game plays flat inside the same tube, in its own colours. Nothing here moves by itself, and every voice still reads at 4.5 to 1 at the darkest edge a word can reach, the scan lines counted by their average; a test holds that.
 
 ## Type
 
@@ -52,11 +52,11 @@ Lines in use:
 
 ## How a game is shown
 
-- **A row of the listing.** The front page is `ls -l /usr/games`. Each game is a row; the row you are on is reversed. A column says how many can play: `1p`, `2p`, `2p net`.
-- **An attract screen.** Beside the listing, one screen shows the game you are on: its recording, its name, what it is, and an invitation to play.
+- **A screen on the wall.** The front page is a wall of screens, as `tty1`'s floor is. Every game is a screen, A to Z, showing the still of its recording in its own colours, with no tint over it; under it, its name and how many can play: `1p`, `2p`, `2p net`. The window's width sets the columns: two on a laptop's window, one below about 940 px.
+- **The faced screen.** The screen you face, with the arrows or a mouse, is lit: a ring, a glow, its name reversed and its recording playing, and a little larger, except on a phone or for anyone who asks for less motion. Its words show what the game is, Play, and "or press return". Above phone width they hang from it over the row below, so no row moves; on a phone they sit under it and push the rows below down. The arrows walk the wall as tty1's floor does, stopping at its edges. Return or a click plays the faced screen, and a tap plays the screen tapped at once. The screen with the keyboard's focus is always the one lit, and where colours are forced it keeps a dashed ring. Without the script the first screen's recording plays, and its words show under the wall.
 - **Play.** On a game's page, Play runs the game itself in place of its screen, which widens to the whole page while it runs. The game keeps its own colours. Without a keyboard or room, a note says so and points home.
 
-The listing grows downward and nothing is redesigned. The line under it counts the games. From eight games up it gains three controls that rewrite the command (A to Z, newest first, only games against someone). The listing has reached eight, so they are due; they are not built yet.
+The wall grows downward and nothing is redesigned. The line under it counts the games. The three controls the listing was to gain from eight games up (A to Z, newest first, only games against someone) were never built, and went with the listing.
 
 ## Files
 
