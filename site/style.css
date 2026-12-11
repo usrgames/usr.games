@@ -59,15 +59,18 @@ img { display: block; max-width: 100%; height: auto; }
 .floor > label.hold { align-self: flex-end; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 22px; }
 .cell { position: relative; transition: transform .18s, box-shadow .18s; }
-.row { display: block; padding: 6px; text-decoration: none; }
-.row .screen { display: block; }
+/* A screen's link names its game first, so a screen reader says the name before the recording's
+   long description: the name bar comes first in the page and is drawn under the screen. */
+.row { display: flex; flex-direction: column; padding: 6px; text-decoration: none; }
+.row .screen { order: -1; }
 .row .cap { display: flex; justify-content: space-between; gap: 1ch; margin-top: 6px; padding: 0 6px; color: var(--dim); }
 .cell.on { z-index: 2; transform: scale(1.04); box-shadow: 0 0 0 2px var(--p), 0 0 22px #45ff8688; }
 .cell.on .pic { filter: drop-shadow(0 0 5px #45ff86aa); }
 .cell.on .cap, .row:focus-visible .cap { background: var(--p); color: var(--glass); text-shadow: none; }
-/* Keys face what they focus, so the lit ring and the reversed name mark it; a dashed ring as well
-   would cut the faced screen from its words. */
-.wall .row:focus-visible { outline: none; }
+/* Keys face what they focus, and focus follows the face, so on the lit screen its ring and the
+   reversed name mark focus; a dashed ring as well would cut it from its words. A screen focused
+   and not lit, as without the script, keeps the page's dashed ring. */
+.cell.on .row:focus-visible { outline: none; }
 /* floor.js marks the floor .tile and moves the faced screen's words onto it. They hang from it,
    over the row below, so no row moves. They close its ring: the same sides, no top, and a glass
    that hides the ring's bottom edge. The wall keeps room under it for the last row's words.
@@ -164,7 +167,7 @@ h2 a { text-decoration-thickness: 1px; }
 .foot .ls { display: flex; flex-wrap: wrap; gap: 0 3ch; }
 .foot .ls + p { margin-top: 12px; }
 
-@media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } .cell { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } .cell { transition: none; } .cell.on { transform: none; } }
 /* Anyone who asks for more contrast gets the glass's scan lines alone. */
 @media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }
 /* On paper the glass would repeat on every sheet and black out the words at each break. */

@@ -22,16 +22,21 @@
   };
 
   // A pointer faces the screen it moves onto. The wall scrolling under a still pointer does not:
-  // browsers send a move then, at the same place, which would fight the keys.
+  // browsers send a move then, at the same place, which would fight the keys. Words hanging over a
+  // screen are its neighbour's, not its link, so a pointer on them keeps the face; on the part of
+  // the screen they leave in view, it faces that screen. Where the keys were in the wall, they
+  // follow the face, so the screen with focus is always the one lit, and return plays it.
   let at = "";
   rows.forEach((row, i) => {
     row.addEventListener("mousemove", (e) => {
       const here = `${e.clientX},${e.clientY}`;
       if (here === at) return;
       at = here;
-      if (on !== i) pick(i);
+      if (on === i) return;
+      pick(i);
+      if (document.activeElement?.closest(".wall")) row.focus({ preventScroll: true });
     });
-    row.addEventListener("focus", () => pick(i));
+    row.addEventListener("focus", () => { if (on !== i) pick(i); });
   });
 
   // The columns are however many screens share the first one's line.
