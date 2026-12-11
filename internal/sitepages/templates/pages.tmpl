@@ -1,20 +1,18 @@
 {{define "index"}}{{template "head" .}}<main id="main">
 <p class="pitch hot">An arcade in your terminal. Free play.</p>
 <div class="floor">
-  <div class="list">
-    <p class="cmd"><span class="dim">$</span> ls -l /usr/games</p>
-{{range .Games}}    <a class="row" href="/{{.Name}}{{if index $.Play .Name}}#play{{end}}"><span class="perm" aria-hidden="true">-rwxr-xr-x</span><span class="own" aria-hidden="true">root</span><span class="grp" aria-hidden="true">games</span><span>{{.Players}}</span><span>{{.Name}}(6)</span></a>
-{{end}}    <p class="hint dim">{{.Count}} Up and down to choose, return to play.<span class="cursor blink"></span></p>
-  </div>
-  <div class="preview">
-    <input type="checkbox" id="hold" class="hold">
+  <input type="checkbox" id="hold" class="hold">
+  <label for="hold" class="hold">pause</label>
+  <div class="wall">
+{{range $i, $g := .Games}}    <a class="row" href="/{{$g.Name}}{{if index $.Play $g.Name}}#play{{end}}"><span class="screen"><img class="pic" src="/media/{{$g.Name}}/{{$g.Name}}.png" alt="{{$g.Recording}}" width="660" height="336"><img class="pic moving" src="/media/{{$g.Name}}/{{$g.Name}}.gif" alt="" width="660" height="336" loading="lazy"{{if $i}} hidden{{end}}></span><span class="cap"><span>{{$g.Name}}(6)</span><span>{{$g.Players}}</span></span></a>
+{{end}}  </div>
+  <div class="faced">
 {{range $i, $g := .Games}}    <div class="att"{{if $i}} hidden{{end}}>
-      {{template "screen" $g}}
       <img class="name" src="/media/{{$g.Name}}/name.svg" alt="{{$g.Name}}(6)" width="{{namew $g.Name 3}}" height="80">
       <p class="dim">{{$g.Blurb}}</p>
       <p><a class="rev" href="/{{$g.Name}}{{if index $.Play $g.Name}}#play{{end}}">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
-{{end}}    <label for="hold" class="hold">pause</label>
+{{end}}    <p class="hint dim">{{.Count}} Up and down to choose, return to play.<span class="cursor blink"></span></p>
   </div>
   <div class="homecol">
     <section>
