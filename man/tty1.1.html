@@ -31,7 +31,11 @@
 </section>
 <section class="Sh">
 <h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
-<p class="Pp"><b>tty1 ls</b>
+<p class="Pp"><b>tty1</b>
+  <br/>
+  <b>tty1</b> <i>name</i> [<i>argument</i> ...]
+  <br/>
+  <b>tty1 ls</b>
   <br/>
   <b>tty1 install</b> <i>name</i>
   <br/>
@@ -77,119 +81,139 @@
     current, and starts them. It keeps what it installs in one folder of its own
     and puts nothing on your <b>PATH</b>.</p>
 <dl class="Bl-tag">
-  <dt id="tty1"><a class="permalink" href="#tty1"><b>tty1 ls</b></a></dt>
+  <dt id="tty1"><a class="permalink" href="#tty1"><b>tty1</b></a></dt>
+  <dd>Alone, in a terminal, opens the floor: a wall of the games, the one you
+      face in its own colours and the rest in green, lit if started here today.
+      Arrows or <b>h</b>, <b>j</b>, <b>k</b>, <b>l</b> walk it, <b>Enter</b>
+      plays the game you face, bringing it home or up to date first, <b>+</b>
+      and <b>-</b> choose one to three columns, <b>?</b> shows the keys and
+      <b>q</b> quits. The game runs as a child of <b>tty1</b>, and the floor
+      opens again when it ends. Signed in, the wall also shows today's best of
+      each game, yours and your stamps. <b>Tab</b> and <b>Shift+Tab</b> step the
+      floor's pages, and <b>1</b> to <b>6</b> go to one: Games, the wall; Today,
+      your day on one sheet; Boards, today's best of each game beside its
+      picture; Card, this week's card; Prizes, the counter; and You, your
+      profile, your plan, the sound and signing out. <b>Esc</b> goes back a
+      step, and then to Games. A guest signs in on You, or with <b>S</b> from
+      any page, as <b>tty1 login</b> signs in. Off a terminal, <b>tty1</b> alone
+      prints its help.</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>On a terminal, <b>tty1</b> opens on its title and waits for <b>Enter</b>.
+      <b>Space</b> opens it too, and <b>Q</b> or <b>Esc</b> leaves. The floor
+      then comes up out of the dark: in full on a first run, after an update and
+      on the first launch of a day, counted in UTC, and in a short form
+      otherwise. Any key ends that and shows the floor. The You page sets it to
+      full, still, short or off. With <b>NO_COLOR</b> set it is still.</dd>
+  <dt></dt>
+  <dd>The title and the floor make their sounds. <b>M</b> turns them off, or on
+      again, from any page, as the Sound row on the You page does; in a field it
+      is typed. Over SSH, and on Linux with no sound server, there are
+    none.</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt><b>tty1 </b><i>name</i><b> [<i>argument</i> ...]</b></dt>
+  <dd>Starts a game by its name alone, as <b>tty1 run</b> does. A command's own
+      name, such as <b>ls</b>, is always the command, and never a game's.</dd>
+  <dt><b>tty1 ls</b></dt>
   <dd>Lists the games: how many play each, which are installed, and which have a
       newer release. A program that holds several games has a row for each of
       them. Signed in, a row also shows today's best of its game, yours, and
       your stamps, marks you earn once and keep: &#x25CF; for each you have and
       &#x25CB; for each still to earn, in the order played, par and ace. With no
       network it lists what is installed and says that it could not ask.</dd>
-  <dt id="tty1~2"><a class="permalink" href="#tty1~2"><b>tty1 install
-    </b><i>name</i></a></dt>
+  <dt><b>tty1 install </b><i>name</i></dt>
   <dd>Brings the newest release of a game home. A game that a program holds
       brings the program home, and <b>tty1</b> keeps beside it which of its
       games have rows, so that each starts by its name with no network. The
       release is checked first; see <b>HOW A RELEASE IS CHECKED</b>.</dd>
-  <dt id="tty1~3"><a class="permalink" href="#tty1~3"><b>tty1 update
-    </b>[<i>name</i>]</a></dt>
+  <dt><b>tty1 update </b>[<i>name</i>]</dt>
   <dd>Brings an installed game up to date. A game that a program holds brings
       the program up to date. With no name it does so for every installed game,
       and then for <b>tty1</b> itself, if a release built it. A <b>tty1</b>
       built with <b>go install</b> is updated the same way it was installed, and
       says so.</dd>
-  <dt id="tty1~4"><a class="permalink" href="#tty1~4"><b>tty1 run
-    </b><i>name</i><b> [<i>argument</i> ...]</b></a></dt>
-  <dd>Starts an installed game and hands it the rest of the line. A game that a
-      program holds starts the program, opened at that game: its name is handed
-      last, after the rest of the line. The game takes the place of <b>tty1</b>,
-      so it has the terminal to itself. Signed in, it first asks the arcade for
-      a token for playing, for 5 seconds at most, and gives it to the game;
-      without one, the game plays as a guest.</dd>
-  <dt id="tty1~5"><a class="permalink" href="#tty1~5"><b>tty1
-    doctor</b></a></dt>
+  <dt><b>tty1 run </b><i>name</i><b> [<i>argument</i> ...]</b></dt>
+  <dd>Starts a game and hands it the rest of the line. A game not yet installed
+      is brought home first, as <b>tty1 install</b> brings it, and then started.
+      Only a game the list of games names is brought home: a word it does not
+      name downloads nothing, and with no list nothing is brought home. A game
+      that a program holds starts the program, opened at that game: its name is
+      handed last, after the rest of the line. The game takes the place of
+      <b>tty1</b>, so it has the terminal to itself. Signed in, it first asks
+      the arcade for a token for playing, for 5 seconds at most, and gives it to
+      the game; without one, the game plays as a guest.</dd>
+  <dt><b>tty1 doctor</b></dt>
   <dd>Looks at the terminal it is running in and says what it found: whether the
       terminal tells a game when a key is let go, whether it shows 24-bit
       colour, and how big it is, with what to change where something can be. A
       key pressed while it asks, a quarter second at most, is lost.</dd>
-  <dt id="tty1~6"><a class="permalink" href="#tty1~6"><b>tty1 man
-    </b>[<i>name</i>]</a></dt>
+  <dt><b>tty1 man </b>[<i>name</i>]</dt>
   <dd>Shows the manual page of an installed game, with the <b>man</b>(1) of this
       machine. A game that a program holds is in the program's page. With no
       name, or the name <b>tty1</b>, it shows this page.</dd>
-  <dt id="tty1~7"><a class="permalink" href="#tty1~7"><b>tty1 login</b></a></dt>
+  <dt><b>tty1 login</b></dt>
   <dd>Signs you in to the arcade. It asks for your email and mails a code of six
       digits to it, good for 10 minutes and five tries; typed back, the code
       signs you in. The first time, it also asks for a handle: the name other
       players see, 3 to 16 lowercase letters and digits. They see your handle,
       never your email, and <b>tty1</b> does not keep the email.</dd>
-  <dt id="tty1~8"><a class="permalink" href="#tty1~8"><b>tty1
-    logout</b></a></dt>
+  <dt><b>tty1 logout</b></dt>
   <dd>Signs you out, here and at the arcade. If the arcade cannot be reached,
       the session is forgotten here all the same, and ends there by itself after
       180 days unused.</dd>
-  <dt id="tty1~9"><a class="permalink" href="#tty1~9"><b>tty1
-    whoami</b></a></dt>
+  <dt><b>tty1 whoami</b></dt>
   <dd>Prints the handle you are signed in as, or says that no one is.</dd>
-  <dt id="tty1~10"><a class="permalink" href="#tty1~10"><b>tty1 account
-    delete</b></a></dt>
+  <dt><b>tty1 account delete</b></dt>
   <dd>Deletes your account at the arcade at once, with every session of it, once
       you have typed your handle to be sure.</dd>
-  <dt id="tty1~11"><a class="permalink" href="#tty1~11"><b>tty1 who
-    </b>[<b>--hide</b>|<b>--show</b>]</a></dt>
+  <dt><b>tty1 who </b>[<b>--hide</b>|<b>--show</b>]</dt>
   <dd>Lists the players in the arcade now, signed in, and the game each is in:
       in its lobby, or playing. A player's mark, if they use one, is beside
       their handle. With <b>--hide</b>, you are left off it; <b>--show</b> puts
       you back.</dd>
-  <dt id="tty1~12"><a class="permalink" href="#tty1~12"><b>tty1 profile
-    </b>[<i>handle</i>]</a></dt>
+  <dt><b>tty1 profile </b>[<i>handle</i>]</dt>
   <dd>Shows a player's profile: the handle, with the mark they use beside it and
       the title they use under it, the day they joined, the games they have
       played with the matches and the wins, and their plan. With no handle it
       shows your own, which alone shows your tickets: the arcade shows them to
       no one else. usr.games/arcade says which games earn them.</dd>
-  <dt id="tty1~13"><a class="permalink" href="#tty1~13"><b>tty1 scores
-    </b><i>game</i></a></dt>
+  <dt><b>tty1 scores </b><i>game</i></dt>
   <dd>Shows today's board of a game: the ten best, by rank, handle and score,
       and your own place, marked, under them if it is not among them. A player's
       mark, if they use one, is beside their handle. Today is the day in
     UTC.</dd>
-  <dt id="tty1~14"><a class="permalink" href="#tty1~14"><b>tty1 card
-    </b>[<b>--off</b>|<b>--on</b>]</a></dt>
+  <dt><b>tty1 card </b>[<b>--off</b>|<b>--on</b>]</dt>
   <dd>Shows this week's card, the same for everyone: its boxes, each a game and
       one of its stamps, with &#x25CF; for each you have punched and &#x25CB;
       for each still to punch. A run you post punches every box it meets. A new
       card comes each Monday, in UTC. With <b>--off</b>, your runs punch no
       boxes and the card earns you nothing; <b>--on</b> turns it on again, from
       your next run.</dd>
-  <dt id="tty1~15"><a class="permalink" href="#tty1~15"><b>tty1
-    prizes</b></a></dt>
+  <dt><b>tty1 prizes</b></dt>
   <dd>Shows the arcade's prize counter: your tickets, then every prize by kind,
       with its price in tickets, and which are yours and in use. A prize is a
       look and nothing more: a mark beside your handle, a title on your profile,
       or a felt or a cue for a game's table. Nothing at the counter changes a
       score.</dd>
-  <dt id="tty1~16"><a class="permalink" href="#tty1~16"><b>tty1 redeem
-    </b><i>kind name</i></a></dt>
+  <dt><b>tty1 redeem </b><i>kind name</i></dt>
   <dd>Trades tickets for a prize, as in <b>tty1 redeem felt blue</b>. It says
       what the prize costs and what you have, and goes on once you type
       <b>yes</b>: a prize cannot be traded back.</dd>
-  <dt id="tty1~17"><a class="permalink" href="#tty1~17"><b>tty1 use </b><i>kind
-    name</i></a></dt>
+  <dt><b>tty1 use </b><i>kind name</i></dt>
   <dd>Uses a prize of yours in place of what you used of its kind, or goes back
       to the kind's default, as in <b>tty1 use felt green</b> and <b>tty1 use
       mark none</b>. A mark and a title show to signed-in players wherever your
       handle does. A felt and a cue are drawn by the game, from the next time
-      <b>tty1 run</b> starts it.</dd>
-  <dt id="tty1~18"><a class="permalink" href="#tty1~18"><b>tty1 plan
-    </b>[<i>text</i>]</a></dt>
+      <b>tty1</b> starts it.</dd>
+  <dt><b>tty1 plan </b>[<i>text</i>]</dt>
   <dd>Sets your plan, the line other players see on your profile: 80 characters
       at most, plain text, with no links or addresses. With no text it shows
       your plan, and with <b>&quot;&quot;</b> it clears it.</dd>
-  <dt id="tty1~19"><a class="permalink" href="#tty1~19"><b>tty1
-    help</b></a></dt>
+  <dt><b>tty1 help</b></dt>
   <dd>Shows the commands.</dd>
-  <dt id="tty1~20"><a class="permalink" href="#tty1~20"><b>tty1
-    --version</b></a></dt>
+  <dt><b>tty1 --version</b></dt>
   <dd>Says which <b>tty1</b> this is.</dd>
 </dl>
 </section>
@@ -242,6 +266,13 @@
       <b>tty1 logout</b> removes it. <b>tty1</b> refuses one that is not yours
       or whose mode lets others read it, in every command but <b>tty1
       logout</b>, which ends its session and removes it all the same.</dd>
+  <dt><i>~/.local/share/tty1/floor.json</i></dt>
+  <dd>What the floor keeps: the games started today, the games it has shown, and
+      which release each kept picture is of. How the floor opens: the intro's
+      setting, and the day and the version of <b>tty1</b> at which the intro
+      last played in full. Whether its sounds are on or off.</dd>
+  <dt><i>~/.local/share/tty1/pictures/</i></dt>
+  <dd>The pictures of the games, from the site, kept for the floor.</dd>
   <dt><i>~/.local/share/tty1/staging/</i></dt>
   <dd>A release while it is downloaded and checked. It is empty when <b>tty1</b>
       is not at work.</dd>
@@ -279,11 +310,22 @@
       <b>cue=maple,felt=blue,mark=none,title=none</b>. A game draws what it
       knows of them, and its own for the rest. It is not passed on as
       <b>tty1</b> was given it.</dd>
+  <dt id="TTY1_INTRO"><a class="permalink" href="#TTY1_INTRO"><b>TTY1_INTRO</b></a></dt>
+  <dd>How <b>tty1</b> opens on a terminal: full, still, short or off, as on the
+      You page, whose setting it goes before. Any other word is passed
+    over.</dd>
+  <dt id="TTY1_FLOOR"><a class="permalink" href="#TTY1_FLOOR"><b>TTY1_FLOOR</b></a></dt>
+  <dd>Not read by <b>tty1</b>: set to <b>1</b> for a game started from the
+      floor, so that the game knows the floor waits for it. It is not passed on
+      as <b>tty1</b> was given it.</dd>
   <dt id="XDG_DATA_HOME"><a class="permalink" href="#XDG_DATA_HOME"><b>XDG_DATA_HOME</b></a></dt>
   <dd>Where programs keep their data, if not in <i>~/.local/share</i>.</dd>
   <dt id="COLORTERM"><a class="permalink" href="#COLORTERM"><b>COLORTERM</b>,
     <b>TERM</b></a></dt>
-  <dd>What <b>tty1 doctor</b> goes by for colour, as the games do.</dd>
+  <dd>What <b>tty1 doctor</b> and the floor go by for colour, as the games
+    do.</dd>
+  <dt id="NO_COLOR"><a class="permalink" href="#NO_COLOR"><b>NO_COLOR</b></a></dt>
+  <dd>Set, the floor draws in the terminal's own colours.</dd>
 </dl>
 <p class="Pp">The first four are for trying <b>tty1</b> out. None of them
     changes whose signature it accepts.</p>
@@ -299,9 +341,9 @@
   <dt><b>2</b></dt>
   <dd>The command line was not understood.</dd>
 </dl>
-<p class="Pp"><b>tty1 run</b> ends with the status of the game it started.
-    <b>tty1 doctor</b> fails only where a game could not run at all: where its
-    input or its output is not a terminal.</p>
+<p class="Pp"><b>tty1</b> <i>name</i> and <b>tty1 run</b> end with the status of
+    the game they started. <b>tty1 doctor</b> fails only where a game could not
+    run at all: where its input or its output is not a terminal.</p>
 </section>
 <section class="Sh">
 <h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
@@ -313,7 +355,7 @@
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">2026-12-06</td>
+    <td class="foot-date">2026-12-09</td>
     <td class="foot-os">usr.games</td>
   </tr>
 </table>

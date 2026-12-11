@@ -11,23 +11,23 @@
   },
   "merryround": {
     "files": {
-      "barrage.gif": "e1fe180ca39ea5699c47a35750aa740d67f8e3c99ba1e9f7cb44bc4d03b9e0d0",
-      "barrage.png": "a18b2f2777d1511cd64b143c88fc9c36d6e66d580904c9337628d20866c2322b",
-      "ladder.gif": "d69f997b6ed25dc10e5585d9dca43f8dbb8bda76576ba8202264b38932879c98",
-      "ladder.png": "78cd500731072941c7cb180617bd20733f2de91b3166f773a5d337d96347ab15",
-      "merryround.6.html": "f60e9952ad0116d5cc6fcf5a79366ef732095d2d77604890aeb6921b2ff03b5e",
-      "merryround.wasm.gz": "3141c56b35d8c45300e7f54ae9f7d869390881400550e9d9848c2b7b00676c98",
-      "putt.gif": "3e16b4d7992070f06bd409c5d6cd03e80027ce7f38aa02082a02a5d3d6ba9e44",
-      "putt.png": "7555c4c7040251fb10af7419ad6dd44b627e54f1c27c31671c75f2a5ff4ab887",
-      "ringroll.gif": "fa5a283c1971cbe3b7f71cd278cc458b836745be91a87a43148c9813e758a91c",
-      "ringroll.png": "5324fa38059a0956057d772739021d7da33ba80364f75e8ebcf67a8ae9411aca",
-      "round.gif": "3fe2f31a2c695440b30b9335b0d2c79c0012a933e8cfa9377ff62acbf649b685",
-      "round.png": "c27187492d98dcd66f3da762b924cd94ecd239f31a81dbe0f7d2dba138f7083c",
-      "typebar.gif": "634e679d4897c6ea4c1bbbdea1dfa3da8fc2320a8e87accc35429ed3819a43c6",
-      "typebar.png": "868038fa29f87f9ba354448e7127d208254bd26cdcd00d8fe279ee22ec7dba1c",
+      "barrage.gif": "1f41dd2dee638f40c23acf26f91d57ba9e327696c55ae1aa4daaa9e07ae572b8",
+      "barrage.png": "e9d391b288c3cd6a0b9d50d5328466c3e291ee366376a516fe24a97d28c15428",
+      "ladder.gif": "dfebc3b56bfccfc2ce92ee791323758ed9548687b8d09eccdd687fb6183750c5",
+      "ladder.png": "1e479588514bcc44e113c719e2769ccd303668cbdffccf826e0fcfc5ec3e35a8",
+      "merryround.6.html": "1f276b0671eb5b1853c4d017ce2661f297190a39d08ec5449833bbc4ec718d8c",
+      "merryround.wasm.gz": "88971002e9f62ef0df9b607fd98350828763c4b1075281ec332391e189f96ac1",
+      "putt.gif": "dccaefae323d7494d0d91ca15787cbefec9a6fc20741e96501e48cbb8ec2c361",
+      "putt.png": "a415e3568d8eae668ba212cadb94202d1d49225c67ed4bee01acef246200fe70",
+      "ringroll.gif": "85aa61db2cc46507186c43b8e02a926799e159f53ca3c173c95e48deaf0b7f2c",
+      "ringroll.png": "4699e644e92718f4de85e4eb6d2e965fe2a8d0b03cbf31323b6450ab5a4db7c9",
+      "round.gif": "1fb4d328b1155ce52270b337c3370757c02080f0d8f745bf740a00c0acd12054",
+      "round.png": "06b468128c3a3e024a72b88ac3ed3665ea61cb412c639d6ac012bc57c19c1868",
+      "typebar.gif": "4811a5cb61d924d96f37e8cda46e2c089ad0783b27279fa1d1fbb3e7dfe0257b",
+      "typebar.png": "35bbb873b86b4d560066389d2bbaec5156db93d074789474e7b26044899d8ef0",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.7.0"
+    "version": "v0.8.0"
   },
   "rustwake": {
     "files": {
@@ -41,8 +41,8 @@
   },
   "tty1": {
     "files": {
-      "tty1.1.html": "eabc0eadc4bac0e37b28e90c0b30ab411151610eecf6bab354002e7b1ec0ff22"
+      "tty1.1.html": "64bda53d452c2a8d8f5991509e70ab03467feac8233442db8448dfdf14d99dde"
     },
-    "version": "v0.9.0"
+    "version": "v0.10.0"
   }
 }
