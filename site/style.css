@@ -54,7 +54,8 @@ img { display: block; max-width: 100%; height: auto; }
 
 /* The front page is a wall of screens, as tty1's floor is: every game a small screen showing its
    still in its own colours, and the one you face playing, lit and a little larger, with its blurb
-   and Play on it. The width sets the columns: three at most, one on a phone. */
+   and Play on it. The width sets the columns, each at least 420 px: two at most, since the page
+   is at most 1096 px wide inside, and one below about 940 px. */
 .floor { margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
 .floor > label.hold { align-self: flex-end; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 22px; }
