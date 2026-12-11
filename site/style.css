@@ -72,6 +72,8 @@ img { display: block; max-width: 100%; height: auto; }
    reversed name mark focus; a dashed ring as well would cut it from its words. A screen focused
    and not lit, as without the script, keeps the page's dashed ring. */
 .cell.on .row:focus-visible { outline: none; }
+/* Forced colours drop the lit screen's ring and reversed name, so there it keeps the dashed one. */
+@media (forced-colors: active) { .cell.on .row:focus-visible { outline: 2px dashed var(--hot); } }
 /* floor.js marks the floor .tile and moves the faced screen's words onto it. They hang from it,
    over the row below, so no row moves. They close its ring: the same sides, no top, and a glass
    that hides the ring's bottom edge. The wall keeps room under it for the last row's words:
@@ -178,7 +180,8 @@ h2 a { text-decoration-thickness: 1px; }
 @media print { body::after, .screen::after { display: none; } }
 @media (max-width: 820px) {
   .page { grid-template-columns: minmax(0, 1fr); }
-  /* On a phone nothing is faced by a pointer, so the words sit in the faced screen's ring. */
+  /* Here the faced screen's words sit under it, in its ring, so a face moves the rows below. A
+     tap faces nothing; only the keys and a mouse do. */
   .cell.on { transform: none; }
   .tile .wall { margin-bottom: 0; }
   .tile .cell .att { position: static; border: 0; box-shadow: none; }

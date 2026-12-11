@@ -21,23 +21,27 @@
     cells[i].append(words[i]);
   };
 
-  // A pointer faces the screen it moves onto. The wall scrolling under a still pointer does not:
-  // browsers send a move then, at the same place, which would fight the keys. Words hanging over a
-  // screen are its neighbour's, not its link, so a pointer on them keeps the face; on the part of
-  // the screen they leave in view, it faces that screen. Where the keys were in the wall, they
-  // follow the face, so the screen with focus is always the one lit, and return plays it.
-  let at = "";
-  rows.forEach((row, i) => {
-    row.addEventListener("mousemove", (e) => {
-      const here = `${e.clientX},${e.clientY}`;
-      if (here === at) return;
-      at = here;
-      if (on === i) return;
-      pick(i);
-      if (document.activeElement?.closest(".wall")) row.focus({ preventScroll: true });
-    });
-    row.addEventListener("focus", () => { if (on !== i) pick(i); });
+  // A mouse faces the screen it moves onto; a tap only follows the link. The wall moving under a
+  // still pointer does not: browsers send a move then, at the same place, which would fight the
+  // keys, so the first move after load and any move at the last one's place face nothing, wherever
+  // the pointer rests. Words hanging over a screen are its neighbour's, not its link, so a pointer
+  // on them keeps the face; on the part of the screen they leave in view, it faces that screen.
+  // Where the keys were in the wall, they follow the face, so the screen with focus is always the
+  // one lit, and return plays it.
+  let at = null;
+  document.addEventListener("pointermove", (e) => {
+    const was = at;
+    at = `${e.clientX},${e.clientY}`;
+    if (was === null || at === was || e.pointerType !== "mouse" || !(e.target instanceof Element)) return;
+    const i = rows.indexOf(e.target.closest(".row"));
+    if (i < 0 || i === on) return;
+    pick(i);
+    if (document.activeElement?.closest(".wall")) rows[i].focus({ preventScroll: true });
   });
+  // A tap or a click focuses a link in some browsers. Facing it then would move the rows under the
+  // finger before the click lands, so only a focus the keys made, which the page rings, faces.
+  const keyed = (row) => { try { return row.matches(":focus-visible"); } catch { return true; } };
+  rows.forEach((row, i) => row.addEventListener("focus", () => { if (on !== i && keyed(row)) pick(i); }));
 
   // The columns are however many screens share the first one's line.
   const cols = () => cells.filter((c) => c.offsetTop === cells[0].offsetTop).length;
@@ -53,10 +57,17 @@
       rows[on].click();
       return;
     }
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols(), ArrowDown: cols() }[e.key];
-    if (!step) return;
+    const c = cols(), n = rows.length;
+    // As on tty1's floor: Up and Down keep the column and stop at the wall's edge, but Down onto a
+    // short last row takes its last screen.
+    const next = {
+      ArrowLeft: Math.max(0, on - 1),
+      ArrowRight: Math.min(n - 1, on + 1),
+      ArrowUp: on - c >= 0 ? on - c : on,
+      ArrowDown: on + c < n ? on + c : Math.floor(on / c) < Math.floor((n - 1) / c) ? n - 1 : on,
+    }[e.key];
+    if (next === undefined) return;
     e.preventDefault();
-    const next = Math.max(0, Math.min(rows.length - 1, on + step));
     rows[next].focus({ preventScroll: true });
     rows[next].scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" });
   });

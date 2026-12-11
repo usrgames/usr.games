@@ -912,21 +912,34 @@ func TestThePlayingCanvasWearsThePagesRing(t *testing.T) {
 
 // Focus is always seen. Only the lit screen on the wall drops the page's dashed ring, since its own
 // ring and reversed name mark it; any other place that takes the keys keeps it, a screen focused
-// and not lit among them, as without the script.
+// and not lit among them, as without the script. Where colours are forced, which drop that ring
+// and the reversed name, a later rule gives the lit screen a ring again.
 func TestFocusIsAlwaysSeen(t *testing.T) {
+	const lit = ".cell.on .row:focus-visible"
 	rules, _ := parseCSS(read(t, "site", "style.css"))
 	hides := regexp.MustCompile(`^(none|hidden|0(px)?)\b`)
-	for _, r := range rules {
+	dropped, forced := -1, -1
+	for i, r := range rules {
 		for _, d := range r.decls {
-			if !slices.Contains([]string{"outline", "outline-style", "outline-width"}, d[0]) || !hides.MatchString(d[1]) {
+			if !slices.Contains([]string{"outline", "outline-style", "outline-width"}, d[0]) {
+				continue
+			}
+			if !hides.MatchString(d[1]) {
+				if d[0] == "outline" && slices.Contains(parts(r.sel), lit) && slices.Equal(r.conds, []string{"@media (forced-colors: active)"}) {
+					forced = i
+				}
 				continue
 			}
 			for _, p := range parts(r.sel) {
-				if p != ".cell.on .row:focus-visible" {
+				if p != lit {
 					t.Errorf("style.css: wanted the focus ring kept everywhere but on the lit screen, got %s: %s on %s", d[0], d[1], p)
 				}
 			}
+			dropped = i
 		}
+	}
+	if dropped >= 0 && forced < dropped {
+		t.Errorf("style.css: wanted the lit screen's focus ringed where colours are forced, in a rule after the one that drops its ring")
 	}
 }
 
