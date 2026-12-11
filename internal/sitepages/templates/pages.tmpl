@@ -21,7 +21,7 @@
       <h2>Play it here, or take it home.</h2>
       <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
       <p><span class="dim">$</span> tty1</p>
-      <p class="dim note"><a href="/tty1">tty1</a> is the launcher. It installs the games, keeps them current, and starts them.</p>
+      <p class="dim note"><a href="/tty1">tty1</a> opens the arcade: pick a game, and play.</p>
     </section>
     <section>
       <h2><a href="/terminals">Bring a good terminal.</a></h2>
@@ -51,8 +51,8 @@
 {{end}}    </section>
     <section>
       <h2>Take it home</h2>
-      <p><span class="dim">$</span> tty1 install {{.Game.Name}}</p>
-      <p><span class="dim">$</span> tty1 man {{.Game.Name}}</p>
+      <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p><span class="dim">$</span> tty1 {{.Game.Name}}</p>
     </section>
 {{if .Others}}    <section>
       <h2>See also</h2>
@@ -74,7 +74,7 @@
   </section>
   <section>
     <h2>Use it</h2>
-    <dl class="keys wide"><dt>tty1 ls</dt><dd class="dim">list the games</dd><dt>tty1 install {{.Example}}</dt><dd class="dim">bring a game home</dd><dt>tty1 update</dt><dd class="dim">bring everything up to date</dd><dt>tty1 run {{.Example}}</dt><dd class="dim">start a game</dd><dt>tty1 man {{.Example}}</dt><dd class="dim">read a game's manual page</dd><dt>tty1 doctor</dt><dd class="dim">check your terminal, and say what a better one would give you</dd><dt>tty1 login</dt><dd class="dim">sign in, to find players in the lobby</dd><dt>tty1 scores breakshot</dt><dd class="dim">today's board, and your place</dd><dt>tty1 card</dt><dd class="dim">this week's card; --off turns it off for you</dd><dt>tty1 prizes</dt><dd class="dim">the prize counter, and your tickets</dd><dt>tty1 redeem felt blue</dt><dd class="dim">trade tickets for a prize</dd><dt>tty1 use felt blue</dt><dd class="dim">use a prize of yours</dd></dl>
+    <dl class="keys wide"><dt>tty1</dt><dd class="dim">open the arcade: walk the games and play them</dd><dt>tty1 {{.Example}}</dt><dd class="dim">play a game, bringing it home first if need be</dd><dt>tty1 ls</dt><dd class="dim">list the games</dd><dt>tty1 install {{.Example}}</dt><dd class="dim">bring a game home</dd><dt>tty1 update</dt><dd class="dim">bring everything up to date</dd><dt>tty1 run {{.Example}}</dt><dd class="dim">start a game</dd><dt>tty1 man {{.Example}}</dt><dd class="dim">read a game's manual page</dd><dt>tty1 doctor</dt><dd class="dim">check your terminal, and say what a better one would give you</dd><dt>tty1 login</dt><dd class="dim">sign in, to find players in the lobby</dd><dt>tty1 scores breakshot</dt><dd class="dim">today's board, and your place</dd><dt>tty1 card</dt><dd class="dim">this week's card; --off turns it off for you</dd><dt>tty1 prizes</dt><dd class="dim">the prize counter, and your tickets</dd><dt>tty1 redeem felt blue</dt><dd class="dim">trade tickets for a prize</dd><dt>tty1 use felt blue</dt><dd class="dim">use a prize of yours</dd></dl>
 {{if index .Man "tty1"}}    <p class="dim note">Every command, and how a release is checked, is in <a href="/man/tty1">its manual page</a>.</p>
 {{end}}  </section>
 </main>
@@ -112,7 +112,7 @@
     <p>It referees breakshot's online matches: it plays every shot itself, from the shooter's aim, power and spin, and tells both players how each one ended. Older releases of breakshot still play as before: their moves pass between the two players, unchecked. It also runs rustwake's co-op, where two players clear a map together: it plays the map itself, 30 times a second, from what each player presses, and tells both of them where everything is. So that nobody can take every room, it counts the rooms each address has open, and the codes it tried in the last 10 minutes that found no room.</p>
     <p>Signed in from tty1, players can also find each other in a game's lobby, see who is in with tty1 who, and read each other's profiles. The privacy page says what an account keeps.</p>
     <p>It also keeps the boards of breakshot's daily rack, one rack a day, the same for everyone. A game sends every shot of a cleared rack, and the arcade plays them again on its own copy of the game before it counts the score. A day's best clear earns tickets: 100 for 12 shots or fewer, 2 less for each shot over that, and never under 20. Clear it again in fewer shots and you get the difference. Only you see yours.</p>
-    <p>It keeps a board for each of merryround's games with a day of its own: the round and ladder, where your first go of the day counts, and ringroll, barrage, typebar and putt, where your best does. None earns tickets yet.</p>
+    <p>It keeps a board for each of the other games with a day of its own: the round and ladder, where your first go of the day counts, and ringroll, barrage, typebar and putt, where your best does. None earns tickets yet.</p>
     <p>Each game with a board has stamps, which you earn once and keep. Played is your first scored run. In breakshot, par is a clear in 30 shots or fewer and an ace is 12 or fewer. In the round, par is 60 or more and an ace is 90 or more. ringroll, barrage, typebar, putt and ladder have only Played for now. A stamp is never worth tickets.</p>
     <p>Each week it deals one card of boxes, the same for everyone. A box names a game and asks for Played, a scored run there this week, or for its par. A run you post punches every box it meets. It pays nothing yet. A new card comes each Monday, UTC. Nothing carries from one card to the next, no box asks for a day or for days in a row, and a card you leave unfinished keeps what it punched. tty1 card shows yours, and tty1 card --off turns it off for you.</p>
     <p>A match the arcade referees counts only if it is finished by the rules, between two players signed in to different accounts. A match of breakshot also needs each player to have taken at least 5 shots: it goes on both players' profiles, with a win for the winner, and pays each of them 20 tickets, for their first three such matches in a UTC day. A match of rustwake's co-op is one map, which the host picks. Cleared with every enemy down, it goes on both players' profiles as a win, and pays each of them 20 tickets, for their first three such maps in a UTC day, counted apart from breakshot's. Lost, because both players were down at once or 20 minutes passed, it goes on them as a match not won, and pays nothing. A match that ends because a player left, or in breakshot ran out of time, is not counted, and pays nothing. In rustwake, a player who sends nothing for 2 minutes has left, and a map cleared with an enemy still standing is not counted either.</p>
