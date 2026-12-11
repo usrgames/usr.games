@@ -789,8 +789,10 @@ func TestAGamesPageSaysHowToTakeItHome(t *testing.T) {
 }
 
 // A program that holds several games is no row and has no page: to a player each of its games
-// is a game of its own, with its own page, and the program's name is not shown. No page links
-// to where its page was, which answers with the not-found page.
+// is a game of its own, with its own page. Its name still shows on its manual page, at /man/NAME,
+// which each of its games links for every key and option. No page links to where its own page
+// was, by path or by the site's full address, with or without a slash at the end: that address
+// answers with the not-found page.
 func TestAProgramThatHoldsGamesHasNoPage(t *testing.T) {
 	all := list(t)
 	for _, p := range games.Programs(all) {
@@ -800,7 +802,7 @@ func TestAProgramThatHoldsGamesHasNoPage(t *testing.T) {
 		if slices.Contains(pages, p.Name+".html") {
 			t.Errorf("wanted no page for %s, which holds games, got site/%s.html", p.Name, p.Name)
 		}
-		to := regexp.MustCompile(`href="/` + p.Name + `[#?"]`)
+		to := regexp.MustCompile(`href="(?:https?://(?:www\.)?usr\.games)?/` + regexp.QuoteMeta(p.Name) + `/?(?:[#?][^"]*)?"`)
 		for _, name := range pages {
 			if to.MatchString(read(t, "site", name)) {
 				t.Errorf("%s: wanted no link to /%s, which holds games and has no page", name, p.Name)

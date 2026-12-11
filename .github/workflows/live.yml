@@ -1,9 +1,11 @@
 name: live
 
 # The live site, as a visitor finds it, run by hand: gh workflow run live.yml. First the test of
-# what usr.games serves, then every command the pages print, on fresh machines of each kind there
-# is a runner for. A game's own `tty1 run` and `tty1 doctor` need a terminal, and are tried by
-# hand.
+# what usr.games serves, then some of the commands the pages print, on fresh machines of each kind
+# there is a runner for: the installer, `tty1 ls`, `tty1 install` and `tty1 man` for every game,
+# and `go install`. `tty1` alone, a game's own `tty1 NAME` or `tty1 run`, and `tty1 doctor` need a
+# terminal, and are tried by hand; the account's commands need a signed-in player, and are not
+# run here.
 on:
   workflow_dispatch:
 
