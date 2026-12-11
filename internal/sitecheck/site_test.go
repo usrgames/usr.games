@@ -910,6 +910,26 @@ func TestThePlayingCanvasWearsThePagesRing(t *testing.T) {
 	}
 }
 
+// Focus is always seen. Only the lit screen on the wall drops the page's dashed ring, since its own
+// ring and reversed name mark it; any other place that takes the keys keeps it, a screen focused
+// and not lit among them, as without the script.
+func TestFocusIsAlwaysSeen(t *testing.T) {
+	rules, _ := parseCSS(read(t, "site", "style.css"))
+	hides := regexp.MustCompile(`^(none|hidden|0(px)?)\b`)
+	for _, r := range rules {
+		for _, d := range r.decls {
+			if !slices.Contains([]string{"outline", "outline-style", "outline-width"}, d[0]) || !hides.MatchString(d[1]) {
+				continue
+			}
+			for _, p := range parts(r.sel) {
+				if p != ".cell.on .row:focus-visible" {
+					t.Errorf("style.css: wanted the focus ring kept everywhere but on the lit screen, got %s: %s on %s", d[0], d[1], p)
+				}
+			}
+		}
+	}
+}
+
 // glassWords are the only words the glass's rules may hold, so that every colour in them is hex
 // and counted against the brand's caps: rgb(), hsl() or a named colour would slip past.
 var glassWords = map[string]bool{
