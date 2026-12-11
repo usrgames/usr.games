@@ -4,7 +4,7 @@
   <input type="checkbox" id="hold" class="hold">
   <label for="hold" class="hold">pause</label>
   <div class="wall">
-{{range $i, $g := .Games}}    <a class="row" href="/{{$g.Name}}{{if index $.Play $g.Name}}#play{{end}}"><span class="screen"><img class="pic" src="/media/{{$g.Name}}/{{$g.Name}}.png" alt="{{$g.Recording}}" width="660" height="336"><img class="pic moving" src="/media/{{$g.Name}}/{{$g.Name}}.gif" alt="" width="660" height="336" loading="lazy"{{if $i}} hidden{{end}}></span><span class="cap"><span>{{$g.Name}}(6)</span><span>{{$g.Players}}</span></span></a>
+{{range $i, $g := .Games}}    <div class="cell"><a class="row" href="/{{$g.Name}}{{if index $.Play $g.Name}}#play{{end}}"><span class="screen"><img class="pic" src="/media/{{$g.Name}}/{{$g.Name}}.png" alt="{{$g.Recording}}" width="660" height="336"><img class="pic moving" src="/media/{{$g.Name}}/{{$g.Name}}.gif" alt="" width="660" height="336" loading="lazy"{{if $i}} hidden{{end}}></span><span class="cap"><span>{{$g.Name}}(6)</span><span>{{$g.Players}}</span></span></a></div>
 {{end}}  </div>
   <div class="faced">
 {{range $i, $g := .Games}}    <div class="att"{{if $i}} hidden{{end}}>

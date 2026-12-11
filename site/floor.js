@@ -1,22 +1,26 @@
 // usr.games' one script. On the front page the wall is the menu, as tty1's floor is: the screen
 // you point at, or reach with the arrow keys, is the one you face. It plays in its own colours,
-// and its words show under the wall. Without this script the screens are still links and the
-// first one plays.
+// and its words show on it, or under the wall with ?words=below, so both can be compared on one
+// preview. Without this script the screens are still links, the first one plays, and its words
+// show under the wall.
 "use strict";
 
 (() => {
   const rows = [...document.querySelectorAll(".wall .row")];
   const words = [...document.querySelectorAll(".faced .att")];
   if (!rows.length || rows.length !== words.length) return;
+  const cells = rows.map((row) => row.parentElement);
+  const tile = new URLSearchParams(location.search).get("words") !== "below";
+  document.querySelector(".floor").classList.toggle("tile", tile);
 
   let on = 0;
   const pick = (i) => {
     on = i;
-    rows.forEach((row, k) => {
-      row.classList.toggle("on", k === i);
-      row.querySelector(".moving").hidden = k !== i;
-    });
+    cells.forEach((cell, k) => cell.classList.toggle("on", k === i));
+    rows.forEach((row, k) => { row.querySelector(".moving").hidden = k !== i; });
     words.forEach((w, k) => { w.hidden = k !== i; });
+    // A game's words move once into its own screen's cell, after its link, and stay there.
+    if (tile) cells[i].append(words[i]);
   };
 
   // A pointer faces the screen it moves onto. The wall scrolling under a still pointer does not:
@@ -33,7 +37,7 @@
   });
 
   // The columns are however many screens share the first one's line.
-  const cols = () => rows.filter((r) => r.offsetTop === rows[0].offsetTop).length;
+  const cols = () => cells.filter((c) => c.offsetTop === cells[0].offsetTop).length;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   // The arrows walk the wall from anywhere on the page that is not a place to type, and the
