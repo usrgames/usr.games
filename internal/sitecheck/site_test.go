@@ -84,7 +84,7 @@ func metas(page, name string) []string {
 // The tests below go over every page that is found. This one fails if a page was not.
 func TestTheSiteHasItsPages(t *testing.T) {
 	want := []string{"index.html", "404.html", "terminals.html", "plan.html", "privacy.html", "terms.html"}
-	for _, g := range list(t) {
+	for _, g := range games.Rows(list(t)) {
 		want = append(want, g.Name+".html")
 	}
 	for _, m := range games.Tools {
@@ -774,30 +774,22 @@ func TestTheListingHoldsEveryGameAndCountsThem(t *testing.T) {
 	}
 }
 
-// A program that holds several games has a short page of its own: it shows its own recording,
-// with the pause every moving screen has, lists its games, each a link to the game's page, says
-// how to install it, and plays nothing, since each game plays in its own.
-func TestAProgramThatHoldsGamesHasAPageThatListsThem(t *testing.T) {
+// A program that holds several games is no row and has no page: to a player each of its games
+// is a game of its own, with its own page, and the program's name is not shown. No page links
+// to where its page was, which answers with the not-found page.
+func TestAProgramThatHoldsGamesHasNoPage(t *testing.T) {
 	all := list(t)
 	for _, p := range games.Programs(all) {
-		held := games.RowsOf(all, p.Name)
-		if len(held) == 0 {
+		if len(games.RowsOf(all, p.Name)) == 0 {
 			continue
 		}
-		page := read(t, "site", p.Name+".html")
-		if plays(page) || strings.Contains(page, `id="play"`) {
-			t.Errorf("%s.html: wanted a page that plays nothing", p.Name)
+		if slices.Contains(pages, p.Name+".html") {
+			t.Errorf("wanted no page for %s, which holds games, got site/%s.html", p.Name, p.Name)
 		}
-		var links []string
-		for _, g := range held {
-			links = append(links, `<a href="/`+g.Name+`">`+g.Name+`</a>`)
-		}
-		for _, want := range []string{
-			`<img class="pic" src="/media/` + p.Name + `/` + p.Name + `.png"`, `<img class="pic moving" src="/media/` + p.Name + `/` + p.Name + `.gif"`, `<label for="hold" class="hold">pause</label>`,
-			"Its rows: " + strings.Join(links, ", ") + ".", "</span> tty1 install " + p.Name + "</p>",
-		} {
-			if !strings.Contains(page, want) {
-				t.Errorf("%s.html: wanted %s", p.Name, want)
+		to := regexp.MustCompile(`href="/` + p.Name + `[#?"]`)
+		for _, name := range pages {
+			if to.MatchString(read(t, "site", name)) {
+				t.Errorf("%s: wanted no link to /%s, which holds games and has no page", name, p.Name)
 			}
 		}
 	}

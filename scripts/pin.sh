@@ -1,9 +1,9 @@
 #!/bin/sh
 # Pins a release of one of the studio's programs on the site: its manual page, which the site
 # shows at /man/NAME, a game's recording, NAME.gif and its still NAME.png, which its screens
-# show, the recording of each game a program holds, ROW.gif and ROW.png, for that game's screens,
-# and a game's build for a web page, NAME.wasm.gz and its wasm_exec.js, which its page plays. Run
-# it after a release, from anywhere in the repository:
+# show, or for a program that holds several games the recording of each, ROW.gif and ROW.png, for
+# that game's screens, and a game's build for a web page, NAME.wasm.gz and its wasm_exec.js,
+# which its page plays. Run it after a release, from anywhere in the repository:
 #
 #   scripts/pin.sh rustwake v0.1.0
 #
@@ -63,7 +63,8 @@ if jq -e --arg n "$name" 'any(.[]; .name == $n)' games.json > /dev/null 2>&1; th
 	repo=$name.6
 fi
 # The games a program holds name it as their program in games.json, and its release carries a
-# recording for each.
+# recording for each. Such a program is no row and has no screen, so its own recording is not
+# taken.
 rows=$(jq -r --arg n "$name" '.[] | select(.program == $n and .name != $n) | .name' games.json) ||
 	fail "games.json could not be read, so nothing was pinned."
 for r in $rows; do
@@ -109,7 +110,7 @@ where() { # file, version
 }
 
 files=$page
-for r in "$name" $rows; do
+for r in ${rows:-$name}; do
 	case "$(sum "$r.gif"):$(sum "$r.png")" in
 	:) ;;
 	?*:?*) files="$files $r.gif $r.png" ;;

@@ -47,7 +47,6 @@ type page struct {
 	Games    []games.Game // the rows, A to Z, as a listing prints them
 	Game     *games.Game
 	Others   []games.Game
-	Rows     []games.Game      // on the page of a program that holds games, its games
 	Example  string            // a game to name in the launcher's examples
 	Notes    []plan.Note       // the devlog, newest first
 	Contact  template.HTML     // where the notices say to write
@@ -58,11 +57,13 @@ type page struct {
 	Manual   *manual           // on a manual's own page, that manual
 }
 
-// manual is one pinned manual page: its program, its section, the release it came in, and its
-// text, ready to be set in a page of the site.
+// manual is one pinned manual page: its program, its section, the release it came in, its
+// text, ready to be set in a page of the site, and whether the program has a page to link: a
+// program that holds several games has none, since each of its games has its own.
 type manual struct {
 	Name, Section, Version string
 	Body                   template.HTML
+	Page                   bool
 }
 
 // manuals reads games.lock.json and returns the manual page of each release it pins, A to Z. A
@@ -356,6 +357,9 @@ func pages(t *testing.T) map[string]string {
 		t.Fatal(err)
 	}
 	mans, rec, built := manuals(t, pins), recordings(t, pins), builds(t, pins)
+	for i := range mans {
+		mans[i].Page = games.RowsOf(list, mans[i].Name) == nil
+	}
 	// A game plays in its page in its program's build, opened at that game.
 	play := map[string]string{}
 	for _, g := range rows {
@@ -368,9 +372,9 @@ func pages(t *testing.T) map[string]string {
 		t.Fatalf("wanted one version of glonk's player in site/play/glonk (scripts/player.sh keeps it), got %v %v", kept, err)
 	}
 	player := "/play/glonk/" + filepath.Base(kept[0]) + "/"
-	// A game's screens show its recording and nothing else, so a game without one is not listed;
-	// nor is a program that holds games, whose page shows its own.
-	for _, g := range list {
+	// A game's screens show its recording and nothing else, so a game without one is not listed.
+	// A program that holds games is no row and has no screen.
+	for _, g := range rows {
 		if !rec[g.Name] {
 			t.Fatalf("games.json: %s has no recording pinned in %s's release: list a game once a release with its recording is pinned (scripts/pin.sh)", g.Name, g.Program)
 		}
@@ -411,15 +415,6 @@ func pages(t *testing.T) map[string]string {
 			}
 		}
 		render(g.Name+".html", "game", p)
-	}
-	for i := range programs {
-		g := programs[i]
-		p := base(g.Name+"(6): usr.games", g.Blurb, g.Name)
-		if p.Rows = games.RowsOf(list, g.Name); p.Rows == nil {
-			continue // a program that is one game has that game's page
-		}
-		p.Game = &g
-		render(g.Name+".html", "program", p)
 	}
 	render("tty1.html", "tty1", base("tty1: the usr.games launcher", "One command that installs the games, keeps them current, and starts them.", "tty1"))
 	render("arcade.html", "arcade", base("arcade: the usr.games server", "What the arcade's server does, and what it keeps.", "arcade"))

@@ -26,9 +26,9 @@ var (
 
 // LoadLock reads the lock at path and returns its pins, A to Z. It refuses a pin of a program
 // not among the list's, a version that is not vX.Y.Z, a hash that is not one, and anything but
-// one manual page, a recording (NAME.gif and its still, NAME.png) of the program and of each game
-// it holds, and a build for a web page (NAME.wasm.gz and the wasm_exec.js of the Go that built
-// it), each both or neither.
+// one manual page, a recording (NAME.gif and its still, NAME.png) of each row, which is the
+// program itself or each game it holds, and a build for a web page (NAME.wasm.gz and the
+// wasm_exec.js of the Go that built it), each both or neither.
 func LoadLock(path string, list []Game) ([]Pin, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -50,9 +50,13 @@ func LoadLock(path string, list []Game) ([]Pin, error) {
 		if !versionText.MatchString(pin.Version) {
 			return nil, fmt.Errorf("%s: %s: wanted a version such as v0.1.0, got %q", path, name, pin.Version)
 		}
+		// A program that holds games is no row, so it has no screen to show its own recording.
 		recorded := []string{name}
-		for _, g := range RowsOf(list, name) {
-			recorded = append(recorded, g.Name)
+		if held := RowsOf(list, name); held != nil {
+			recorded = nil
+			for _, g := range held {
+				recorded = append(recorded, g.Name)
+			}
 		}
 		pages, build, halves := 0, 0, map[string]int{}
 		for file, sum := range pin.Files {
