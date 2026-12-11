@@ -93,7 +93,9 @@
     back to the menu.</p>
 <p class="Pp">Given <var class="Ar">game</var>, the round or a game by name, as
     in &#x2018;<code class="Li">merryround ringroll</code>&#x2019;, it opens on
-    that card, and <code class="Ic">Esc</code> there goes to the menu.</p>
+    that card, and <code class="Ic">Esc</code> there goes to the menu. Started
+    from the floor of <a class="Xr">tty1(1)</a>, it stays with that game, and
+    <code class="Ic">Esc</code> there goes back to the floor.</p>
 <p class="Pp">The options are as follows:</p>
 <dl class="Bl-tag">
   <dt id="mute"><a class="permalink" href="#mute"><code class="Fl">-mute</code></a></dt>
@@ -400,6 +402,14 @@
       or to this machine.</dd>
 </dl>
 <p class="Pp">Without both it plays as a guest and posts nothing.</p>
+<p class="Pp">One more is given by <a class="Xr">tty1(1)</a> to any game it
+    starts from its floor:</p>
+<dl class="Bl-tag">
+  <dt id="TTY1_FLOOR"><a class="permalink" href="#TTY1_FLOOR"><code class="Ev">TTY1_FLOOR</code></a></dt>
+  <dd>With it, <code class="Nm">merryround</code> stays with the game it was
+      started at, and <code class="Ic">Esc</code> on that game's card goes back
+      to the floor.</dd>
+</dl>
 <p class="Pp">The glonk engine, which draws it, reads these:</p>
 <dl class="Bl-tag">
   <dt id="COLORTERM"><a class="permalink" href="#COLORTERM"><code class="Ev">COLORTERM</code></a></dt>
