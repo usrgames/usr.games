@@ -56,6 +56,17 @@ func (p tab) point(x, y float64) {
 	p.call("Input.dispatchMouseEvent", map[string]any{"type": "mouseMoved", "x": x, "y": y}, &struct{}{})
 }
 
+// middle scrolls the window so a screen of the wall sits in its middle, at once, and gives that
+// screen's centre.
+func (p tab) middle(t *testing.T, screen int) (x, y float64) {
+	t.Helper()
+	var at [2]float64
+	if err := json.Unmarshal([]byte(p.evaluate(fmt.Sprintf(`JSON.stringify((s => (s.scrollIntoView({block: "center"}), (r => [r.x + r.width / 2, r.y + r.height / 2])(s.getBoundingClientRect())))(document.querySelectorAll(".wall .screen")[%d]))`, screen))), &at); err != nil {
+		t.Fatal(err)
+	}
+	return at[0], at[1]
+}
+
 // press presses a key and lets it go.
 func (p tab) press(key string, code int) {
 	for _, kind := range []string{"rawKeyDown", "keyUp"} {
@@ -94,16 +105,24 @@ const facedWords = `JSON.stringify((() => {
   return fails;
 })())`
 
-// The front page's wall, in a headless Chrome. Each game's words hang from its screen when it is
-// faced, over the row below, so no row moves: under the last row the wall keeps room for them, and
-// at every width a window may have, from a phone's to a wide desktop's, they have to end above the
-// line under the wall with every game's blurb, the longest included, and show their Play and "or
-// press return". The keyboard's focus is always on the lit screen, whether the keys or the pointer
-// faced it. The pointer on the words keeps the face, and on the part of the screen below that they
-// leave in view faces that screen. Asked for less motion, the faced screen is lit without growing.
-// It skips itself where there is no Chrome; CI runs it by name and fails it if it skipped.
+// The front page's wall, in a headless Chrome. Above phone width each game's words hang from its
+// screen when it is faced, over the row below, so no row moves: under the last row the wall keeps
+// room for them, and at every width a window may have, from a phone's to a wide desktop's, they
+// have to end above the line under the wall with every game's blurb, the longest included, and
+// show their Play and "or press return". The arrows walk the wall as tty1's floor does, and the
+// keyboard's focus is always on the lit screen, whether the keys or the pointer faced it. The
+// pointer on the words keeps the face, and on the part of the screen below that they leave in view
+// faces that screen; a move where the pointer already was faces nothing, nor does its first move,
+// as a browser sends them when the page moves under a still pointer. A tap plays the screen
+// tapped at once. Down onto a short last row takes its last screen, as on tty1's floor. Asked for less motion, the faced screen is lit without growing. It skips itself
+// where there is no Chrome; CI runs it by name and fails it if it skipped.
 func TestTheWallInABrowser(t *testing.T) {
 	p := wall(t)
+	p.size(t, 1280, 800)
+	p.point(p.middle(t, 3))
+	if got := p.state(t).Lit; got != 0 {
+		t.Errorf("after the pointer's first move since the page loaded, onto the fourth screen, wanted the first still lit, got %d", got)
+	}
 
 	t.Run("the faced words end above the line under the wall at every width", func(t *testing.T) {
 		widths := []int{819, 820, 821}
@@ -126,19 +145,18 @@ func TestTheWallInABrowser(t *testing.T) {
 		p.size(t, 1280, 800)
 		// The first screen faced, and nothing focused.
 		p.evaluate(`document.querySelector(".wall .row").focus(), document.activeElement.blur(), scrollTo(0, 0), ""`)
-		p.press("ArrowRight", 39)
-		if got := p.state(t); got != (state{1, 1}) {
-			t.Errorf("after the right arrow, wanted the second screen lit and focused, got %+v", got)
+		// Two columns wide, four rows of two. Up on the top row and Down on the bottom one stay put.
+		for _, k := range []struct {
+			key  string
+			code int
+			want int
+		}{{"ArrowRight", 39, 1}, {"ArrowUp", 38, 1}, {"ArrowDown", 40, 3}, {"ArrowDown", 40, 5}, {"ArrowLeft", 37, 4}, {"ArrowDown", 40, 6}, {"ArrowDown", 40, 6}} {
+			p.press(k.key, k.code)
+			if got := p.state(t); got != (state{k.want, k.want}) {
+				t.Fatalf("after %s, wanted screen %d lit and focused, got %+v", k.key, k.want, got)
+			}
 		}
-		p.press("ArrowDown", 40)
-		if got := p.state(t); got != (state{3, 3}) {
-			t.Errorf("after the down arrow, two columns wide, wanted the fourth screen lit and focused, got %+v", got)
-		}
-		var at [2]float64
-		if err := json.Unmarshal([]byte(p.evaluate(`JSON.stringify((s => (s.scrollIntoView({block: "center"}), (r => [r.x + r.width / 2, r.y + r.height / 2])(s.getBoundingClientRect())))(document.querySelectorAll(".wall .screen")[0]))`)), &at); err != nil {
-			t.Fatal(err)
-		}
-		p.point(at[0], at[1])
+		p.point(p.middle(t, 0))
 		if got := p.state(t); got != (state{0, 0}) {
 			t.Errorf("after the pointer moved onto the first screen, wanted it lit and the focus with it, got %+v", got)
 		}
@@ -171,6 +189,49 @@ func TestTheWallInABrowser(t *testing.T) {
 		if got := p.state(t).Lit; got != 2 {
 			t.Errorf("with the pointer on the screen below, under the words, wanted it lit, got %d", got)
 		}
+		// The pointer rests on the first screen's words while the face moves on and they go. A move
+		// at the same place is a browser's, not the player's: it faces nothing.
+		p.point(g.X-1, g.First)
+		p.point(g.X, g.Words-10)
+		p.evaluate(`document.querySelectorAll(".wall .row")[1].focus({preventScroll: true}), ""`)
+		if got := p.evaluate(fmt.Sprintf(`String([...document.querySelectorAll(".wall .row")].indexOf(document.elementFromPoint(%g, %g).closest(".row")))`, g.X, g.Words-10)); got != "2" {
+			t.Fatalf("wanted the third screen under the pointer once the first one's words went, got screen %s", got)
+		}
+		p.point(g.X, g.Words-10)
+		if got := p.state(t).Lit; got != 1 {
+			t.Errorf("after a move where the pointer already was, onto the third screen, wanted the second still lit, got %d", got)
+		}
+	})
+
+	t.Run("a tap plays the screen tapped at once, its finger slipping a little", func(t *testing.T) {
+		p.size(t, 390, 844)
+		p.call("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 1}, &struct{}{})
+		defer p.call("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": false}, &struct{}{})
+		// The first screen faced, its words under it, pushing the third screen down. The click is
+		// kept from leaving the page, and where it went is noted.
+		p.evaluate(`document.querySelector(".wall .row").focus(), document.activeElement.blur(), addEventListener("click", (e) => { e.preventDefault(); window.went = e.target.closest("a")?.getAttribute("href") ?? "no link"; }, {capture: true, once: true}), ""`)
+		x, y := p.middle(t, 2)
+		for _, step := range []struct {
+			kind string
+			at   []map[string]float64
+		}{
+			{"touchStart", []map[string]float64{{"x": x, "y": y}}},
+			{"touchMove", []map[string]float64{{"x": x + 2, "y": y + 2}}},
+			{"touchMove", []map[string]float64{{"x": x + 4, "y": y + 4}}},
+			{"touchEnd", []map[string]float64{}},
+		} {
+			p.call("Input.dispatchTouchEvent", map[string]any{"type": step.kind, "touchPoints": step.at}, &struct{}{})
+		}
+		want := p.evaluate(`document.querySelectorAll(".wall .row")[2].getAttribute("href")`)
+		for end := time.Now().Add(5 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+			got := p.evaluate(`String(window.went)`)
+			if got == want {
+				break
+			}
+			if got != "undefined" || time.Now().After(end) {
+				t.Fatalf("a tap on the third screen at phone width: wanted it to follow %s, got %s", want, got)
+			}
+		}
 	})
 
 	t.Run("asked for less motion, the faced screen does not grow", func(t *testing.T) {
@@ -186,6 +247,25 @@ func TestTheWallInABrowser(t *testing.T) {
 		}
 		if got := p.evaluate(`String([...document.querySelectorAll(".moving")].every(m => getComputedStyle(m).display === "none"))`); got != "true" {
 			t.Error("asked for less motion, wanted no recording shown")
+		}
+	})
+
+	t.Run("down onto a short last row takes its last screen", func(t *testing.T) {
+		// The page again, with its last game taken off before floor.js reads the wall: seven
+		// screens, two columns wide, the last row one screen long.
+		p.call("Page.enable", nil, &struct{}{})
+		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `window.short = true; document.addEventListener("readystatechange", () => { for (const s of [".wall .cell", ".faced .att"]) [...document.querySelectorAll(s)].pop().remove(); }, {once: true});`}, &struct{}{})
+		p.call("Page.navigate", map[string]any{"url": p.evaluate(`location.href`)}, &struct{}{})
+		for end := time.Now().Add(time.Minute); p.evaluate(`String(window.short === true && document.readyState === "complete" && !!document.querySelector(".floor.tile"))`) != "true"; time.Sleep(100 * time.Millisecond) {
+			if time.Now().After(end) {
+				t.Fatal("wanted the front page loaded again, with seven screens, within a minute")
+			}
+		}
+		p.size(t, 1280, 800)
+		p.evaluate(`document.querySelectorAll(".wall .row")[5].focus({preventScroll: true}), ""`)
+		p.press("ArrowDown", 40)
+		if got := p.state(t); got != (state{6, 6}) {
+			t.Errorf("seven screens two columns wide, after the down arrow from the sixth, wanted the seventh lit and focused, got %+v", got)
 		}
 	})
 
