@@ -1,7 +1,6 @@
 // usr.games' one script. On the front page the wall is the menu, as tty1's floor is: the screen
-// you point at, or reach with the arrow keys, is the one you face. It plays in its own colours,
-// and its words show on it, or under the wall with ?words=below, so both can be compared on one
-// preview. Without this script the screens are still links, the first one plays, and its words
+// you point at, or reach with the arrow keys, is the one you face. It plays, and its words show
+// on it. Without this script the screens are still links, the first one plays, and its words
 // show under the wall.
 "use strict";
 
@@ -10,8 +9,7 @@
   const words = [...document.querySelectorAll(".faced .att")];
   if (!rows.length || rows.length !== words.length) return;
   const cells = rows.map((row) => row.parentElement);
-  const tile = new URLSearchParams(location.search).get("words") !== "below";
-  document.querySelector(".floor").classList.toggle("tile", tile);
+  document.querySelector(".floor").classList.add("tile");
 
   let on = 0;
   const pick = (i) => {
@@ -20,7 +18,7 @@
     rows.forEach((row, k) => { row.querySelector(".moving").hidden = k !== i; });
     words.forEach((w, k) => { w.hidden = k !== i; });
     // A game's words move once into its own screen's cell, after its link, and stay there.
-    if (tile) cells[i].append(words[i]);
+    cells[i].append(words[i]);
   };
 
   // A pointer faces the screen it moves onto. The wall scrolling under a still pointer does not:

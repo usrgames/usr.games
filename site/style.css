@@ -54,18 +54,15 @@ img { display: block; max-width: 100%; height: auto; }
 .mast .sign.big img { height: clamp(34px, 5.2vw, 60px); }
 .pitch { margin-top: 14px; font-size: 30px; line-height: 1.1; }
 
-/* The front page is a wall of screens, as tty1's floor is: every game a small screen, its still
-   darkened toward the tube's green, and the one you face in its own colours, playing, lit and a
-   little larger. The width sets the columns: three at most, one on a phone. Its blurb and Play
-   go one of two ways, which floor.js picks from the address: on the faced screen itself (tile,
-   the default), or in a box under the wall (?words=below). */
+/* The front page is a wall of screens, as tty1's floor is: every game a small screen showing its
+   still in its own colours, and the one you face playing, lit and a little larger, with its blurb
+   and Play on it. The width sets the columns: three at most, one on a phone. */
 .floor { margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
 .floor > label.hold { align-self: flex-end; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
 .cell { position: relative; transition: transform .18s, box-shadow .18s; }
 .row { display: block; padding: 6px; text-decoration: none; }
 .row .screen { display: block; }
-.row .pic { filter: grayscale(1) sepia(1) hue-rotate(90deg) saturate(2.6) brightness(.55); transition: filter .18s; }
 .row .cap { display: flex; justify-content: space-between; gap: 1ch; margin-top: 6px; padding: 0 6px; color: var(--dim); }
 .cell.on { z-index: 2; transform: scale(1.04); box-shadow: 0 0 0 2px var(--p), 0 0 22px #45ff8688; }
 .cell.on .pic { filter: drop-shadow(0 0 5px #45ff86aa); }
@@ -73,15 +70,14 @@ img { display: block; max-width: 100%; height: auto; }
 /* Keys face what they focus, so the lit ring and the reversed name mark it; a dashed ring as well
    would cut the faced screen from its words. */
 .wall .row:focus-visible { outline: none; }
-/* Tile: the faced screen's words hang from it, over the darkened row below, so no row moves.
-   They close its ring: the same sides, no top, and a glass that hides the ring's bottom edge. The
-   wall keeps room under it for the last row's words. */
+/* floor.js marks the floor .tile and moves the faced screen's words onto it. They hang from it,
+   over the row below, so no row moves. They close its ring: the same sides, no top, and a glass
+   that hides the ring's bottom edge. The wall keeps room under it for the last row's words.
+   Without the script the first game's words stay under the wall. */
 .tile .wall { margin-bottom: 170px; }
 .tile .cell .att { position: absolute; top: calc(100% - 3px); left: -2px; right: -2px; gap: 8px; padding: 7px 14px 14px; border-top: 0; background: var(--glass); box-shadow: 0 16px 22px -10px #45ff8688; }
 .tile .cell .att .name { display: none; }
 .faced { padding-top: 10px; }
-.faced .att { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 2ch; }
-.faced .att .dim { flex: 1 1 30ch; }
 .hint { margin-top: 10px; }
 .homecol { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 22px clamp(20px, 3.4vw, 44px); }
 .homecol section { flex: 1 1 320px; }
@@ -170,7 +166,7 @@ h2 a { text-decoration-thickness: 1px; }
 .foot .ls { display: flex; flex-wrap: wrap; gap: 0 3ch; }
 .foot .ls + p { margin-top: 12px; }
 
-@media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } .cell, .row .pic { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } .moving, .hold { display: none; } .cell { transition: none; } }
 /* Anyone who asks for more contrast gets the glass's scan lines alone. */
 @media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }
 /* On paper the glass would repeat on every sheet and black out the words at each break. */
@@ -178,13 +174,10 @@ h2 a { text-decoration-thickness: 1px; }
 @media (max-width: 820px) {
   body::after { border-radius: 0px; }
   .page { grid-template-columns: minmax(0, 1fr); }
-  /* On a phone nothing is faced by a pointer, so the words stay where they fall: in the faced
-     screen's own ring, or under the wall. */
+  /* On a phone nothing is faced by a pointer, so the words sit in the faced screen's ring. */
   .cell.on { transform: none; }
   .tile .wall { margin-bottom: 0; }
   .tile .cell .att { position: static; border: 0; box-shadow: none; }
-  .faced .att { flex-direction: column; align-items: flex-start; }
-  .faced .att .dim { flex: none; }
   .keys.wide { grid-template-columns: minmax(0, 1fr); }
   .keys.wide dd { margin-bottom: 8px; }
 }
