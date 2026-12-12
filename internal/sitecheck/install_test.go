@@ -115,14 +115,16 @@ func installerCases(t *testing.T, shell, tty1, relay string) {
 	})
 
 	// A tty1 the studio signed that cannot start here, as Linux's cannot without glibc, is tried
-	// before anything in ~/.local/bin changes. The release's own is made unable to start: Go's
-	// runtime stops before main on a malformed GOMEMLIMIT.
+	// beside where it goes and never takes the place of one that can. The release's own is made
+	// unable to start: Go's runtime stops before main on a malformed GOMEMLIMIT.
 	t.Run("a tty1 that cannot start on this machine, on a new one and over an earlier tty1", func(t *testing.T) {
 		tr := newTrial(t, shell, tty1)
 		tr.env = []string{"GOMEMLIMIT=malformed"}
 		says := "tty1 " + tr.version + " does not run on this machine, so nothing was installed."
 		tr.refused(says)
-		tr.nothing()
+		if left, _ := os.ReadDir(filepath.Dir(tr.self())); len(left) != 0 {
+			t.Errorf("wanted no tty1 and nothing else left in %s, got %d entries", filepath.Dir(tr.self()), len(left))
+		}
 		earlier := []byte("#!/bin/sh\necho tty1 v0.0.1\n")
 		write(t, tr.self(), earlier, 0o755)
 		tr.refused(says)
@@ -132,6 +134,21 @@ func installerCases(t *testing.T, shell, tty1, relay string) {
 		if left, _ := os.ReadDir(filepath.Dir(tr.self())); len(left) != 1 {
 			t.Errorf("wanted the earlier tty1 alone in its folder, got %d entries", len(left))
 		}
+	})
+
+	// The temporary folder may be mounted noexec, as /tmp often is on a hardened Linux, so the new
+	// tty1 is not tried there. Here a tar unpacks it with nothing in that folder allowed to run.
+	t.Run("a temporary folder where nothing may run", func(t *testing.T) {
+		tr := newTrial(t, shell, tty1)
+		real, err := exec.LookPath("tar")
+		if err != nil {
+			t.Fatal(err)
+		}
+		tr.path = tool(t, "tar", "'"+real+"' \"$@\" || exit\nfind \"$TMPDIR\" -type f -exec chmod a-x {} +\n") + ":" + tr.path
+		if status, out, errs := tr.run(); status != 0 || !strings.Contains(out, "tty1 "+tr.version+" is installed, at "+tr.self()+".") {
+			t.Fatalf("wanted tty1 %s installed, got %d: %q %q", tr.version, status, out, errs)
+		}
+		tr.installed()
 	})
 
 	t.Run("the relay's release, which the studio signed, in the place of tty1's", func(t *testing.T) {
