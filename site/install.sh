@@ -103,6 +103,8 @@ main() {
 	# Written beside where it goes and moved over in one step: an earlier tty1 is either
 	# replaced whole or left as it was.
 	bin="$HOME/.local/bin"
+	# mv would put the new tty1 inside a folder of that name, or one a link of that name leads to.
+	[ ! -d "$bin/tty1" ] || fail "tty1 could not be put in $bin. An earlier tty1 there is as it was."
 	mkdir -p "$bin" || fail "The folder $bin could not be made, so nothing was installed."
 	new=$(mktemp "$bin/.tty1-new.XXXXXX") || fail "Nothing can be written in $bin, so nothing was installed."
 	if ! { cp "$tmp/unpacked/tty1" "$new" && chmod 755 "$new"; }; then

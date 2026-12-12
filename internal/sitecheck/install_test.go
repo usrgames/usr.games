@@ -137,18 +137,38 @@ func installerCases(t *testing.T, shell, tty1, relay string) {
 	})
 
 	// The temporary folder may be mounted noexec, as /tmp often is on a hardened Linux, so the new
-	// tty1 is not tried there. Here a tar unpacks it with nothing in that folder allowed to run.
+	// tty1 is not tried there. Here tar and chmod leave nothing in that folder allowed to run.
 	t.Run("a temporary folder where nothing may run", func(t *testing.T) {
 		tr := newTrial(t, shell, tty1)
-		real, err := exec.LookPath("tar")
-		if err != nil {
-			t.Fatal(err)
+		real := map[string]string{}
+		for _, name := range []string{"tar", "chmod"} {
+			path, err := exec.LookPath(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			real[name] = path
 		}
-		tr.path = tool(t, "tar", "'"+real+"' \"$@\" || exit\nfind \"$TMPDIR\" -type f -exec chmod a-x {} +\n") + ":" + tr.path
+		for name, path := range real {
+			tr.path = tool(t, name, "'"+path+"' \"$@\" || exit\nfind \"$TMPDIR\" -type f -exec '"+real["chmod"]+"' a-x {} +\n") + ":" + tr.path
+		}
 		if status, out, errs := tr.run(); status != 0 || !strings.Contains(out, "tty1 "+tr.version+" is installed, at "+tr.self()+".") {
 			t.Fatalf("wanted tty1 %s installed, got %d: %q %q", tr.version, status, out, errs)
 		}
 		tr.installed()
+	})
+
+	// mv would put the new tty1 inside a folder named tty1, and the install would seem to succeed.
+	t.Run("a folder where tty1 goes", func(t *testing.T) {
+		tr := newTrial(t, shell, tty1)
+		kept := filepath.Join(tr.self(), "kept")
+		write(t, kept, []byte("kept\n"), 0o644)
+		tr.refused("tty1 could not be put in " + filepath.Dir(tr.self()) + ". An earlier tty1 there is as it was.")
+		if left, _ := os.ReadDir(filepath.Dir(tr.self())); len(left) != 1 || left[0].Name() != "tty1" {
+			t.Errorf("wanted the folder tty1 alone in its folder, got %v", left)
+		}
+		if left, _ := os.ReadDir(tr.self()); len(left) != 1 || !bytes.Equal(readFile(t, kept), []byte("kept\n")) {
+			t.Errorf("wanted the folder tty1 to hold its one file as it was, got %v", left)
+		}
 	})
 
 	t.Run("the relay's release, which the studio signed, in the place of tty1's", func(t *testing.T) {
