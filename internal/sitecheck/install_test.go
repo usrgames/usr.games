@@ -114,6 +114,26 @@ func installerCases(t *testing.T, shell, tty1, relay string) {
 		}
 	})
 
+	// A tty1 the studio signed that cannot start here, as Linux's cannot without glibc, is tried
+	// before anything in ~/.local/bin changes. The release's own is made unable to start: Go's
+	// runtime stops before main on a malformed GOMEMLIMIT.
+	t.Run("a tty1 that cannot start on this machine, on a new one and over an earlier tty1", func(t *testing.T) {
+		tr := newTrial(t, shell, tty1)
+		tr.env = []string{"GOMEMLIMIT=malformed"}
+		says := "tty1 " + tr.version + " does not run on this machine, so nothing was installed."
+		tr.refused(says)
+		tr.nothing()
+		earlier := []byte("#!/bin/sh\necho tty1 v0.0.1\n")
+		write(t, tr.self(), earlier, 0o755)
+		tr.refused(says)
+		if !bytes.Equal(readFile(t, tr.self()), earlier) {
+			t.Error("wanted the tty1 installed before left as it was")
+		}
+		if left, _ := os.ReadDir(filepath.Dir(tr.self())); len(left) != 1 {
+			t.Errorf("wanted the earlier tty1 alone in its folder, got %d entries", len(left))
+		}
+	})
+
 	t.Run("the relay's release, which the studio signed, in the place of tty1's", func(t *testing.T) {
 		tr := newTrial(t, shell, relay)
 		tr.refused("not as a release of tty1")
@@ -191,6 +211,7 @@ type trial struct {
 	shell           string
 	home, tmp, tree string
 	path, shellVar  string
+	env             []string
 	version         string
 }
 
@@ -230,14 +251,14 @@ func (tr *trial) archive() string {
 func (tr *trial) self() string { return filepath.Join(tr.home, ".local", "bin", "tty1") }
 
 // run pipes the installer to the trial's sh, as `curl -fsSL https://usr.games/install.sh | sh`
-// does, with nothing of this machine's own environment but its PATH.
+// does, with nothing of this machine's own environment but its PATH, and the trial's env added.
 func (tr *trial) run() (status int, out, errs string) {
 	tr.t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, tr.shell)
 	cmd.Stdin = bytes.NewReader(readFile(tr.t, filepath.Join("..", "..", "site", "install.sh")))
-	cmd.Env = []string{"HOME=" + tr.home, "TMPDIR=" + tr.tmp, "PATH=" + tr.path, "SHELL=" + tr.shellVar, "TTY1_RELEASES=file://" + tr.tree}
+	cmd.Env = append([]string{"HOME=" + tr.home, "TMPDIR=" + tr.tmp, "PATH=" + tr.path, "SHELL=" + tr.shellVar, "TTY1_RELEASES=file://" + tr.tree}, tr.env...)
 	var o, e strings.Builder
 	cmd.Stdout, cmd.Stderr = &o, &e
 	var exit *exec.ExitError

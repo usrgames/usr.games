@@ -100,6 +100,10 @@ main() {
 	tar -xzf "$tmp/$archive" -C "$tmp/unpacked" || fail "The archive could not be unpacked, so nothing was installed."
 	[ -f "$tmp/unpacked/tty1" ] || fail "The archive holds no tty1, so nothing was installed."
 
+	# Tried where it was unpacked, before anything in ~/.local/bin changes: a tty1 that cannot
+	# start here, as on a Linux without glibc, must not take the place of one that can.
+	said=$("$tmp/unpacked/tty1" --version) || fail "tty1 $version does not run on this machine, so nothing was installed."
+
 	# Written beside where it goes and moved over in one step: an earlier tty1 is either
 	# replaced whole or left as it was.
 	bin="$HOME/.local/bin"
@@ -109,8 +113,6 @@ main() {
 		fail "tty1 could not be put in $bin. An earlier tty1 there is as it was."
 	fi
 	new=''
-
-	said=$("$bin/tty1" --version) || fail "tty1 is in $bin, but it does not run on this machine."
 	say "$said is installed, at $bin/tty1."
 
 	case ":$PATH:" in
