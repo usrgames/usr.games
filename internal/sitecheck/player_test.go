@@ -187,7 +187,8 @@ type tab struct {
 	stop func() string
 }
 
-// open opens url in a headless Chrome 1000 pixels wide. It skips the test where there is no Chrome.
+// open opens url in a headless Chrome 1000 pixels wide, and returns once its page has loaded. It
+// skips the test where there is no Chrome.
 func open(t *testing.T, url string) tab {
 	t.Helper()
 	bin := chrome()
@@ -273,13 +274,22 @@ func open(t *testing.T, url string) tab {
 	send("", "Target.createTarget", map[string]any{"url": url}, &target)
 	var attached struct{ SessionID string }
 	send("", "Target.attachToTarget", map[string]any{"targetId": target.TargetID, "flatten": true}, &attached)
-	return tab{
+	p := tab{
 		call: func(method string, params map[string]any, result any) {
 			t.Helper()
 			send(attached.SessionID, method, params, result)
 		},
 		stop: stop,
 	}
+	// Chrome answers before url's page has replaced the blank one the tab opens on, and a script
+	// awaited in that one is cut off when it goes ("Execution context was destroyed"). So the page is
+	// waited for, by asking only what it answers at once, never a promise.
+	for end := time.Now().Add(time.Minute); p.evaluate(fmt.Sprintf(`String(location.origin === new URL(%q).origin && document.readyState === "complete")`, url)) != "true"; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("%s: wanted it loaded within a minute", url)
+		}
+	}
+	return p
 }
 
 // evaluate runs a script's expression in the page and returns its value, a string, once it is
@@ -288,6 +298,24 @@ func (p tab) evaluate(expression string) string {
 	var got struct{ Result struct{ Value string } }
 	p.call("Runtime.evaluate", map[string]any{"expression": expression, "returnByValue": true, "awaitPromise": true}, &got)
 	return got.Result.Value
+}
+
+// open hands back a page only once it has loaded. Here the page answers late and then loads slowly,
+// and is asked at once, with a promise: a blank page would answer for it, or be cut off as it
+// arrives, and a page still loading would say so.
+func TestOpenWaitsUntilThePageHasLoaded(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(500 * time.Millisecond)
+		fmt.Fprint(w, "<!doctype html><title>loaded</title><p>half")
+		w.(http.Flusher).Flush()
+		time.Sleep(500 * time.Millisecond)
+		fmt.Fprint(w, " and the rest</p>")
+	}))
+	t.Cleanup(server.Close)
+	p := open(t, server.URL+"/")
+	if got := p.evaluate(`new Promise(r => setTimeout(r)).then(() => document.readyState + " " + document.title)`); got != "complete loaded" {
+		t.Errorf("wanted the page loaded, %q, got %q", "complete loaded", got)
+	}
 }
 
 // A page that plays runs its game under the policy _headers gives it, which refuses any style
