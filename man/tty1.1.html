@@ -280,7 +280,9 @@
   <dd>This page, written here when <b>tty1 man</b> is asked for it.</dd>
 </dl>
 <p class="Pp">When <b>tty1 update</b> replaces <b>tty1</b> itself, it writes the
-    new program beside the old one and moves it over in one step.</p>
+    new program beside the old one, runs it once to ask its version, and only
+    then moves it over in one step. If the new program does not run on this
+    machine, the old one stays as it was.</p>
 </section>
 <section class="Sh">
 <h1 class="Sh" id="ENVIRONMENT"><a class="permalink" href="#ENVIRONMENT">ENVIRONMENT</a></h1>
