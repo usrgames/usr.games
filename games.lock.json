@@ -16,18 +16,18 @@
       "ladder.gif": "dfebc3b56bfccfc2ce92ee791323758ed9548687b8d09eccdd687fb6183750c5",
       "ladder.png": "1e479588514bcc44e113c719e2769ccd303668cbdffccf826e0fcfc5ec3e35a8",
       "merryround.6.html": "1f276b0671eb5b1853c4d017ce2661f297190a39d08ec5449833bbc4ec718d8c",
-      "merryround.wasm.gz": "88971002e9f62ef0df9b607fd98350828763c4b1075281ec332391e189f96ac1",
+      "merryround.wasm.gz": "b5128076f19dd2552ff4291792db92a053a3d332c93820145cdd7dcb208ecbb0",
       "putt.gif": "dccaefae323d7494d0d91ca15787cbefec9a6fc20741e96501e48cbb8ec2c361",
       "putt.png": "a415e3568d8eae668ba212cadb94202d1d49225c67ed4bee01acef246200fe70",
       "ringroll.gif": "85aa61db2cc46507186c43b8e02a926799e159f53ca3c173c95e48deaf0b7f2c",
       "ringroll.png": "4699e644e92718f4de85e4eb6d2e965fe2a8d0b03cbf31323b6450ab5a4db7c9",
-      "round.gif": "1fb4d328b1155ce52270b337c3370757c02080f0d8f745bf740a00c0acd12054",
-      "round.png": "06b468128c3a3e024a72b88ac3ed3665ea61cb412c639d6ac012bc57c19c1868",
+      "round.gif": "0a48527bd1b7467ebc00c36d837eeff558ca415e52040be9184c5200fe1db83c",
+      "round.png": "872800f0afdb3b46f72430d8731c45fa11652d11882b7ffb546ecf9ac8c70086",
       "typebar.gif": "4811a5cb61d924d96f37e8cda46e2c089ad0783b27279fa1d1fbb3e7dfe0257b",
       "typebar.png": "35bbb873b86b4d560066389d2bbaec5156db93d074789474e7b26044899d8ef0",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.8.0"
+    "version": "v0.8.1"
   },
   "rustwake": {
     "files": {
@@ -41,8 +41,8 @@
   },
   "tty1": {
     "files": {
-      "tty1.1.html": "64bda53d452c2a8d8f5991509e70ab03467feac8233442db8448dfdf14d99dde"
+      "tty1.1.html": "9480f8b96119b0c0698ac7deaf76403f858bea784a3cb3261602f0182002f0e0"
     },
-    "version": "v0.10.0"
+    "version": "v0.10.1"
   }
 }

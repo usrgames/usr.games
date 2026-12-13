@@ -29,7 +29,7 @@
     "blurb": "Three small games a day, dealt from five, the same for everyone, and one score to share.",
     "about": "Three of fuse, silt, tumbler, highwire and glint, a minute each, one after another, drawn from the day. Each scores up to 100, and the round scores their average, in one line to share.",
     "facts": "The round changes at midnight UTC. Signed in from tty1, your first round of the day goes on the day's board.",
-    "recording": "The round's five title cards in turn, each game playing itself behind its name: a spark running along a fuse, sand pouring past pegs into bins, a safe's dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, and a lantern's beam turning off mirrors onto lamps.",
+    "recording": "A carousel at night with the round's line lit beneath it, then the round's five title cards in turn, each game playing itself behind its name: a spark running along a fuse, sand pouring past pegs into bins, a safe's dial turning, a walker with a pole stepping out onto a high wire as a gust blows in, and a lantern's beam turning off mirrors onto lamps.",
     "keys": [["Enter", "play"], ["Arrows", "move"], ["Space", "act"], ["M", "sound"], ["Esc", "back"]]
   },
   {
