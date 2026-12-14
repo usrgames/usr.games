@@ -139,6 +139,8 @@ ul.cols { padding: 0; margin-bottom: 0; list-style: none; }
 .side, .doc { display: flex; flex-direction: column; gap: 22px; }
 .doc article { display: flex; flex-direction: column; gap: 8px; }
 .doc section p + p { margin-top: 8px; }
+/* The lines under a page's about line stand apart from it, and from each other, as paragraphs do. */
+.doc .about ~ p { margin-top: 8px; }
 .doc article + article { margin-top: 12px; padding-top: 22px; border-top: 2px dashed #2fd16a66; }
 .title img { height: 40px; width: auto; }
 .about { margin-top: 10px; }
