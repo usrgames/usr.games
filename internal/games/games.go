@@ -34,6 +34,10 @@ type Game struct {
 	// 2026-11-29 (#53); at 200 by 66 they stuttered. A game whose drawing costs more for each cell
 	// plays smaller, and so faster.
 	Cells [2]int `json:"cells,omitempty"`
+	// Keeps says what a game's day board keeps of each player: "first", their first go of the
+	// day, or "best", their best. A game with no board has none. The wall shows it as the game's
+	// tag, and the arcade's page names each game by it.
+	Keeps string `json:"keeps,omitempty"`
 }
 
 // PlaySize returns the size the game plays at in its page: columns, then rows.
@@ -73,12 +77,14 @@ func Load(path string) ([]Game, error) {
 			return nil, fmt.Errorf("%s: %s: players is 1p, 2p, 2p net or net, got %q", path, g.Name, g.Players)
 		case g.Program != "" && g.Program != g.Name && !slices.ContainsFunc(list, func(p Game) bool { return p.Name == g.Program && (p.Program == "" || p.Program == p.Name) }):
 			return nil, fmt.Errorf("%s: %s: its program %q is not an entry that names no program of its own", path, g.Name, g.Program)
-		case holds[g.Name] && (g.Blurb == "" || g.About != "" || g.Recording != "" || g.Facts != "" || len(g.Keys) != 0 || g.Cells != [2]int{}):
-			return nil, fmt.Errorf("%s: %s holds other games: it needs a blurb, which tty1's list shows, and has no about, facts, recording, keys or cells, which its games have on their pages", path, g.Name)
+		case holds[g.Name] && (g.Blurb == "" || g.About != "" || g.Recording != "" || g.Facts != "" || len(g.Keys) != 0 || g.Cells != [2]int{} || g.Keeps != ""):
+			return nil, fmt.Errorf("%s: %s holds other games: it needs a blurb, which tty1's list shows, and has no about, facts, recording, keys, cells or keeps, which its games have on their pages", path, g.Name)
 		case !holds[g.Name] && (g.Blurb == "" || g.About == "" || g.Facts == "" || g.Recording == "" || len(g.Keys) == 0):
 			return nil, fmt.Errorf("%s: %s: a blurb, an about, facts, a recording and keys are all needed", path, g.Name)
 		case g.Cells != [2]int{} && (g.Cells[0] < 80 || g.Cells[0] > 240 || g.Cells[1] < 24 || g.Cells[1] > 80):
 			return nil, fmt.Errorf("%s: %s: cells is columns from 80 to 240 and rows from 24 to 80, got %v", path, g.Name, g.Cells)
+		case !slices.Contains([]string{"", "first", "best"}, g.Keeps):
+			return nil, fmt.Errorf("%s: %s: keeps is first or best, or left out for a game with no board, got %q", path, g.Name, g.Keeps)
 		}
 		seen[g.Name] = true
 		if g.Program == "" {

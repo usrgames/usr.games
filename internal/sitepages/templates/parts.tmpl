@@ -34,4 +34,8 @@
 
 {{define "screen"}}<div class="screen"><img class="pic" src="/media/{{.Name}}/{{.Name}}.png" alt="{{.Recording}}" width="660" height="336"><img class="pic moving" src="/media/{{.Name}}/{{.Name}}.gif" alt="" width="660" height="336" loading="lazy"></div>{{end}}
 
+{{define "tag"}}{{.Players}}{{with .Keeps}}, {{if eq . "first"}}one go{{else}}best today{{end}}{{end}}{{end}}
+
+{{define "names"}}{{range $i, $n := .}}{{if $i}}{{if last $i $}} and {{else}}, {{end}}{{end}}{{if eq $n "round"}}the {{end}}{{$n}}{{end}}{{end}}
+
 {{define "games"}}<p class="cols">{{range .Games}}<a href="/{{.Name}}"{{if and $.Game (eq .Name $.Game.Name)}} class="rev" aria-current="page"{{end}}>{{.Name}}(6)</a>{{end}}</p>{{end}}

@@ -744,9 +744,15 @@ func TestEveryPageNamesTheFeed(t *testing.T) {
 // The line under the wall, after the count of games: Kyro's words, in pages.tmpl.
 const wallLine = "Arrows to choose, return to play."
 
+// tag returns what a game's screen and its page say after its name: how many play, then, for a
+// game with a board, what the board keeps of you.
+func tag(g games.Game) string {
+	return g.Players + map[string]string{"": "", "first": ", one go", "best": ", best today"}[g.Keeps]
+}
+
 // The front page is a wall of screens, as tty1's floor is: every game once, A to Z, each a link to
-// its page that names the game and how many play before the still of its recording, whose
-// description is the still's. Every game's words, its blurb, Play to the same page and "or press
+// its page that names the game and its tag before the still of its recording, whose description
+// is the still's. The game's page carries the same tag under its name. Every game's words, its blurb, Play to the same page and "or press
 // return", are in the page, so that without the script they are there to be shown. One screen is
 // faced as the page comes, the first: its recording plays and its words show, and every other's
 // recording and words are hidden until floor.js faces it. The line under the wall counts the
@@ -764,13 +770,17 @@ func TestTheWallHoldsEveryGameAndCountsThem(t *testing.T) {
 	for i, g := range gs {
 		name, hidden := regexp.QuoteMeta(g.Name), map[bool]string{true: "", false: " hidden"}[i == 0]
 		link := `href="/` + name + `(?:#play)?"`
-		screen := regexp.MustCompile(`<div class="cell"><a class="row" ` + link + `><span class="cap"><span>` + name + `\(6\)</span><span>` + regexp.QuoteMeta(g.Players) + `</span></span>` +
+		screen := regexp.MustCompile(`<div class="cell"><a class="row" ` + link + `><span class="cap"><span>` + name + `\(6\)</span><span>` + regexp.QuoteMeta(tag(g)) + `</span></span>` +
 			`<span class="screen"><img class="pic" src="/media/` + name + `/` + name + `\.png" alt="` + regexp.QuoteMeta(html.EscapeString(g.Recording)) + `" width="660" height="336">` +
 			`<img class="pic moving" src="/media/` + name + `/` + name + `\.gif" alt="" width="660" height="336" loading="lazy"` + hidden + `></span></a></div>`)
 		at := screen.FindStringIndex(index)
 		if at == nil {
-			t.Errorf("wanted a screen for %s: a link to its page with its name first, then how many play, then its still described as its recording is, and its recording %s", g.Name, map[bool]string{true: "playing", false: "hidden"}[i == 0])
+			t.Errorf("wanted a screen for %s: a link to its page with its name first, then %q, then its still described as its recording is, and its recording %s", g.Name, tag(g), map[bool]string{true: "playing", false: "hidden"}[i == 0])
 			continue
+		}
+		if !strings.Contains(read(t, "site", g.Name+".html"), `height="80"></h1>
+      <p class="dim">`+tag(g)+`</p>`) {
+			t.Errorf("%s.html: wanted %q under its name", g.Name, tag(g))
 		}
 		if at[0] < last {
 			t.Errorf("wanted the screens from A to Z, found %s out of place", g.Name)
@@ -797,6 +807,38 @@ func TestTheWallHoldsEveryGameAndCountsThem(t *testing.T) {
 	}
 	if !strings.Contains(index, `<p class="hint dim">`+want+" "+wallLine) {
 		t.Errorf("wanted the line under the wall to say %q", want+" "+wallLine)
+	}
+}
+
+// The arcade's page opens with five short lines for players, under its about line, before any
+// heading; the rest is the fine print. There, the boards sentence names each game whose board
+// keeps the first go or the best once, by what it keeps, and no other: breakshot's board, which
+// pays, has a paragraph of its own.
+func TestTheArcadePageOpensWithFivePlayerLines(t *testing.T) {
+	page := read(t, "site", "arcade.html")
+	top, _, _ := strings.Cut(page, "<h2")
+	about, lines, _ := strings.Cut(top, `<p class="about">`)
+	if strings.Contains(about, "<p>") || strings.Count(lines, "<p") != 5 || strings.Count(lines, "<p>") != 5 {
+		t.Errorf("arcade.html: wanted five <p> with no class under the about line, before the first heading, got %d", strings.Count(lines, "<p>"))
+	}
+	if !strings.Contains(page, "<h2>The fine print</h2>") {
+		t.Error("arcade.html: wanted the paragraphs under The fine print")
+	}
+	m := regexp.MustCompile(`It keeps a board for each of the other games with a day of its own: (.*?)\. None earns tickets yet\.`).FindStringSubmatch(page)
+	if m == nil {
+		t.Fatal("arcade.html: wanted the sentence that names the boards")
+	}
+	first, best, ok := strings.Cut(m[1], ", where your first go of the day counts")
+	if !ok {
+		first, best = "", m[1]
+	}
+	group := map[string]string{"first": first, "best": best}
+	for _, g := range games.Rows(list(t)) {
+		word := regexp.MustCompile(`\b` + g.Name + `\b`)
+		want := map[bool]int{true: 1}[g.Keeps != "" && g.Name != "breakshot"]
+		if n := len(word.FindAllString(m[1], -1)); n != want || n == 1 && !word.MatchString(group[g.Keeps]) {
+			t.Errorf("arcade.html: wanted %s named %d times in the boards sentence, with the games whose board keeps %q, got %d: %s", g.Name, want, g.Keeps, n, m[1])
+		}
 	}
 }
 

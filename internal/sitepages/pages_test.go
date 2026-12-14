@@ -1,5 +1,5 @@
-// Package sitepages writes the pages of the site, and the devlog's feed, from games.json, the
-// notes in plan/, the manual pages games.lock.json pins and the templates beside this file. It has no code of its own outside its test: the pages are committed, Cloudflare serves
+// Package sitepages writes the pages of the site, the devlog's feed and the headers Cloudflare
+// sends, from games.json, the notes in plan/, the manual pages games.lock.json pins and the templates beside this file. It has no code of its own outside its test: the pages are committed, Cloudflare serves
 // them as they are, and no Go runs when the site is deployed.
 //
 // To write them again after a change to games.json, a note, a pin or a template:
@@ -22,6 +22,7 @@ import (
 	"html/template"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -55,6 +56,8 @@ type page struct {
 	Man      map[string]string // the section of each program with a manual page on the site
 	Manuals  []manual          // every manual page, A to Z
 	Manual   *manual           // on a manual's own page, that manual
+	First    []string          // on the arcade's page, the games whose board keeps the first go
+	Best     []string          // and those whose board keeps the best
 }
 
 // manual is one pinned manual page: its program, its section, the release it came in, its
@@ -325,21 +328,111 @@ func listing(t *testing.T, programs, rows []games.Game, pins []games.Pin) string
 	return string(out) + "\n"
 }
 
-// pages returns every made text file of the site, the pages, the feed and the list of games, by
-// its path in site/.
+// policy is what a browser may load on every page of the site.
+const policy = "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+// headersAround is site/_headers around the rules of the pages that play: the policy, then
+// those rules, then the rest.
+const headersAround = `# What a browser may load on usr.games: this site's own files, and the one script Cloudflare
+# adds to each page at the edge to count visits, which reports back to this same address.
+# Nothing written inside a page is run. A test holds the pages to this policy.
+/*
+  Content-Security-Policy: %s
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# A game's page plays the game, and a browser compiles the game's WebAssembly only where the
+# policy says 'wasm-unsafe-eval'. Each page that plays takes the policy above off and sets it again
+# with that one word more, and a game played over the net may also reach the studio's relay, which
+# answers pages of usr.games alone: by https, and by wss where its page holds a room open as a
+# socket. Its scripts are still this site's alone. A test holds every page that plays to this, and
+# no other page.
+%s
+# A game's build and glonk's player are kept at addresses that carry their version, so a browser
+# may keep them for good.
+/play/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The two key files are text. Left alone, one has no kind at all and the other, for its ending,
+# is called a Publisher document, and a browser told not to guess would only offer to save them.
+/etc/allowed_signers
+  Content-Type: text/plain; charset=utf-8
+/etc/release-cert.pub
+  Content-Type: text/plain; charset=utf-8
+
+# The installer is read in a browser by anyone careful before it is piped to sh.
+/install.sh
+  Content-Type: text/plain; charset=utf-8
+
+# A preview is a draft, at an address of Cloudflare's: search engines are told not to list it.
+https://:preview.:account.workers.dev/*
+  X-Robots-Tag: noindex
+`
+
+// headers returns site/_headers, which Cloudflare sends with every answer: a rule for the page
+// of each row that plays, in the order of games.json, giving the policy with 'wasm-unsafe-eval',
+// and the relay for a row played over the net. So a new row's page plays with no hand edit here.
+func headers(rows []games.Game, play map[string]string) string {
+	game := strings.Replace(policy, "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
+	var b strings.Builder
+	for _, g := range rows {
+		if play[g.Name] == "" {
+			continue
+		}
+		p := game
+		if strings.Contains(g.Players, "net") {
+			relay := "https://relay.usr.games"
+			// rustwake's page holds its co-op room open as a socket, which a policy names apart.
+			if g.Name == "rustwake" {
+				relay += " wss://relay.usr.games"
+			}
+			p = strings.Replace(p, "connect-src 'self'", "connect-src 'self' "+relay, 1)
+		}
+		fmt.Fprintf(&b, "/%s\n  ! Content-Security-Policy\n  Content-Security-Policy: %s\n", g.Name, p)
+	}
+	return fmt.Sprintf(headersAround, policy, b.String())
+}
+
+// boards returns the rows the arcade's page names by what their board keeps: first, those that
+// keep the first go of the day, then those that keep the best, each in the order of games.json.
+// breakshot is left out: its board, which pays, has a paragraph of its own there.
+func boards(rows []games.Game) (first, best []string) {
+	for _, g := range rows {
+		switch {
+		case g.Name == "breakshot":
+		case g.Keeps == "first":
+			first = append(first, g.Name)
+		case g.Keeps == "best":
+			best = append(best, g.Name)
+		}
+	}
+	return first, best
+}
+
+// templates returns the pages' templates.
+func templates(t *testing.T) *template.Template {
+	t.Helper()
+	tmpl, err := template.New("").Funcs(template.FuncMap{
+		// The width a drawn name is given in a page: ten units a cell, six cells a letter.
+		"namew": func(name string, more int) int { return (len(name) + more) * 60 },
+		// Whether i is the last place in a list, where a list of names says "and".
+		"last": func(i int, list []string) bool { return i == len(list)-1 },
+	}).ParseGlob(filepath.Join("templates", "*.tmpl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tmpl
+}
+
+// pages returns every made text file of the site, the pages, the feed, the list of games and the
+// headers, by its path in site/.
 func pages(t *testing.T) map[string]string {
 	t.Helper()
 	list, err := games.Load(root("games.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	tmpl, err := template.New("").Funcs(template.FuncMap{
-		// The width a drawn name is given in a page: ten units a cell, six cells a letter.
-		"namew": func(name string, more int) int { return (len(name) + more) * 60 },
-	}).ParseGlob(filepath.Join("templates", "*.tmpl"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	tmpl := templates(t)
 
 	notes, err := plan.Load(root("plan"))
 	if err != nil {
@@ -417,7 +510,9 @@ func pages(t *testing.T) map[string]string {
 		render(g.Name+".html", "game", p)
 	}
 	render("tty1.html", "tty1", base("tty1: the usr.games launcher", "One command that opens the arcade, installs the games, keeps them current, and starts them.", "tty1"))
-	render("arcade.html", "arcade", base("arcade: the usr.games server", "What the arcade's server does, and what it keeps.", "arcade"))
+	arcade := base("arcade: the usr.games server", "What the arcade's server does, and what it keeps.", "arcade")
+	arcade.First, arcade.Best = boards(rows)
+	render("arcade.html", "arcade", arcade)
 	render("terminals.html", "terminals", base("Bring a good terminal: usr.games", "Which terminals show the games at their best, and what you see in the others.", ""))
 	index := base("The manual: usr.games", "The manual pages of the games and of tty1, as each release ships them.", "")
 	index.Manuals = mans
@@ -443,6 +538,7 @@ func pages(t *testing.T) map[string]string {
 	missing := base("No such file or directory: usr.games", "Nothing lives at this address.", "")
 	missing.NoIndex = true
 	render("404.html", "404", missing)
+	out["_headers"] = headers(rows, play)
 	return out
 }
 
@@ -489,5 +585,47 @@ func TestEveryPageOfTheSiteIsWrittenHere(t *testing.T) {
 		if _, ok := made[filepath.ToSlash(rel)]; !ok {
 			t.Errorf("site/%s is written by nothing here: remove it, or add it to the pages", filepath.ToSlash(rel))
 		}
+	}
+}
+
+// A new row's pull request is its row in games.json and its pin, and no hand edit: the headers
+// give its page the policy of a page that plays, with the relay for a game played over the net,
+// and the arcade's page names it by what its board keeps. Tried on games.json with one made-up
+// row more, which needs no pin.
+func TestANewRowIsOnlyItsRow(t *testing.T) {
+	list, err := games.Load(root("games.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, play := games.Rows(list), map[string]string{}
+	for _, g := range rows {
+		play[g.Name] = "v1.0.0"
+	}
+	more := append(slices.Clone(rows), games.Game{Name: "throwaway", Program: "merryround", Players: "2p net", Keeps: "best"})
+
+	was := headers(rows, play)
+	if got := headers(more, play); got != was {
+		t.Errorf("wanted no rule for a row whose page does not play, got:\n%s", got)
+	}
+	ringroll := regexp.MustCompile(`(?m)^/ringroll\n(?:  .*\n)+`).FindString(was)
+	if ringroll == "" {
+		t.Fatal("_headers: wanted a rule for ringroll, a row played over the net")
+	}
+	want := strings.Replace(was, "\n# A game's build", strings.Replace(ringroll, "/ringroll", "/throwaway", 1)+"\n# A game's build", 1)
+	play["throwaway"] = "v1.0.0"
+	if got := headers(more, play); got != want {
+		t.Errorf("wanted the new row's page given the rule ringroll's has, after the others, got:\n%s", got)
+	}
+
+	var p page
+	if p.First, p.Best = boards(more); !slices.Contains(p.Best, "throwaway") {
+		t.Errorf("wanted the new row among the boards that keep the best, got %q and %q", p.First, p.Best)
+	}
+	var b bytes.Buffer
+	if err := templates(t).ExecuteTemplate(&b, "arcade", p); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), " and throwaway, where your best does. None earns tickets yet.") {
+		t.Errorf("wanted the arcade's page to name the new row last of the boards that keep the best, got:\n%s", b.String())
 	}
 }
