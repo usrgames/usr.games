@@ -27,8 +27,6 @@
       "ladder.png": "1e479588514bcc44e113c719e2769ccd303668cbdffccf826e0fcfc5ec3e35a8",
       "merryround.6.html": "dc8a3faeb6dbd74485861b2b4dbf2f6fa762cf9476299545ad814164cc771d4b",
       "merryround.wasm.gz": "587f662cbf4e8d4b455c915fc6503bbf176cc8caf3ae82d4496b16eb29c5b1cd",
-      "putt.gif": "dccaefae323d7494d0d91ca15787cbefec9a6fc20741e96501e48cbb8ec2c361",
-      "putt.png": "a415e3568d8eae668ba212cadb94202d1d49225c67ed4bee01acef246200fe70",
       "ringroll.gif": "85aa61db2cc46507186c43b8e02a926799e159f53ca3c173c95e48deaf0b7f2c",
       "ringroll.png": "4699e644e92718f4de85e4eb6d2e965fe2a8d0b03cbf31323b6450ab5a4db7c9",
       "typebar.gif": "4811a5cb61d924d96f37e8cda46e2c089ad0783b27279fa1d1fbb3e7dfe0257b",
@@ -36,6 +34,16 @@
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
     "version": "v0.9.0"
+  },
+  "putt": {
+    "files": {
+      "putt.6.html": "2b175b21d2245299778d685675148b4b946bc81da05bee8a15d776ec9e97f687",
+      "putt.gif": "dccaefae323d7494d0d91ca15787cbefec9a6fc20741e96501e48cbb8ec2c361",
+      "putt.png": "a415e3568d8eae668ba212cadb94202d1d49225c67ed4bee01acef246200fe70",
+      "putt.wasm.gz": "72d49ac373fd7f9d6a7d301e158cf2c83bd149dbb8a4d8872ce1f48658de134f",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
   },
   "rustwake": {
     "files": {
