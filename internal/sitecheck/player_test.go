@@ -19,6 +19,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/usrgames/usr.games/internal/games"
 )
 
 // The player a game's page plays with: glonk.js, from one tag of glonk, which draws the game itself.
@@ -318,6 +320,20 @@ func TestOpenWaitsUntilThePageHasLoaded(t *testing.T) {
 	}
 }
 
+// wide returns the address of the page the two tests below open: the first row, A to Z, that
+// plays in its page at 160 columns by 53 rows, the size whose box and column they measure. It is
+// read from games.json, so a row that leaves takes no test with it.
+func wide(t *testing.T) string {
+	t.Helper()
+	for _, g := range games.ByName(games.Rows(list(t))) {
+		if g.PlaySize() == [2]int{160, 53} && plays(read(t, "site", g.Name+".html")) {
+			return "/" + g.Name
+		}
+	}
+	t.Fatal("wanted a row of games.json that plays in its page at 160 columns by 53 rows")
+	return ""
+}
+
 // A page that plays runs its game under the policy _headers gives it, which refuses any style
 // written into the page: glonk's player draws on its own canvas and writes none. One play page,
 // opened at #play in a headless Chrome 1000 pixels wide, has to be served with its policy, be
@@ -326,7 +342,8 @@ func TestOpenWaitsUntilThePageHasLoaded(t *testing.T) {
 // by name and fails it if it skipped.
 func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 	url, sent := served(t)
-	p := open(t, url+"/round#play")
+	at := wide(t)
+	p := open(t, url+at+"#play")
 
 	// The page as it stands, read until its game is drawing or a minute has passed. play.js marks
 	// the page playing before glonk.js starts the game, which then adds its canvas.
@@ -341,31 +358,33 @@ func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 	log := p.stop()
 
 	// Without its policy the page would break none, so it has to have been served with it.
-	if got, want := sent("/round").Values("Content-Security-Policy"), rule(t, "/round")["Content-Security-Policy"]; len(got) != 1 || got[0] != want {
-		t.Errorf("/round: wanted it served with its policy alone, %q, got %q", want, got)
+	if got, want := sent(at).Values("Content-Security-Policy"), rule(t, at)["Content-Security-Policy"]; len(got) != 1 || got[0] != want {
+		t.Errorf("%s: wanted it served with its policy alone, %q, got %q", at, want, got)
 	}
 	_, main, _ := strings.Cut(dom, "<main")
 	main = main[:min(len(main), 600)]
 	if !strings.Contains(dom, `class="page playing"`) || !strings.Contains(dom, "<canvas") {
-		t.Errorf("/round#play: wanted the game playing on its canvas, got %s and <main%s", gate, main)
+		t.Errorf("%s#play: wanted the game playing on its canvas, got %s and <main%s", at, gate, main)
 	} else if box != "800 by 530" {
-		t.Errorf("/round#play: wanted the game's box 800 by 530 pixels, its canvas alone, got %s", box)
+		t.Errorf("%s#play: wanted the game's box 800 by 530 pixels, its canvas alone, got %s", at, box)
 	}
 	for _, line := range strings.Split(log, "\n") {
 		if strings.Contains(line, "Content Security Policy") {
-			t.Errorf("/round#play: wanted nothing refused by the policy, got %s", line)
+			t.Errorf("%s#play: wanted nothing refused by the policy, got %s", at, line)
 		}
 	}
 }
 
-// Play is offered only where the game fits the page's column: round's 160 columns at the narrowest
-// cell, 5 pixels, are 800. The window is wider than the column by the page's margins, and by its
-// scrollbar where one is not drawn over the page. So round's page is opened at widths whose column
+// Play is offered only where the game fits the page's column: 160 columns at the narrowest cell, 5
+// pixels, are 800. The window is wider than the column by the page's margins, and by its scrollbar
+// where one is not drawn over the page. So the page of a game that plays at 160 columns is opened
+// at widths whose column
 // falls either side of 800, with no scrollbar and with one 15 pixels wide, as Chrome draws on Linux
 // and Windows, and at each Play has to be offered exactly where its column holds 800 pixels.
 func TestPlayIsOfferedWhereTheGameFits(t *testing.T) {
 	url, _ := served(t)
-	p := open(t, url+"/round")
+	at := wide(t)
+	p := open(t, url+at)
 	for _, bar := range []int{0, 15} {
 		if bar > 0 {
 			// A scrollbar of the width asked, drawn beside the page on every system: a stylesheet
@@ -397,10 +416,10 @@ func TestPlayIsOfferedWhereTheGameFits(t *testing.T) {
 				t.Fatal(err)
 			}
 			if got.Bar != bar {
-				t.Fatalf("round at %d pixels: wanted a scrollbar %d pixels wide, got %d", width, bar, got.Bar)
+				t.Fatalf("%s at %d pixels: wanted a scrollbar %d pixels wide, got %d", at, width, bar, got.Bar)
 			}
 			if got.Offered != (got.Column >= 800) {
-				t.Errorf("round at %d pixels with a scrollbar of %d: its column is %g pixels, so wanted Play offered %t, got %t", width, bar, got.Column, !got.Offered, got.Offered)
+				t.Errorf("%s at %d pixels with a scrollbar of %d: its column is %g pixels, so wanted Play offered %t, got %t", at, width, bar, got.Column, !got.Offered, got.Offered)
 			}
 		}
 	}
