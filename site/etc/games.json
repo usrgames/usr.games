@@ -20,6 +20,12 @@
       "version": "v0.9.0"
     },
     {
+      "name": "putt",
+      "players": "2p net",
+      "blurb": "Nine holes on a night green, a new course each day: alone, at one keyboard, or online.",
+      "version": "v0.10.0"
+    },
+    {
       "name": "rustwake",
       "players": "2p net",
       "blurb": "Clear the rogue machines out of a dark plant.",
@@ -53,7 +59,7 @@
     },
     {
       "name": "putt",
-      "program": "merryround",
+      "program": "putt",
       "players": "2p net",
       "blurb": "Nine holes on a night green, a new course each day: alone, at one keyboard, or online."
     },
