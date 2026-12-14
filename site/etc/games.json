@@ -58,12 +58,6 @@
       "blurb": "Nine balls up a lane into the rings: alone, at one keyboard, or online."
     },
     {
-      "name": "round",
-      "program": "merryround",
-      "players": "1p",
-      "blurb": "Three small games a day, dealt from five, the same for everyone, and one score to share."
-    },
-    {
       "name": "rustwake",
       "program": "rustwake",
       "players": "2p net",

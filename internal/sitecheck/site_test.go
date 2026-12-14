@@ -879,6 +879,39 @@ func TestAProgramThatHoldsGamesHasNoPage(t *testing.T) {
 	}
 }
 
+// The round was a game until 2026-12-14, when it retired before it ever paid (#133). Nothing the
+// site writes names it as a game: no page or folder of its own, no link, screen or line of a list,
+// no page opened at it, and no sentence of the arcade's page. man/ and play/ are left out: a
+// manual page and a build are their release's own, and change only with a pin.
+func TestNothingTheSiteWritesNamesTheRound(t *testing.T) {
+	round := regexp.MustCompile(`(?i)/round\b|\bround\(6\)|"round"|\bthe round\b`)
+	err := filepath.WalkDir(site, func(path string, d fs.DirEntry, err error) error {
+		rel, _ := filepath.Rel(site, path)
+		switch rel = filepath.ToSlash(rel); {
+		case err != nil:
+			return err
+		case rel == "man" || rel == "play":
+			return filepath.SkipDir
+		case rel == "media/round":
+			t.Errorf("site/%s: wanted no folder of the round's", rel)
+			return filepath.SkipDir
+		case d.IsDir() || !slices.Contains([]string{".html", ".css", ".js", ".json", ".svg", ".xml", ".txt", ".sh", ""}, filepath.Ext(path)):
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		for _, m := range round.FindAll(data, -1) {
+			t.Errorf("site/%s: wanted the round named nowhere, found %q", rel, m)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 // The front page names a few good terminals in one line, and the terminals page has the whole
 // list. A name on the first must be on the second.
 func TestTheFrontPagesTerminalsAreOnTheTerminalsPage(t *testing.T) {
