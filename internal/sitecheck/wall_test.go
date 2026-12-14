@@ -3,6 +3,7 @@ package sitecheck
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -49,6 +50,16 @@ func (p tab) state(t *testing.T) state {
 		t.Fatal(err)
 	}
 	return s
+}
+
+// screens is how many screens the wall has.
+func (p tab) screens(t *testing.T) int {
+	t.Helper()
+	n, err := strconv.Atoi(p.evaluate(`String(document.querySelectorAll(".wall .row").length)`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n
 }
 
 // point moves the pointer to x, y in the window.
@@ -145,12 +156,22 @@ func TestTheWallInABrowser(t *testing.T) {
 		p.size(t, 1280, 800)
 		// The first screen faced, and nothing focused.
 		p.evaluate(`document.querySelector(".wall .row").focus(), document.activeElement.blur(), scrollTo(0, 0), ""`)
-		// Two columns wide, four rows of two. Up on the top row and Down on the bottom one stay put.
-		for _, k := range []struct {
+		// Two columns wide; Down walks the first column to the bottom row, where it stays put.
+		n := p.screens(t)
+		if n < 4 {
+			t.Fatalf("wanted at least two rows of two screens to walk, got %d screens", n)
+		}
+		type step struct {
 			key  string
 			code int
 			want int
-		}{{"ArrowRight", 39, 1}, {"ArrowUp", 38, 1}, {"ArrowDown", 40, 3}, {"ArrowDown", 40, 5}, {"ArrowLeft", 37, 4}, {"ArrowDown", 40, 6}, {"ArrowDown", 40, 6}} {
+		}
+		steps := []step{{"ArrowRight", 39, 1}, {"ArrowUp", 38, 1}, {"ArrowDown", 40, 3}, {"ArrowLeft", 37, 2}}
+		for i := 4; i < n; i += 2 {
+			steps = append(steps, step{"ArrowDown", 40, i})
+		}
+		steps = append(steps, step{"ArrowDown", 40, (n - 1) / 2 * 2})
+		for _, k := range steps {
 			p.press(k.key, k.code)
 			if got := p.state(t); got != (state{k.want, k.want}) {
 				t.Fatalf("after %s, wanted screen %d lit and focused, got %+v", k.key, k.want, got)
@@ -251,21 +272,22 @@ func TestTheWallInABrowser(t *testing.T) {
 	})
 
 	t.Run("down onto a short last row takes its last screen", func(t *testing.T) {
-		// The page again, with its last game taken off before floor.js reads the wall: seven
-		// screens, two columns wide, the last row one screen long.
+		// The page again; an even count loses its last game before floor.js reads it: a short last row.
 		p.call("Page.enable", nil, &struct{}{})
-		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `window.short = true; document.addEventListener("readystatechange", () => { for (const s of [".wall .cell", ".faced .att"]) [...document.querySelectorAll(s)].pop().remove(); }, {once: true});`}, &struct{}{})
+		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `window.short = true; document.addEventListener("readystatechange", () => { if (document.querySelectorAll(".wall .cell").length % 2 === 0) for (const s of [".wall .cell", ".faced .att"]) [...document.querySelectorAll(s)].pop().remove(); }, {once: true});`}, &struct{}{})
 		p.call("Page.navigate", map[string]any{"url": p.evaluate(`location.href`)}, &struct{}{})
 		for end := time.Now().Add(time.Minute); p.evaluate(`String(window.short === true && document.readyState === "complete" && !!document.querySelector(".floor.tile"))`) != "true"; time.Sleep(100 * time.Millisecond) {
 			if time.Now().After(end) {
-				t.Fatal("wanted the front page loaded again, with seven screens, within a minute")
+				t.Fatal("wanted the front page loaded again, with an odd number of screens, within a minute")
 			}
 		}
 		p.size(t, 1280, 800)
-		p.evaluate(`document.querySelectorAll(".wall .row")[5].focus({preventScroll: true}), ""`)
+		// Down from the last full row's second screen, which has nothing under it.
+		n := p.screens(t)
+		p.evaluate(fmt.Sprintf(`document.querySelectorAll(".wall .row")[%d].focus({preventScroll: true}), ""`, n-2))
 		p.press("ArrowDown", 40)
-		if got := p.state(t); got != (state{6, 6}) {
-			t.Errorf("seven screens two columns wide, after the down arrow from the sixth, wanted the seventh lit and focused, got %+v", got)
+		if got := p.state(t); got != (state{n - 1, n - 1}) {
+			t.Errorf("%d screens two columns wide, after the down arrow from screen %d, wanted the last, screen %d, lit and focused, got %+v", n, n-2, n-1, got)
 		}
 	})
 
