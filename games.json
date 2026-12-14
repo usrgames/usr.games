@@ -82,7 +82,6 @@
   },
   {
     "name": "howfar",
-    "program": "merryround",
     "players": "1p",
     "keeps": "first",
     "blurb": "Five hulls hidden in a dark sea, found by pings, the same for everyone each day.",

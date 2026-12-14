@@ -8,6 +8,12 @@
       "version": "v0.15.2"
     },
     {
+      "name": "howfar",
+      "players": "1p",
+      "blurb": "Five hulls hidden in a dark sea, found by pings, the same for everyone each day.",
+      "version": "v0.10.0"
+    },
+    {
       "name": "merryround",
       "players": "2p net",
       "blurb": "Small games, and a round of three each day.",
@@ -35,7 +41,7 @@
     },
     {
       "name": "howfar",
-      "program": "merryround",
+      "program": "howfar",
       "players": "1p",
       "blurb": "Five hulls hidden in a dark sea, found by pings, the same for everyone each day."
     },

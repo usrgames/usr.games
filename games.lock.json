@@ -9,12 +9,20 @@
     },
     "version": "v0.15.2"
   },
+  "howfar": {
+    "files": {
+      "howfar.6.html": "c0ee3996f8f4bfa1026f51b374eda8b1696502f208bbd3e8edfb6db18edf1145",
+      "howfar.gif": "e7d23a12e9327aade3fb49df88dcd74baae408d131a23298cac63f659675ade7",
+      "howfar.png": "3abb56996148b9ea6fedc7e61b22d91fbb4e548852139164c9cfae7b598a086a",
+      "howfar.wasm.gz": "d9d11c9f908fccc167fd2097564666344244015e2ef03a1c16b808c9fe3e142c",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
+  },
   "merryround": {
     "files": {
       "barrage.gif": "1f41dd2dee638f40c23acf26f91d57ba9e327696c55ae1aa4daaa9e07ae572b8",
       "barrage.png": "e9d391b288c3cd6a0b9d50d5328466c3e291ee366376a516fe24a97d28c15428",
-      "howfar.gif": "e7d23a12e9327aade3fb49df88dcd74baae408d131a23298cac63f659675ade7",
-      "howfar.png": "3abb56996148b9ea6fedc7e61b22d91fbb4e548852139164c9cfae7b598a086a",
       "ladder.gif": "dfebc3b56bfccfc2ce92ee791323758ed9548687b8d09eccdd687fb6183750c5",
       "ladder.png": "1e479588514bcc44e113c719e2769ccd303668cbdffccf826e0fcfc5ec3e35a8",
       "merryround.6.html": "dc8a3faeb6dbd74485861b2b4dbf2f6fa762cf9476299545ad814164cc771d4b",
