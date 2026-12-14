@@ -49,8 +49,8 @@
   },
   "tty1": {
     "files": {
-      "tty1.1.html": "daf6ca9e685d9b095eaf159df4eab48ab726e66936da54009894460f96a74c38"
+      "tty1.1.html": "777c66d493f0b1a3ef8f9f2fcbc6133fd475a457c063c938ede93b6b1093bc1c"
     },
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   }
 }
