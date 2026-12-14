@@ -52,7 +52,8 @@
     passage, a minute on the keys, alone or racing a friend online. putt is nine
     holes on a night green, a new course each day: alone, at one keyboard, or
     online. ladder is two words and a ladder between them, one letter a rung,
-    the same for everyone each day.</p>
+    the same for everyone each day. howfar is five hulls hidden in a dark sea,
+    found by pings, the same for everyone each day.</p>
 <p class="Pp">The round changes at midnight UTC. Signed in from tty1, your first
     round of the day goes on the day's board.</p>
 <p class="Pp">It needs a terminal of at least 80 columns by 24 rows. In a
@@ -82,6 +83,8 @@
   <dd>nine holes on the night green, fewest strokes</dd>
   <dt>ladder</dt>
   <dd>the day's two words, one letter a rung</dd>
+  <dt>howfar</dt>
+  <dd>the day's hidden hulls, fewest pings</dd>
   <dt>boards</dt>
   <dd>today's best</dd>
   <dt>card</dt>
@@ -175,6 +178,14 @@
   <dt>ladder</dt>
   <dd>Climb from the bottom word to the top one. Change one letter a rung, and
       make a word every time. Fewer rungs score more.</dd>
+  <dt>howfar</dt>
+  <dd>Five hulls hide in the day's sea, whose shape changes with the day: round,
+      wide, with an island, or narrow in the middle. Move over it and ping. A
+      ping on a hull finds it. Anywhere else, a ring comes back as far out as
+      the nearest hull still hidden: that hull lies on the ring, and none still
+      hidden lies inside it. Its echo comes later and lower the farther the
+      ring, and the ring stays drawn, so the sound is never needed. Find all
+      five in the fewest pings. You have forty pings.</dd>
 </dl>
 <p class="Pp">Played from the menu, fuse, silt, tumbler, highwire and glint deal
     a new puzzle each go, so the day's round stays unseen until you play it.
@@ -249,6 +260,15 @@
   <dt>a ladder alone</dt>
   <dd>A new ladder each go.</dd>
 </dl>
+<p class="Pp">howfar's card offers two ways to play:</p>
+<dl class="Bl-tag">
+  <dt>the day's sea</dt>
+  <dd>The same sea for everyone each day. Signed in from tty1, the first time
+      you find all five each day goes on its board.</dd>
+  <dt>the seven seas</dt>
+  <dd>Seven seas in a row, new each go. The first hides one hull and the seventh
+      seven. One supply of 100 pings lasts all seven.</dd>
+</dl>
 <p class="Pp">Once a game played from the menu ends,
     <code class="Ic">Enter</code> plays it again, and
     <code class="Ic">Esc</code> goes back to the menu.
@@ -280,12 +300,12 @@
 <p class="Pp">Started by <code class="Ic">tty1 run merryround</code> after
     <code class="Ic">tty1 login</code>, <code class="Nm">merryround</code> posts
     your round, your runs of the day's lane, the day's passage and the day's
-    course, your clears of the day's targets, and your climbs of the day's
-    ladder to the arcade, which plays each one again to score it. The end card
-    shows the day's board, and boards shows today's best of each. A run's box
-    says the tickets it earned, if any. usr.games/arcade says which games earn
-    them. Signed out, the end card says how to sign in, and nothing is
-  posted.</p>
+    course, your clears of the day's targets, your climbs of the day's ladder,
+    and your sweeps of the day's sea to the arcade, which plays each one again
+    to score it. The end card shows the day's board, and boards shows today's
+    best of each. A run's box says the tickets it earned, if any.
+    usr.games/arcade says which games earn them. Signed out, the end card says
+    how to sign in, and nothing is posted.</p>
 <p class="Pp">Signed in, each menu row with a board ends with the stamps it has,
     in the order played, par, ace, each filled once you earn it, and the end
     card names a new one.</p>
@@ -304,8 +324,8 @@
     sound / Esc back</p>
 <p class="Pp">Each screen shows its own keys at its foot:</p>
 <dl class="Bl-tag">
-  <dt>the menu, and the cards of ringroll, barrage, typebar, putt and
-    ladder</dt>
+  <dt>the menu, and the cards of ringroll, barrage, typebar, putt, ladder and
+    howfar</dt>
   <dd>Up Down choose / Enter play / M sound / Esc back</dd>
   <dt>a title card</dt>
   <dd>Enter play / Esc back</dd>
@@ -375,6 +395,13 @@
       <li>Space skip ahead</li>
     </ul>
   </dd>
+  <dt>howfar</dt>
+  <dd>
+    <ul class="Bl-item Bl-compact">
+      <li>Arrows move / Space ping / Esc leave</li>
+      <li>Space skip ahead</li>
+    </ul>
+  </dd>
   <dt>a game's end card</dt>
   <dd>Enter play again / Esc back</dd>
   <dt>the round's end card</dt>
@@ -393,10 +420,10 @@
   <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><code class="Ev">TTY1_PLAY</code></a></dt>
   <dd>A token for playing. With it <code class="Nm">merryround</code> posts your
       round, your runs of the day's lane, the day's passage and the day's
-      course, your clears of the day's targets, and your climbs of the day's
-      ladder, reads the day's boards, your stamps and this week's card, and
-      hosts and joins matches online in the arcade's lobby, as you, and does
-      nothing else.</dd>
+      course, your clears of the day's targets, your climbs of the day's ladder
+      and your sweeps of the day's sea, reads the day's boards, your stamps and
+      this week's card, and hosts and joins matches online in the arcade's
+      lobby, as you, and does nothing else.</dd>
   <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><code class="Ev">TTY1_RELAY</code></a></dt>
   <dd>The relay that token is good at. The token goes to an https address only,
       or to this machine.</dd>

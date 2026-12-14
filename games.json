@@ -90,5 +90,17 @@
     "recording": "ladder playing itself on its title card: under a dim moon, words are typed onto the rungs of a ladder, from WILD at the foot through WIND, WAND and LAND toward PIPE at the top, and a PIPE typed too soon flashes red and is cleared.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play, then set the rung"], ["Type", "a word"], ["Backspace", "undo a letter"], ["M", "sound, on the card"], ["Esc", "leave"]],
     "cells": [80, 24]
+  },
+  {
+    "name": "howfar",
+    "program": "merryround",
+    "players": "1p",
+    "keeps": "first",
+    "blurb": "Five hulls hidden in a dark sea, found by pings, the same for everyone each day.",
+    "about": "Move over the sea and ping. A ping on a hull finds it; anywhere else, a ring comes back at the distance of the nearest hull still hidden. Find all five in the fewest pings. The sea's shape changes with the day.",
+    "facts": "Play the day's sea, the same for everyone, or the seven seas on one supply of pings. Signed in from tty1, your first sweep of the day goes on its board.",
+    "recording": "howfar playing itself on its title card: pings go out over a dark round sea, the rings that come back stay lit, and five hulls are found one by one, each with a ring of gold.",
+    "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "move"], ["Space", "ping"], ["M", "sound, on the card"], ["Esc", "leave"]],
+    "cells": [80, 24]
   }
 ]
