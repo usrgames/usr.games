@@ -8,11 +8,12 @@ import (
 	"testing"
 )
 
-// row is an entry of games.json with everything a row needs, and the program it names.
+// row is an entry of games.json with everything a row needs, and the program it names: a game a
+// program holds has a board that keeps the first go.
 func row(name, program string) string {
 	p := ""
 	if program != "" {
-		p = `"program": "` + program + `", `
+		p = `"program": "` + program + `", "keeps": "first", `
 	}
 	return `{"name": "` + name + `", ` + p + `"players": "1p", "blurb": "b", "about": "a", "facts": "f", "recording": "r", "keys": [["Space", "go"]]}`
 }
@@ -72,8 +73,8 @@ func TestAProgramHoldsTheGamesThatNameIt(t *testing.T) {
 
 // A game with a board says what the board keeps of each player; a game with none says nothing.
 func TestABoardSaysWhatItKeeps(t *testing.T) {
-	keeps := func(entry, kept string) string { return strings.TrimSuffix(entry, "}") + `, "keeps": "` + kept + `"}` }
-	list, err := load(t, row("rustwake", ""), holder, keeps(row("round", "merryround"), "first"), keeps(row("ringroll", "merryround"), "best"))
+	best := strings.Replace(row("ringroll", "merryround"), `"keeps": "first"`, `"keeps": "best"`, 1)
+	list, err := load(t, row("rustwake", ""), holder, row("round", "merryround"), best)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +100,8 @@ func TestAListThatCannotBeMadeIntoPagesIsRefused(t *testing.T) {
 		{"a program with no blurb", []string{`{"name": "merryround", "players": "2p"}`, row("round", "merryround")}, "merryround holds other games"},
 		{"a game with no recording", []string{holder, `{"name": "round", "program": "merryround", "players": "1p", "blurb": "b", "about": "a", "facts": "f", "keys": [["Space", "go"]]}`}, "round: a blurb"},
 		{"a game named as its program", []string{holder, row("round", "merryround"), row("merryround", "")}, `"merryround" is used twice`},
-		{"a board that keeps neither the first go nor the best", []string{holder, strings.TrimSuffix(row("round", "merryround"), "}") + `, "keeps": "most"}`}, `round: keeps is first or best`},
+		{"a board that keeps neither the first go nor the best", []string{holder, strings.Replace(row("round", "merryround"), `"keeps": "first"`, `"keeps": "most"`, 1)}, `round: keeps is first or best`},
+		{"a game a program holds that keeps nothing", []string{holder, strings.Replace(row("round", "merryround"), `"keeps": "first", `, "", 1)}, `round: a game a program holds has a board`},
 		{"a program with keeps of its own", []string{holder[:len(holder)-1] + `, "keeps": "best"}`, row("round", "merryround")}, "merryround holds other games"},
 	} {
 		t.Run(c.what, func(t *testing.T) {

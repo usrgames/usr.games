@@ -35,8 +35,8 @@ type Game struct {
 	// plays smaller, and so faster.
 	Cells [2]int `json:"cells,omitempty"`
 	// Keeps says what a game's day board keeps of each player: "first", their first go of the
-	// day, or "best", their best. A game with no board has none. The wall shows it as the game's
-	// tag, and the arcade's page names each game by it.
+	// day, or "best", their best. A game with no board has none; a game a program holds always has
+	// one. The wall shows it as the game's tag, and the arcade's page names each game by it.
 	Keeps string `json:"keeps,omitempty"`
 }
 
@@ -85,6 +85,9 @@ func Load(path string) ([]Game, error) {
 			return nil, fmt.Errorf("%s: %s: cells is columns from 80 to 240 and rows from 24 to 80, got %v", path, g.Name, g.Cells)
 		case !slices.Contains([]string{"", "first", "best"}, g.Keeps):
 			return nil, fmt.Errorf("%s: %s: keeps is first or best, or left out for a game with no board, got %q", path, g.Name, g.Keeps)
+		// A program's game is a row only with a board (its registered.json), so it says what it keeps.
+		case g.Program != "" && g.Program != g.Name && !holds[g.Name] && g.Keeps == "":
+			return nil, fmt.Errorf("%s: %s: a game a program holds has a board, so keeps is first or best", path, g.Name)
 		}
 		seen[g.Name] = true
 		if g.Program == "" {
