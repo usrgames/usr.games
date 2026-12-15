@@ -14,6 +14,12 @@
       "version": "v0.15.2"
     },
     {
+      "name": "glint",
+      "players": "1p",
+      "blurb": "Turn the mirrors so a lantern's beam lights every lamp, the same hall for everyone each day.",
+      "version": "v0.10.0"
+    },
+    {
       "name": "howfar",
       "players": "1p",
       "blurb": "Five hulls hidden in a dark sea, found by pings, the same for everyone each day.",
@@ -62,6 +68,12 @@
       "program": "breakshot",
       "players": "2p net",
       "blurb": "Eight-ball pool, alone or online."
+    },
+    {
+      "name": "glint",
+      "program": "glint",
+      "players": "1p",
+      "blurb": "Turn the mirrors so a lantern's beam lights every lamp, the same hall for everyone each day."
     },
     {
       "name": "howfar",

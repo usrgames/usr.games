@@ -80,5 +80,15 @@
     "recording": "howfar playing itself on its title card: pings go out over a dark round sea, the rings that come back stay lit, and five hulls are found one by one, each with a ring of gold.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "move"], ["Space", "ping"], ["M", "sound, on the card"], ["Esc", "leave"]],
     "cells": [80, 24]
+  },
+  {
+    "name": "glint",
+    "players": "1p",
+    "keeps": "first",
+    "blurb": "Turn the mirrors so a lantern's beam lights every lamp, the same hall for everyone each day.",
+    "about": "A lantern shines into a hall of mirrors and lamps. Choose a mirror and turn it: the beam bends off both of its faces. Light every lamp in the fewest turns. The hall changes with the day: small, long, dark or bright.",
+    "facts": "Play the day's hall, the same for everyone, or the seven halls on fifteen spare turns. Signed in from tty1, your first go of the day goes on its board.",
+    "recording": "glint playing itself on its title card: a lantern's beam bends off mirrors through a long hall, and each mirror turned lights another lamp until all five glow.",
+    "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "choose a mirror"], ["Space", "turn it"], ["M", "sound, on the card"], ["Esc", "leave"]]
   }
 ]
