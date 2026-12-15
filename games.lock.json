@@ -1,4 +1,14 @@
 {
+  "barrage": {
+    "files": {
+      "barrage.6.html": "d24c82bbac0c0eb164692d637786a8ecc8eb6dcd61b9fbba17fda3e5d74d1060",
+      "barrage.gif": "1f41dd2dee638f40c23acf26f91d57ba9e327696c55ae1aa4daaa9e07ae572b8",
+      "barrage.png": "e9d391b288c3cd6a0b9d50d5328466c3e291ee366376a516fe24a97d28c15428",
+      "barrage.wasm.gz": "ea7b5789cd0258de6022407f143f6341284dde2149fff86c0dec3478f6164a7c",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
+  },
   "breakshot": {
     "files": {
       "breakshot.6.html": "9f32530083878ff9cc43e7ff56d869916220119db9243e9b3293bb05cdbeaa54",
@@ -19,21 +29,15 @@
     },
     "version": "v0.10.0"
   },
-  "merryround": {
+  "ladder": {
     "files": {
-      "barrage.gif": "1f41dd2dee638f40c23acf26f91d57ba9e327696c55ae1aa4daaa9e07ae572b8",
-      "barrage.png": "e9d391b288c3cd6a0b9d50d5328466c3e291ee366376a516fe24a97d28c15428",
+      "ladder.6.html": "59bbaae25f842e024a4e5d0aed51891e4d8fb7429ee1dc873ea31bdf5840b959",
       "ladder.gif": "dfebc3b56bfccfc2ce92ee791323758ed9548687b8d09eccdd687fb6183750c5",
       "ladder.png": "1e479588514bcc44e113c719e2769ccd303668cbdffccf826e0fcfc5ec3e35a8",
-      "merryround.6.html": "dc8a3faeb6dbd74485861b2b4dbf2f6fa762cf9476299545ad814164cc771d4b",
-      "merryround.wasm.gz": "587f662cbf4e8d4b455c915fc6503bbf176cc8caf3ae82d4496b16eb29c5b1cd",
-      "ringroll.gif": "85aa61db2cc46507186c43b8e02a926799e159f53ca3c173c95e48deaf0b7f2c",
-      "ringroll.png": "4699e644e92718f4de85e4eb6d2e965fe2a8d0b03cbf31323b6450ab5a4db7c9",
-      "typebar.gif": "4811a5cb61d924d96f37e8cda46e2c089ad0783b27279fa1d1fbb3e7dfe0257b",
-      "typebar.png": "35bbb873b86b4d560066389d2bbaec5156db93d074789474e7b26044899d8ef0",
+      "ladder.wasm.gz": "cd72239edcd6a2a5106e6a6fc840709eeacd693f527c7100dfbaf118ef8e7b22",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.9.0"
+    "version": "v0.10.0"
   },
   "putt": {
     "files": {
@@ -41,6 +45,16 @@
       "putt.gif": "dccaefae323d7494d0d91ca15787cbefec9a6fc20741e96501e48cbb8ec2c361",
       "putt.png": "a415e3568d8eae668ba212cadb94202d1d49225c67ed4bee01acef246200fe70",
       "putt.wasm.gz": "72d49ac373fd7f9d6a7d301e158cf2c83bd149dbb8a4d8872ce1f48658de134f",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
+  },
+  "ringroll": {
+    "files": {
+      "ringroll.6.html": "2baab76eda2b98d64cb859da60614ade94965d6a5d5f4e8c23ef2d1c83a36f0f",
+      "ringroll.gif": "85aa61db2cc46507186c43b8e02a926799e159f53ca3c173c95e48deaf0b7f2c",
+      "ringroll.png": "4699e644e92718f4de85e4eb6d2e965fe2a8d0b03cbf31323b6450ab5a4db7c9",
+      "ringroll.wasm.gz": "77dea888a73de0929614f6fc74055bdc6600025d52f3e81cd6bd6207e7a6bede",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
     "version": "v0.10.0"
@@ -60,5 +74,15 @@
       "tty1.1.html": "777c66d493f0b1a3ef8f9f2fcbc6133fd475a457c063c938ede93b6b1093bc1c"
     },
     "version": "v0.12.0"
+  },
+  "typebar": {
+    "files": {
+      "typebar.6.html": "0ba4c6ea7f39d2c72b7dcd688900966112fedbd68bfb8ac4bdcf3d0f95607bfd",
+      "typebar.gif": "4811a5cb61d924d96f37e8cda46e2c089ad0783b27279fa1d1fbb3e7dfe0257b",
+      "typebar.png": "35bbb873b86b4d560066389d2bbaec5156db93d074789474e7b26044899d8ef0",
+      "typebar.wasm.gz": "87f3f1536f533887e1be73f333f8f6c3876e318e2ef9875edcdfefccfb2bf9f7",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
   }
 }

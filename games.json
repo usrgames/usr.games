@@ -19,13 +19,7 @@
     "keys": [["Left Right", "aim"], ["Space", "power, then shoot"], ["V", "behind the cue ball"], ["M", "sound"], ["Esc", "menu"]]
   },
   {
-    "name": "merryround",
-    "players": "2p net",
-    "blurb": "Small games, and a round of three each day."
-  },
-  {
     "name": "ringroll",
-    "program": "merryround",
     "players": "2p net",
     "keeps": "best",
     "blurb": "Nine balls up a lane into the rings: alone, at one keyboard, or online.",
@@ -36,7 +30,6 @@
   },
   {
     "name": "barrage",
-    "program": "merryround",
     "players": "2p net",
     "keeps": "best",
     "blurb": "Five targets over crumbling hills, in the fewest shells: alone, at one keyboard, or online.",
@@ -47,7 +40,6 @@
   },
   {
     "name": "typebar",
-    "program": "merryround",
     "players": "2p net",
     "keeps": "best",
     "blurb": "The day's passage, a minute on the keys: alone, or racing a friend online.",
@@ -69,7 +61,6 @@
   },
   {
     "name": "ladder",
-    "program": "merryround",
     "players": "1p",
     "keeps": "first",
     "blurb": "Two words and a ladder between them, one letter a rung, the same for everyone each day.",
