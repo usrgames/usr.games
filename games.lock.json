@@ -95,6 +95,16 @@
     },
     "version": "v0.12.0"
   },
+  "tumbler": {
+    "files": {
+      "tumbler.6.html": "ab8bcc8a31549076251f0f6ef6f7e6b2042b57601bf53adf27e939d6eb52ebf7",
+      "tumbler.gif": "5e3939d2f6ececb1a0363d1308673576c740ed719a8f4c310047d31d9915138d",
+      "tumbler.png": "f92bc805bf3f17f5001f7c9e254a65294cdd4f8536ffec5352ab8a99e4f6b1ed",
+      "tumbler.wasm.gz": "b974bdcbeca14495b23966420805148ebd5be9c274000855c8cc3953590aedb9",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
+  },
   "typebar": {
     "files": {
       "typebar.6.html": "0ba4c6ea7f39d2c72b7dcd688900966112fedbd68bfb8ac4bdcf3d0f95607bfd",
