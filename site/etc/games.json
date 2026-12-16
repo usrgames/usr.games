@@ -20,6 +20,12 @@
       "version": "v0.10.0"
     },
     {
+      "name": "highwire",
+      "players": "1p",
+      "blurb": "Walk a wire between two towers against the day's wind, the same wind for everyone each day.",
+      "version": "v0.10.0"
+    },
+    {
       "name": "howfar",
       "players": "1p",
       "blurb": "Five hulls hidden in a dark sea, found by pings, the same for everyone each day.",
@@ -74,6 +80,12 @@
       "program": "glint",
       "players": "1p",
       "blurb": "Turn the mirrors so a lantern's beam lights every lamp, the same hall for everyone each day."
+    },
+    {
+      "name": "highwire",
+      "program": "highwire",
+      "players": "1p",
+      "blurb": "Walk a wire between two towers against the day's wind, the same wind for everyone each day."
     },
     {
       "name": "howfar",

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+  </style>
+  <title>HIGHWIRE(6)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">HIGHWIRE(6)</td>
+    <td class="head-vol">Games Manual</td>
+    <td class="head-rtitle">HIGHWIRE(6)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp"><code class="Nm">highwire</code> &#x2014; <span class="Nd">walk a
+    wire against the day's wind</span></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">highwire</code></td>
+    <td>[<code class="Fl">-mute</code>] [<code class="Fl">-relay</code>
+      <var class="Ar">url</var>] [<code class="Fl">-version</code>]</td>
+  </tr>
+</table>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp"><code class="Nm">highwire</code> is a walk along a wire between
+    two towers against the day's wind, the same wind for everyone each day.</p>
+<p class="Pp">It needs a terminal of at least 80 columns by 24 rows. In a
+    smaller one it asks for a larger window, and waits.</p>
+<p class="Pp">It opens on its title card. The game plays itself behind it, its
+    name stands for a second, and two lines say how to play.
+    <code class="Ic">Enter</code> plays it, and <code class="Ic">Esc</code>
+    quits. Started from the floor of <a class="Xr">tty1(1)</a>,
+    <code class="Ic">Esc</code> there goes back to the floor.</p>
+<p class="Pp">The options are as follows:</p>
+<dl class="Bl-tag">
+  <dt id="mute"><a class="permalink" href="#mute"><code class="Fl">-mute</code></a></dt>
+  <dd>Play without sound. A machine with no audio device plays without it
+    too.</dd>
+  <dt id="relay"><a class="permalink" href="#relay"><code class="Fl">-relay</code></a>
+    <var class="Ar">url</var></dt>
+  <dd>The relay for matches online. <code class="Nm">highwire</code> has no way
+      to play online, so it goes unused.</dd>
+  <dt id="version"><a class="permalink" href="#version"><code class="Fl">-version</code></a></dt>
+  <dd>Print the version and quit.</dd>
+</dl>
+<section class="Ss">
+<h2 class="Ss" id="The_game"><a class="permalink" href="#The_game">The
+  game</a></h2>
+<p class="Pp">Walk the wire to the far tower. Tap Left and Right to stay
+    upright. A pennant lifts before each gust. You have two minutes. Your points
+    are the time left when you reach the far tower, ten a second. A gust moves a
+    quick walker most, and a lean shortens your steps. A fall costs five
+    seconds: two on the safety line and three off the clock. The wind changes
+    with the day: a breeze, gusts, wind from one side, or squalls.</p>
+<p class="Pp">Its card offers two ways to play:</p>
+<dl class="Bl-tag">
+  <dt>the day's wire</dt>
+  <dd>The same wire for everyone each day. Signed in from tty1, your best of the
+      day goes on the day's board. Once you are across, the end card shows a
+      line to share, and when it quits, <code class="Nm">highwire</code> prints
+      the first one:
+    <div class="Bd Pp Bd-indent Li">
+    <pre>usr.games highwire 2026-12-09  836 points, par 737</pre>
+    </div>
+  </dd>
+  <dt>the seven wires</dt>
+  <dd>Seven shorter wires in a row, new each go and windier one by one, on one
+      clock of three minutes.</dd>
+</dl>
+<p class="Pp">Once a game ends, <code class="Ic">Enter</code> plays it again,
+    and <code class="Ic">Esc</code> goes back to its card.
+    <code class="Ic">Space</code> skips the counting on a card and at the
+  end.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Boards_and_signing_in"><a class="permalink" href="#Boards_and_signing_in">Boards
+  and signing in</a></h2>
+<p class="Pp">Started by <code class="Ic">tty1 run highwire</code> after
+    <code class="Ic">tty1 login</code>, <code class="Nm">highwire</code> posts
+    each day's wire you cross to the arcade, which plays it again to score it.
+    The end card shows the day's board. Signed out, the end card says how to
+    sign in, and nothing is posted.</p>
+<p class="Pp">Signed in, the end card names each new stamp a run earns.</p>
+<p class="Pp">In a web page it is the same program, played as a guest: it posts
+    nothing, and its end card says boards are for players signed in from
+  tty1.</p>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="KEYS"><a class="permalink" href="#KEYS">KEYS</a></h1>
+<p class="Pp">Each screen shows its own keys at its foot:</p>
+<dl class="Bl-tag">
+  <dt>the card</dt>
+  <dd>Up Down choose / Enter play / M sound / Esc back</dd>
+  <dt>highwire</dt>
+  <dd>Left Right balance / Up hurry / Down steady / Esc leave</dd>
+  <dt>the end card</dt>
+  <dd>Enter play again / Esc back</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="ENVIRONMENT"><a class="permalink" href="#ENVIRONMENT">ENVIRONMENT</a></h1>
+<p class="Pp"><code class="Nm">highwire</code> reads two, each given by
+    <a class="Xr">tty1(1)</a> to a game it starts for a signed-in player:</p>
+<dl class="Bl-tag">
+  <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><code class="Ev">TTY1_PLAY</code></a></dt>
+  <dd>A token for playing. With it <code class="Nm">highwire</code> posts each
+      day's wire you cross, as you, and does nothing else.</dd>
+  <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><code class="Ev">TTY1_RELAY</code></a></dt>
+  <dd>The relay that token is good at. The token goes to an https address only,
+      or to this machine.</dd>
+</dl>
+<p class="Pp">Without both it plays as a guest and posts nothing.</p>
+<p class="Pp">One more is given by <a class="Xr">tty1(1)</a> to any game it
+    starts from its floor:</p>
+<dl class="Bl-tag">
+  <dt id="TTY1_FLOOR"><a class="permalink" href="#TTY1_FLOOR"><code class="Ev">TTY1_FLOOR</code></a></dt>
+  <dd>With it, <code class="Ic">Esc</code> on the card goes back to the
+    floor.</dd>
+</dl>
+<p class="Pp">The glonk engine, which draws it, reads these:</p>
+<dl class="Bl-tag">
+  <dt id="COLORTERM"><a class="permalink" href="#COLORTERM"><code class="Ev">COLORTERM</code></a></dt>
+  <dd>&#x2018;<code class="Li">truecolor</code>&#x2019; or
+      &#x2018;<code class="Li">24bit</code>&#x2019; says the terminal shows true
+      color, and colors are sent exactly. Without it, or a
+      <code class="Ev">TERM</code> that says so, each color is sent as the
+      nearest one of the 256-color palette. Inside tmux or over ssh it may not
+      come through; set it where the terminal does show true color.</dd>
+  <dt id="TERM"><a class="permalink" href="#TERM"><code class="Ev">TERM</code></a></dt>
+  <dd>A name with &#x2018;<code class="Li">truecolor</code>&#x2019; or
+      &#x2018;<code class="Li">24bit</code>&#x2019; in it, or ending in
+      &#x2018;<code class="Li">-direct</code>&#x2019;, says the same.</dd>
+  <dt id="TERM_PROGRAM"><a class="permalink" href="#TERM_PROGRAM"><code class="Ev">TERM_PROGRAM</code></a></dt>
+  <dd>&#x2018;<code class="Li">Apple_Terminal</code>&#x2019; is the Terminal of
+      macOS, which leaves a thin line along the edge of half-block characters.
+      There the picture is drawn in whole cells, a little blockier.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXIT_STATUS"><a class="permalink" href="#EXIT_STATUS">EXIT
+  STATUS</a></h1>
+<p class="Pp">The <code class="Nm">highwire</code> utility exits&#x00A0;0 on
+    success, and&#x00A0;&gt;0 if an error occurs.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><a class="Xr">tty1(1)</a></p>
+</section>
+</div>
+<table class="foot">
+  <tr>
+    <td class="foot-date">December 15, 2026</td>
+    <td class="foot-os">Ubuntu</td>
+  </tr>
+</table>
+</body>
+</html>

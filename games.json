@@ -90,5 +90,15 @@
     "facts": "Play the day's hall, the same for everyone, or the seven halls on fifteen spare turns. Signed in from tty1, your first go of the day goes on its board.",
     "recording": "glint playing itself on its title card: a lantern's beam bends off mirrors through a long hall, and each mirror turned lights another lamp until all five glow.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "choose a mirror"], ["Space", "turn it"], ["M", "sound, on the card"], ["Esc", "leave"]]
+  },
+  {
+    "name": "highwire",
+    "players": "1p",
+    "keeps": "best",
+    "blurb": "Walk a wire between two towers against the day's wind, the same wind for everyone each day.",
+    "about": "A wire runs between two towers, and the clock is running. Tap Left and Right to stay upright. A pennant lifts a second before each gust, and a gust moves a quick walker most, so choose when to hurry and when to steady. A fall costs time. The wind changes with the day: a breeze, gusts, wind from one side, or squalls.",
+    "facts": "Play the day's wire, the same for everyone, or the seven wires on one clock of three minutes. Signed in from tty1, your best of the day goes on its board.",
+    "recording": "highwire playing itself on its title card: a walker crosses a wire between two towers over a night fair, a pennant lifts, a gust leans the walker, and the walker steadies and goes on.",
+    "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Left Right", "balance"], ["Up", "hurry"], ["Down", "steady"], ["M", "sound, on the card"], ["Esc", "leave"]]
   }
 ]

@@ -29,6 +29,16 @@
     },
     "version": "v0.10.0"
   },
+  "highwire": {
+    "files": {
+      "highwire.6.html": "e9fbbc40fde97a5a5feb75916cf1601fe8bf2733005f119a14637ad066f3ed00",
+      "highwire.gif": "cf252f9b762aef378b8f39144ebefa231a836584e99bc0f94d973db0feb781c9",
+      "highwire.png": "ee8e73f67713a067dd48db68c8b2cb695345599ade4e2babc0e4a00bb5fdc575",
+      "highwire.wasm.gz": "aa6ea0dfc2f34c6aef25375f61ec3613d67500252acd77c7b0a5a367422b6547",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
+  },
   "howfar": {
     "files": {
       "howfar.6.html": "c0ee3996f8f4bfa1026f51b374eda8b1696502f208bbd3e8edfb6db18edf1145",
