@@ -100,5 +100,15 @@
     "facts": "Play the day's wire, the same for everyone, or the seven wires on one clock of three minutes. Signed in from tty1, your best of the day goes on its board.",
     "recording": "highwire playing itself on its title card: a walker crosses a wire between two towers over a night fair, a pennant lifts, a gust leans the walker, and the walker steadies and goes on.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Left Right", "balance"], ["Up", "hurry"], ["Down", "steady"], ["M", "sound, on the card"], ["Esc", "leave"]]
+  },
+  {
+    "name": "tumbler",
+    "players": "1p",
+    "keeps": "first",
+    "blurb": "Open a safe by its clicks in the fewest turns, the same safe for everyone each day.",
+    "about": "A safe's dial turns past forty numbers. Each pin clicks on a run of numbers when the dial turns its way, and sits in the middle of them. Find the middle and set the pin. A step moves one number. A skip moves five and hears only where it lands. The plate on the door says how many numbers each pin clicks on. Every click shows as a blink and a mark, so the game plays the same with the sound off. The safe changes with the day: four pins or five, short runs or long.",
+    "facts": "Play the day's safe, the same for everyone, or the seven safes on 550 turns. Signed in from tty1, your first go of the day goes on its board.",
+    "recording": "tumbler playing itself on its title card: a safe's dial turns under a pointer, marks show where it clicks, three pins set one by one, and the door swings open.",
+    "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Left Right", "turn one number"], ["Up Down", "skip five"], ["Space", "set the pin"], ["M", "sound, on the card"], ["Esc", "leave"]]
   }
 ]
