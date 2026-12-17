@@ -19,6 +19,16 @@
     },
     "version": "v0.15.2"
   },
+  "fuse": {
+    "files": {
+      "fuse.6.html": "c0d64c675f2bbcfe6cb85cb40bfa857bcd08446c3aded6a7c8e91624302ce7d6",
+      "fuse.gif": "a1c615e747f4c43fd513fef35539d1ffcf2be4b816ef992a7f35d78afb840604",
+      "fuse.png": "e7088a3db040e81c6ece43a7831877485a87688addf95ed0bb4497571155116c",
+      "fuse.wasm.gz": "71efa9ededa25a8851d8f743ab552ed1f8983c17d529f2ea765ac38f2eac5072",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
+  },
   "glint": {
     "files": {
       "glint.6.html": "e112835a127df2a6040acb451e84457902f4297c6fa11ea7cb19f155a95b4163",
