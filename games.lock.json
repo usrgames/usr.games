@@ -99,6 +99,16 @@
     },
     "version": "v0.3.1"
   },
+  "silt": {
+    "files": {
+      "silt.6.html": "b9cd7eaaabe07aecd14eb9567bc675872863b2a18936ad07b57d9cdab665c136",
+      "silt.gif": "6282081405af5a75cd1dd2d23b42b484d19d7b7bcae5ccd776ac0aef324f82dd",
+      "silt.png": "f22a9a6ec7ef575e76007005cd2fa349c94db5736d76d36fe1d0734f6fceabd6",
+      "silt.wasm.gz": "05b1755eb1e4895537f76ecf328a209993839b57f80ca38627adf62c59e946b9",
+      "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    },
+    "version": "v0.10.0"
+  },
   "tty1": {
     "files": {
       "tty1.1.html": "777c66d493f0b1a3ef8f9f2fcbc6133fd475a457c063c938ede93b6b1093bc1c"

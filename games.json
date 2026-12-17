@@ -120,5 +120,15 @@
     "facts": "Play the day's fuse, the same for everyone, or the seven fuses on five sparks. Signed in from tty1, your first go of the day goes on its board.",
     "recording": "fuse playing itself on its title card: a spark burns along a fuse of box lines, junctions turn ahead of it, and charges light one by one.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "point the junction ahead"], ["Space", "skip the finish"], ["M", "sound, on the card"], ["Esc", "let it burn, then leave"]]
+  },
+  {
+    "name": "silt",
+    "players": "1p",
+    "keeps": "best",
+    "blurb": "Split a pour of sand with three pegs so every bin fills to its line, the same pour for everyone each day.",
+    "about": "Sand pours from the top, a grain a pixel, into a row of bins, each with a line. A peg under falling sand splits it, one grain left and the next right. A peg in a slanting stream stops it there, and it falls straight down. The higher the peg, the wider the throw. You drop your three pegs while the sand pours, and a bin past its line gives nothing back. The pour changes with the day: three bins or four, steady or quick. Every sound has a mark on the screen, so the game plays the same with the sound off.",
+    "facts": "Play the day's pour, the same for everyone, or the seven pours on 200 spare grains. Signed in from tty1, your best go of the day goes on its board.",
+    "recording": "silt playing itself on its title card: sand pours grain by grain from the top, three pegs split and stop its streams, and the bins fill toward their lines.",
+    "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "move the cursor"], ["Space", "start the pour, then drop a peg"], ["M", "sound, on the card"], ["Esc", "let it pour, then leave"]]
   }
 ]
