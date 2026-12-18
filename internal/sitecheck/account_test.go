@@ -590,6 +590,74 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 		typed(t, "the handle typed to delete", -1, strings.Repeat("c", 20))
 	})
 
+	// A delete is armed only from the handle typed to confirm it on to the code. Delete pressed while
+	// a sign-out, or a session found ended, is on its way, or a code that ended mid-delete, goes
+	// back to the email with nothing armed, so the next sign-in signs in and deletes nothing.
+	t.Run("Delete pressed while signing out leaves nothing armed", func(t *testing.T) {
+		account, in, cookies = "tester", true, true
+		p.evaluate(`localStorage.setItem("handle", "tester"), ""`)
+		p.goTo(t, url+"/account")
+		for end := time.Now().Add(10 * time.Second); len(seen) == 0 && time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
+			p.evaluate(`""`)
+		}
+		wanted(t, "a visit", "GET /v2/whoami ")
+		p.evaluate(`document.getElementById("out").click(), document.getElementById("delete").click(), ""`)
+		if !p.until(`document.getElementById("said").textContent === "Signed out."`) {
+			t.Fatalf("wanted the page to say it signed out, got %q", said())
+		}
+		send(t, email)
+		at(t, "the email sent after signing out", "A code is on its way to player@example.invalid. It is good for 10 minutes.", "Code [text] Sign in")
+		send(t, "123456")
+		at(t, "signed in again", "Signed in as tester.", "Sign out / Delete account")
+		wanted(t, "nothing deleted", "POST /v2/logout ", sendEmail, sendCode, "GET /v2/whoami ")
+	})
+
+	t.Run("Delete pressed before a session is found ended leaves nothing armed", func(t *testing.T) {
+		in = false // the session ended; the browser still has the handle
+		var added struct{ Identifier string }
+		p.call("Page.enable", map[string]any{}, &struct{}{})
+		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `addEventListener("DOMContentLoaded", () => {
+  document.getElementById("delete").click();
+  window.pressed = document.getElementById("said").textContent;
+});`}, &added)
+		p.goTo(t, url+"/account")
+		p.call("Page.removeScriptToEvaluateOnNewDocument", map[string]any{"identifier": added.Identifier}, &struct{}{})
+		if !p.until(`!document.getElementById("ask").hidden && document.querySelector("#ask label").textContent === "Email"`) {
+			t.Fatalf("wanted the email asked for once the session was found ended, got %q", shows())
+		}
+		if got := p.evaluate(`window.pressed`); !strings.HasPrefix(got, "This deletes the account tester at once") {
+			t.Fatalf("wanted Delete pressed before the session was found ended, the page said %q", got)
+		}
+		at(t, "a session found ended", "", "Email [email] Send a code")
+		keeps(t, "a session found ended", nothing)
+		send(t, email)
+		at(t, "the email sent", "A code is on its way to player@example.invalid. It is good for 10 minutes.", "Code [text] Sign in")
+		send(t, "123456")
+		at(t, "signed in again", "Signed in as tester.", "Sign out / Delete account")
+		wanted(t, "nothing deleted", "GET /v2/whoami ", sendEmail, sendCode, "GET /v2/whoami ")
+	})
+
+	t.Run("a code that ended mid-delete leaves nothing armed", func(t *testing.T) {
+		press(t, "delete")
+		p.evaluate(`document.getElementById("field").value = "tester", document.getElementById("ask").requestSubmit(), ""`)
+		if !p.until(`document.querySelector("#ask label").textContent === "Email"`) {
+			t.Fatal("wanted the email asked for once the handle was typed")
+		}
+		send(t, email)
+		at(t, "the email sent to delete", "A code is on its way to player@example.invalid. It is good for 10 minutes.", "Code [text] Delete account")
+		odd = func(a asked) (answered, bool) {
+			return refuse(400, "no-code", "no code is waiting for that email, or it ended; ask for a new one"), strings.HasSuffix(a.URL, "/v2/login/code")
+		}
+		send(t, "123456")
+		odd = nil
+		at(t, "the code ended", "No code is waiting for that email, or it ended; ask for a new one.", "Email [email] Send a code")
+		send(t, email)
+		at(t, "the email sent again", "A code is on its way to player@example.invalid. It is good for 10 minutes.", "Code [text] Sign in")
+		send(t, "123456")
+		at(t, "signed in again", "Signed in as tester.", "Sign out / Delete account")
+		wanted(t, "nothing deleted", sendEmail, sendCode, sendEmail, sendCode, "GET /v2/whoami ")
+	})
+
 	if log := p.stop(); strings.Contains(log, "Uncaught") {
 		t.Errorf("wanted no error from the page's script, got %s", log)
 	}

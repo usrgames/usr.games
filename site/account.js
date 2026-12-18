@@ -88,8 +88,12 @@
   };
   let step = "email", email = "", ticket = "", deleting = "";
 
+  // Asking for an email starts over, so a delete armed before it is dropped: a sign-out, or a
+  // session found ended, in flight while Delete was pressed, must not leave the next sign-in
+  // deleting. The handle typed to confirm a delete is the one way on to the email that keeps it.
   const ask = (name, focus = true) => {
     const [words, type, fill, button, most] = steps[name];
+    if (name === "email") deleting = "";
     step = name;
     label.textContent = name === "confirm" ? `Type ${deleting} to go on:` : words;
     field.type = type;
@@ -178,8 +182,10 @@
     },
 
     async confirm(value) {
-      if (value === deleting) return ask("email");
-      signedIn(deleting);
+      if (value !== deleting) return signedIn(deleting);
+      const typed = deleting;
+      ask("email");
+      deleting = typed;
     },
   };
 
