@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -183,12 +184,28 @@ func chrome() string {
 }
 
 // A page open in a headless Chrome: call sends the page one command of Chrome's DevTools protocol
-// and reads its result, stop ends Chrome and returns all it logged, and sent returns every request
-// Chrome said it sent, once the page's Network domain is enabled, as the events' JSON.
+// and reads its result, stop ends Chrome and returns all it logged, sent returns every request
+// Chrome said it sent, once the page's Network domain is enabled, as the events' JSON, and stand
+// puts a stand-in in place of the relay (below).
 type tab struct {
-	call func(method string, params map[string]any, result any)
-	stop func() string
-	sent func() []string
+	call  func(method string, params map[string]any, result any)
+	stop  func() string
+	sent  func() []string
+	stand func(stub func(asked) answered)
+}
+
+// asked is a request a page made of the relay, as Chrome held it for a stand-in.
+type asked struct {
+	Method, URL, Body string
+	Headers           map[string]string
+}
+
+// answered is a stand-in's answer: a status, 0 for none, as if the relay could not be reached, and
+// the headers and the body.
+type answered struct {
+	Status  int
+	Headers map[string]string
+	Body    string
 }
 
 // open opens url in a headless Chrome 1000 pixels wide, and returns once its page has loaded. It
@@ -210,10 +227,13 @@ func open(t *testing.T, url string) tab {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	// No GPU on CI's machines: SwiftShader draws WebGL2 there in software. Headless Chrome on Linux
-	// reports no pointer, so it is told it has a mouse, as the desktop play.js offers Play on.
+	// reports no pointer, so it is told it has a mouse, as the desktop play.js offers Play on. No
+	// name resolves but this machine's, so a page can reach no other, the studio's relay least of
+	// all: a test that wants it puts a stand-in in its place.
 	cmd := exec.CommandContext(ctx, bin, "--headless", "--user-data-dir="+t.TempDir(), "--no-first-run",
 		"--disable-background-networking", "--disable-component-update", "--enable-unsafe-swiftshader",
 		"--blink-settings=primaryPointerType=4,availablePointerTypes=4", "--window-size=1000,900",
+		"--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
 		"--enable-logging=stderr", "--remote-debugging-pipe")
 	var log bytes.Buffer
 	cmd.Stderr, cmd.ExtraFiles = &log, []*os.File{in, out}
@@ -238,13 +258,8 @@ func open(t *testing.T, url string) tab {
 	})
 	t.Cleanup(func() { stop() })
 
-	// send sends one command, to the page's session or to Chrome's, and reads its result, passing
-	// over the events between but those of a request sent, which it keeps.
-	read, id := bufio.NewReader(answers), 0
-	var sent []string
-	send := func(session, method string, params map[string]any, result any) {
-		t.Helper()
-		id++
+	// write sends one command, to the page's session or to Chrome's.
+	write := func(id int, session, method string, params map[string]any) error {
 		msg, err := json.Marshal(struct {
 			ID      int            `json:"id"`
 			Session string         `json:"sessionId,omitempty"`
@@ -254,19 +269,62 @@ func open(t *testing.T, url string) tab {
 		if err == nil {
 			_, err = ask.Write(append(msg, 0))
 		}
+		return err
+	}
+	// A request held for the relay's stand-in is answered as soon as it is read, with a command whose
+	// own answer is passed over: its id is out of the range of the commands awaited.
+	var stub func(asked) answered
+	held := 1 << 30
+	reply := func(session string, params json.RawMessage) error {
+		var p struct {
+			RequestID string `json:"requestId"`
+			Request   struct {
+				Method, URL, PostData string
+				Headers               map[string]string
+			}
+		}
+		if err := json.Unmarshal(params, &p); err != nil {
+			return err
+		}
+		a := stub(asked{p.Request.Method, p.Request.URL, p.Request.PostData, p.Request.Headers})
+		held++
+		if a.Status == 0 {
+			return write(held, session, "Fetch.failRequest", map[string]any{"requestId": p.RequestID, "errorReason": "ConnectionRefused"})
+		}
+		var headers []map[string]string
+		for name, value := range a.Headers {
+			headers = append(headers, map[string]string{"name": name, "value": value})
+		}
+		return write(held, session, "Fetch.fulfillRequest", map[string]any{"requestId": p.RequestID, "responseCode": a.Status, "responseHeaders": headers, "body": base64.StdEncoding.EncodeToString([]byte(a.Body))})
+	}
+
+	// send sends one command, to the page's session or to Chrome's, and reads its result, passing
+	// over the events between but those of a request sent, which it keeps, and answering those of a
+	// request held for the relay's stand-in.
+	read, id := bufio.NewReader(answers), 0
+	var sent []string
+	send := func(session, method string, params map[string]any, result any) {
+		t.Helper()
+		id++
+		err := write(id, session, method, params)
 		for err == nil {
 			var b []byte
 			if b, err = read.ReadBytes(0); err != nil {
 				break
 			}
 			var m struct {
-				ID     int
-				Method string
-				Result json.RawMessage
-				Error  *struct{ Message string }
+				ID        int
+				Method    string
+				SessionID string
+				Params    json.RawMessage
+				Result    json.RawMessage
+				Error     *struct{ Message string }
 			}
 			if err = json.Unmarshal(b[:len(b)-1], &m); err == nil && strings.HasPrefix(m.Method, "Network.requestWillBeSent") {
 				sent = append(sent, string(b[:len(b)-1]))
+			}
+			if err == nil && m.Method == "Fetch.requestPaused" && stub != nil {
+				err = reply(m.SessionID, m.Params)
 			}
 			if err != nil || m.ID != id {
 				continue
@@ -290,6 +348,12 @@ func open(t *testing.T, url string) tab {
 		},
 		stop: stop,
 		sent: func() []string { return slices.Clone(sent) },
+	}
+	// stand holds every request to the relay before it is sent, and answers it with what the
+	// stand-in says, never the network. Any other address does not resolve.
+	p.stand = func(s func(asked) answered) {
+		stub = s
+		p.call("Fetch.enable", map[string]any{"patterns": []map[string]any{{"urlPattern": "https://relay.usr.games/*", "requestStage": "Request"}}}, &struct{}{})
 	}
 	// Chrome answers before url's page has replaced the blank one the tab opens on, and a script
 	// awaited in that one is cut off when it goes ("Execution context was destroyed"). So the page is

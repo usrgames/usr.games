@@ -38,6 +38,11 @@ type Game struct {
 	// day, or "best", their best. A game with no board has none; a game a program holds always has
 	// one. The wall shows it as the game's tag, and the arcade's page names each game by it.
 	Keeps string `json:"keeps,omitempty"`
+	// Posts says the game's page may post its runs to its board for a player signed in on the
+	// site: play.js asks the relay for a pass and hands it to the game, and the page may reach the
+	// relay. A row without it plays as a guest in its page, a new row among them, until a release
+	// of it is known to post from a page.
+	Posts bool `json:"posts,omitempty"`
 }
 
 // PlaySize returns the size the game plays at in its page: columns, then rows.
@@ -85,6 +90,8 @@ func Load(path string) ([]Game, error) {
 			return nil, fmt.Errorf("%s: %s: cells is columns from 80 to 240 and rows from 24 to 80, got %v", path, g.Name, g.Cells)
 		case !slices.Contains([]string{"", "first", "best"}, g.Keeps):
 			return nil, fmt.Errorf("%s: %s: keeps is first or best, or left out for a game with no board, got %q", path, g.Name, g.Keeps)
+		case g.Posts && g.Keeps == "":
+			return nil, fmt.Errorf("%s: %s: posts is for a game with a board, so keeps is first or best", path, g.Name)
 		// A program's game is a row only with a board (its registered.json), so it says what it keeps.
 		case g.Program != "" && g.Program != g.Name && !holds[g.Name] && g.Keeps == "":
 			return nil, fmt.Errorf("%s: %s: a game a program holds has a board, so keeps is first or best", path, g.Name)

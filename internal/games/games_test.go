@@ -85,6 +85,20 @@ func TestABoardSaysWhatItKeeps(t *testing.T) {
 	}
 }
 
+// A game whose page posts its runs says so; any other plays as a guest in its page.
+func TestAGameSaysWhetherItsPagePosts(t *testing.T) {
+	posts := strings.Replace(row("ringroll", "merryround"), `"players"`, `"posts": true, "players"`, 1)
+	list, err := load(t, holder, row("round", "merryround"), posts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []bool{false, false, true} {
+		if list[i].Posts != want {
+			t.Errorf("%s: Posts = %t, want %t", list[i].Name, list[i].Posts, want)
+		}
+	}
+}
+
 func TestAListThatCannotBeMadeIntoPagesIsRefused(t *testing.T) {
 	for _, c := range []struct {
 		what    string
@@ -103,6 +117,8 @@ func TestAListThatCannotBeMadeIntoPagesIsRefused(t *testing.T) {
 		{"a board that keeps neither the first go nor the best", []string{holder, strings.Replace(row("round", "merryround"), `"keeps": "first"`, `"keeps": "most"`, 1)}, `round: keeps is first or best`},
 		{"a game a program holds that keeps nothing", []string{holder, strings.Replace(row("round", "merryround"), `"keeps": "first", `, "", 1)}, `round: a game a program holds has a board`},
 		{"a program with keeps of its own", []string{holder[:len(holder)-1] + `, "keeps": "best"}`, row("round", "merryround")}, "merryround holds other games"},
+		{"a game with no board that posts", []string{strings.Replace(row("rustwake", ""), `"players"`, `"posts": true, "players"`, 1)}, "rustwake: posts is for a game with a board"},
+		{"a program that holds games and posts", []string{holder[:len(holder)-1] + `, "posts": true}`, row("round", "merryround")}, "merryround: posts is for a game with a board"},
 	} {
 		t.Run(c.what, func(t *testing.T) {
 			if _, err := load(t, c.entries...); err == nil || !strings.Contains(err.Error(), c.refused) {
