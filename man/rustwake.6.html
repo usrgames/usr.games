@@ -78,10 +78,14 @@
     the scene short. Then choose Retry, to play the map again with 100 health
     and 20 rounds, or Quit. Clear the last map and the plant is cleared: Play
     again starts on the first map.</p>
+<p class="Pp">Daily map: one map a day, the same for everyone, changing at
+    midnight UTC. You have eight minutes. Put every machine down and stand in
+    the exit, and your points are the time left, ten a second. Signed in from
+    tty1, your best of the day goes on its board.</p>
 <p class="Pp">The menus are worked with <code class="Ic">Up</code>,
     <code class="Ic">Down</code> and <code class="Ic">Enter</code>, which
-    chooses on a new press only. Nothing is saved: each run starts on the first
-    map, or on the one <code class="Fl">-level</code> names.</p>
+    chooses on a new press only. The campaign saves nothing: each run starts on
+    the first map, or on the one <code class="Fl">-level</code> names.</p>
 <p class="Pp">The game needs a terminal that shows true color. 80 columns by 24
     rows works, and 160 columns or more shows the large title. To walk and turn
     at the same time, use a terminal that reports key releases, such as Ghostty,
@@ -183,8 +187,8 @@
     <a class="Xr">tty1(1)</a> to a game it starts for a signed-in player:</p>
 <dl class="Bl-tag">
   <dt id="TTY1_PLAY"><a class="permalink" href="#TTY1_PLAY"><code class="Ev">TTY1_PLAY</code></a></dt>
-  <dd>A token for playing. With it the game opens the arcade's lobby, and does
-      nothing else.</dd>
+  <dd>A token for playing. With it the game opens the arcade's lobby, and posts
+      a cleared daily map to the day's board.</dd>
   <dt id="TTY1_RELAY"><a class="permalink" href="#TTY1_RELAY"><code class="Ev">TTY1_RELAY</code></a></dt>
   <dd>The relay that token is good at.</dd>
 </dl>
@@ -226,7 +230,7 @@
 </div>
 <table class="foot">
   <tr>
-    <td class="foot-date">December 2, 2026</td>
+    <td class="foot-date">December 17, 2026</td>
     <td class="foot-os">Ubuntu</td>
   </tr>
 </table>
