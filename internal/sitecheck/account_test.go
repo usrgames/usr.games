@@ -462,14 +462,92 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 		cookies = true
 	})
 
-	t.Run("a redirect is not followed", func(t *testing.T) {
-		odd = func(a asked) (answered, bool) {
-			return answered{Status: 307, Headers: cors(origin, map[string]string{"Location": relay + "/v2/elsewhere"})}, true
+	// No answer, a redirect, which is not followed, and a reply that is none of the arcade's: each
+	// is sign-in not answering, at every call, and changes nothing else the page shows.
+	const silent = "The arcade's sign-in is not answering; try again later."
+	none := func(path string) func(asked) (answered, bool) {
+		return func(a asked) (answered, bool) {
+			return answered{}, a.Method+" "+strings.TrimPrefix(a.URL, relay) == path
 		}
+	}
+	again := func(t *testing.T) {
+		t.Helper()
 		p.evaluate(`document.getElementById("said").textContent = "before", ""`)
+	}
+	for _, c := range []struct {
+		what  string
+		reply func(asked) (answered, bool)
+	}{
+		{"no answer", none("POST /v2/login")},
+		{"a redirect, not followed", func(a asked) (answered, bool) {
+			return answered{Status: 307, Headers: cors(origin, map[string]string{"Location": relay + "/v2/elsewhere"})}, true
+		}},
+		{"a reply that is not JSON", func(a asked) (answered, bool) {
+			return answered{Status: 504, Headers: cors(origin, map[string]string{"Content-Type": "text/html"}), Body: "<html><body>504 Gateway Time-out</body></html>"}, true
+		}},
+	} {
+		t.Run("sending the email, "+c.what+" is sign-in not answering", func(t *testing.T) {
+			odd = c.reply
+			again(t)
+			send(t, email)
+			at(t, c.what, silent, "Email [email] Send a code")
+			wanted(t, c.what, sendEmail)
+			odd = nil
+		})
+	}
+
+	t.Run("a code answered with none of the arcade's JSON is sign-in not answering", func(t *testing.T) {
 		send(t, email)
-		at(t, "a redirect", "", "Email [email] Send a code")
-		wanted(t, "a redirect", sendEmail)
+		odd = func(a asked) (answered, bool) {
+			return ok(200, `{"ok": true}`), strings.HasSuffix(a.URL, "/v2/login/code")
+		}
+		send(t, "123456")
+		at(t, "a code answered oddly", silent, "Code [text] Sign in")
+		wanted(t, "a code answered oddly", sendEmail, sendCode)
+		odd = nil
+	})
+
+	t.Run("signed in with no answer from whoami, it says so and keeps the handle", func(t *testing.T) {
+		odd = none("GET /v2/whoami")
+		again(t)
+		send(t, "123456")
+		at(t, "whoami not answering", silent, "Sign out / Delete account")
+		wanted(t, "whoami not answering", sendCode, "GET /v2/whoami ")
+		keeps(t, "whoami not answering", signedIn)
+	})
+
+	t.Run("a visit with no answer from whoami says so", func(t *testing.T) {
+		p.goTo(t, url+"/account")
+		if !p.until(fmt.Sprintf(`document.getElementById("said").textContent === %q`, silent)) {
+			t.Fatalf("a visit: wanted the page to say %q within 30 seconds, got %q", silent, said())
+		}
+		at(t, "a visit, whoami not answering", silent, "Sign out / Delete account")
+		wanted(t, "a visit, whoami not answering", "GET /v2/whoami ")
+		keeps(t, "a visit, whoami not answering", signedIn)
+	})
+
+	t.Run("signing out with no answer says so and stays signed in", func(t *testing.T) {
+		odd = none("POST /v2/logout")
+		again(t)
+		press(t, "out")
+		at(t, "sign out not answering", silent, "Sign out / Delete account")
+		wanted(t, "sign out not answering", "POST /v2/logout ")
+		keeps(t, "sign out not answering", signedIn)
+		odd = nil
+	})
+
+	t.Run("deleting with no answer says so and stays signed in", func(t *testing.T) {
+		press(t, "delete")
+		p.evaluate(`document.getElementById("field").value = "tester", document.getElementById("ask").requestSubmit(), ""`)
+		if !p.until(`document.querySelector("#ask label").textContent === "Email"`) {
+			t.Fatal("wanted the email asked for once the handle was typed")
+		}
+		send(t, email)
+		odd = none("DELETE /v2/account")
+		send(t, "123456")
+		at(t, "delete not answering", silent, "Sign out / Delete account")
+		wanted(t, "delete not answering", sendEmail, sendCode, "DELETE /v2/account ")
+		keeps(t, "delete not answering", signedIn)
 		odd = nil
 	})
 

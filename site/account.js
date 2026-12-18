@@ -67,11 +67,13 @@
   };
 
   // A refusal in the arcade's own words, as tty1 prints them: a sentence, with no character that
-  // is not text. An answer that is none of the arcade's refusals says nothing.
+  // is not text. No answer, an answer refused for its redirect, or a reply that is none of the
+  // arcade's refusals is sign-in not answering.
+  const silent = "The arcade's sign-in is not answering; try again later.";
+  const refusal = (r) => typeof r.data.error === "string" && typeof r.data.kind === "string";
   const refused = (r) => {
-    const { error, kind } = r.data;
-    const words = typeof error === "string" && typeof kind === "string" ? error.replace(/[\p{Cc}\p{Cf}]/gu, "").trim().slice(0, 200) : "";
-    tell(words && words[0].toUpperCase() + words.slice(1) + (words.endsWith(".") ? "" : "."));
+    const words = refusal(r) ? r.data.error.replace(/[\p{Cc}\p{Cf}]/gu, "").trim().slice(0, 200) : "";
+    tell(words ? words[0].toUpperCase() + words.slice(1) + (words.endsWith(".") ? "" : ".") : silent);
   };
 
   // What the form asks for, a step at a time: its label, the field's type and what a browser may
@@ -115,9 +117,10 @@
       ask("email");
       return tell("Your browser did not keep the sign-in. If it blocks cookies, allow them for usr.games and try again.");
     }
-    handle = handleOf(r.data) || handle;
-    hint.set(handle);
-    signedIn(handle);
+    // The code signed in; with no answer from whoami, the next visit asks again.
+    hint.set(handleOf(r.data) || handle);
+    signedIn(handleOf(r.data) || handle);
+    if (!handleOf(r.data) && !refusal(r)) tell(silent);
   };
 
   // The delete, once a new code signed in again. The account goes only if the code was for the
@@ -211,13 +214,16 @@
   if (!was) return ask("email", false);
   signedIn(was);
   call("GET", "whoami").then((r) => {
+    const handle = handleOf(r.data);
     if (r.status === 401) {
       hint.forget();
       tell("");
       ask("email", false);
-    } else if (handleOf(r.data) && handleOf(r.data) !== was) {
-      hint.set(handleOf(r.data));
-      signedIn(handleOf(r.data));
+    } else if (handle && handle !== was) {
+      hint.set(handle);
+      signedIn(handle);
+    } else if (!handle && !refusal(r)) {
+      tell(silent);
     }
   });
 })();
