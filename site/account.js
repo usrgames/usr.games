@@ -49,12 +49,13 @@
   // or a code wherever it pointed. It answers the status, 0 for no answer the page may read, and the
   // JSON, if any.
   const call = async (method, path, body) => {
-    const init = { method, credentials: "include", redirect: "error", signal: AbortSignal.timeout(30000) };
-    if (body) {
-      init.headers = { "Content-Type": "application/json" };
-      init.body = JSON.stringify(body);
-    }
     try {
+      // Inside the try: a browser without AbortSignal.timeout gets no answer, said as such.
+      const init = { method, credentials: "include", redirect: "error", signal: AbortSignal.timeout(30000) };
+      if (body) {
+        init.headers = { "Content-Type": "application/json" };
+        init.body = JSON.stringify(body);
+      }
       const answer = await fetch(relay + "/v2/" + path, init);
       let data = null;
       try {

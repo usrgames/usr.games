@@ -658,6 +658,20 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 		wanted(t, "nothing deleted", sendEmail, sendCode, sendEmail, sendCode, "GET /v2/whoami ")
 	})
 
+	t.Run("a browser without AbortSignal.timeout is told sign-in is not answering", func(t *testing.T) {
+		var added struct{ Identifier string }
+		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `delete AbortSignal.timeout;`}, &added)
+		p.evaluate(`localStorage.clear(), ""`)
+		p.goTo(t, url+"/account")
+		p.call("Page.removeScriptToEvaluateOnNewDocument", map[string]any{"identifier": added.Identifier}, &struct{}{})
+		if got := p.evaluate(`typeof AbortSignal.timeout`); got != "undefined" {
+			t.Fatalf("wanted a browser without AbortSignal.timeout, got %s", got)
+		}
+		send(t, email)
+		at(t, "no AbortSignal.timeout", silent, "Email [email] Send a code")
+		wanted(t, "no AbortSignal.timeout")
+	})
+
 	if log := p.stop(); strings.Contains(log, "Uncaught") {
 		t.Errorf("wanted no error from the page's script, got %s", log)
 	}
