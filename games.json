@@ -2,9 +2,10 @@
   {
     "name": "rustwake",
     "players": "2p net",
+    "keeps": "best",
     "blurb": "Clear the rogue machines out of a dark plant.",
-    "about": "Clear the rogue machines out of a dark plant, one map at a time: alone, or with a friend online by a room code.",
-    "facts": "12 maps. Five kinds of machine. One gun, so aim. Online, a fallen player is back in 5 seconds, and you clear a map when you both stand in the exit.",
+    "about": "Clear the rogue machines out of a dark plant, one map at a time: alone, on the day's map against the clock, or with a friend online by a room code.",
+    "facts": "12 maps. Five kinds of machine. One gun, so aim. The day's map is the same for everyone: clear it in eight minutes and the time left is your score. Signed in from tty1, your best of the day goes on its board. Online, a fallen player is back in 5 seconds, and you clear a map when you both stand in the exit.",
     "recording": "rustwake playing itself: the overseer in Control fires three bolts at your gun.",
     "keys": [["W S", "walk"], ["A D", "step aside"], ["Left Right", "turn"], ["Space", "fire"], ["M", "sound"], ["Esc", "menu"]]
   },
