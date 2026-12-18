@@ -84,6 +84,13 @@ img { display: block; max-width: 100%; height: auto; }
 .tile .wall { margin-bottom: 170px; }
 .tile .cell .att { position: absolute; top: calc(100% - 3px); left: -2px; right: -2px; gap: 8px; padding: 7px 14px 14px; border-top: 0; background: var(--glass); box-shadow: 0 16px 22px -10px #45ff8688; }
 .tile .cell .att .name { display: none; }
+/* floor.js gives each screen a square button at its top right, a * on the glass, that marks its
+   game a favourite; marked, the button is reversed and a * follows the game's name, as on tty1's
+   floor, so the mark is not told by colour alone. */
+.cell .mark { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; border: 2px solid var(--p); background: var(--glass); color: var(--p); font: inherit; line-height: 1; cursor: pointer; }
+.cell .mark:focus-visible { outline: 2px dashed var(--hot); outline-offset: 3px; }
+.cell.fav .mark { background: var(--p); color: var(--glass); text-shadow: none; box-shadow: 0 0 12px #45ff8688; }
+.cell.fav .cap > span:first-child::after { content: "*"; content: "*" / ""; }
 .faced { padding-top: 10px; }
 .hint { margin-top: 10px; }
 .homecol { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 22px clamp(20px, 3.4vw, 44px); }

@@ -742,7 +742,7 @@ func TestEveryPageNamesTheFeed(t *testing.T) {
 }
 
 // The line under the wall, after the count of games: Kyro's words, in pages.tmpl.
-const wallLine = "Arrows to choose, return to play."
+const wallLine = "Arrows to choose, return to play, F for a favourite."
 
 // tag returns what a game's screen and its page say after its name: how many play, then, for a
 // game with a board, what the board keeps of you.
