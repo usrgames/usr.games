@@ -1,13 +1,13 @@
 {
   "barrage": {
     "files": {
-      "barrage.6.html": "d24c82bbac0c0eb164692d637786a8ecc8eb6dcd61b9fbba17fda3e5d74d1060",
+      "barrage.6.html": "803d65d961d122cb86065c5405bb36733ebc008a599743243de63205114e37ea",
       "barrage.gif": "1f41dd2dee638f40c23acf26f91d57ba9e327696c55ae1aa4daaa9e07ae572b8",
       "barrage.png": "e9d391b288c3cd6a0b9d50d5328466c3e291ee366376a516fe24a97d28c15428",
-      "barrage.wasm.gz": "ea7b5789cd0258de6022407f143f6341284dde2149fff86c0dec3478f6164a7c",
+      "barrage.wasm.gz": "090cd248d4ea78cd38e3a401f398feb5946db876555bcba72e2ce1f06b3f4817",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "breakshot": {
     "files": {
@@ -21,73 +21,73 @@
   },
   "fuse": {
     "files": {
-      "fuse.6.html": "c0d64c675f2bbcfe6cb85cb40bfa857bcd08446c3aded6a7c8e91624302ce7d6",
+      "fuse.6.html": "2c00f8b9baf83dc63fa048b0a000ea23eefd7db65fb5f5665e5aa6bfa83849b8",
       "fuse.gif": "a1c615e747f4c43fd513fef35539d1ffcf2be4b816ef992a7f35d78afb840604",
       "fuse.png": "e7088a3db040e81c6ece43a7831877485a87688addf95ed0bb4497571155116c",
-      "fuse.wasm.gz": "71efa9ededa25a8851d8f743ab552ed1f8983c17d529f2ea765ac38f2eac5072",
+      "fuse.wasm.gz": "70df1d87aa634157d098cdba3bc7438a389d530079a2fae469cd5ab8bd155818",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "glint": {
     "files": {
-      "glint.6.html": "e112835a127df2a6040acb451e84457902f4297c6fa11ea7cb19f155a95b4163",
+      "glint.6.html": "ac0c319f9e899469fbade705e594af1eee2f24a588e433171e177a91ae3cf0f0",
       "glint.gif": "0d878073383faf5e536ec99d7d1d9ba726ee7cb9b21b1212386face21633a213",
       "glint.png": "62198c74558ef928e5cce7b883a8c44c839e38f3186453f0479e74ffa7acdab9",
-      "glint.wasm.gz": "d3abc789b8026a29d38834603d7465dbe91b6340c3720c57e8c38f9235600911",
+      "glint.wasm.gz": "8f34882cf0c5ff20bdbd8ddc7b81d43789cf6c4f5f220cede6e6c937960a9f87",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "highwire": {
     "files": {
-      "highwire.6.html": "e9fbbc40fde97a5a5feb75916cf1601fe8bf2733005f119a14637ad066f3ed00",
+      "highwire.6.html": "aa7af0817da87125242da2b255ea6ef755c69929eb98a28ef9e5d476a45e068b",
       "highwire.gif": "cf252f9b762aef378b8f39144ebefa231a836584e99bc0f94d973db0feb781c9",
       "highwire.png": "ee8e73f67713a067dd48db68c8b2cb695345599ade4e2babc0e4a00bb5fdc575",
-      "highwire.wasm.gz": "aa6ea0dfc2f34c6aef25375f61ec3613d67500252acd77c7b0a5a367422b6547",
+      "highwire.wasm.gz": "f724d48df3525c93a5d4ad4fca782c3b0958efd1fd264813158b14d47775287e",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "howfar": {
     "files": {
-      "howfar.6.html": "c0ee3996f8f4bfa1026f51b374eda8b1696502f208bbd3e8edfb6db18edf1145",
+      "howfar.6.html": "94fe59aeb95504c03d8f3197a771bd6f3a678db700e3d6ba4ae4e554fc9dafd2",
       "howfar.gif": "e7d23a12e9327aade3fb49df88dcd74baae408d131a23298cac63f659675ade7",
       "howfar.png": "3abb56996148b9ea6fedc7e61b22d91fbb4e548852139164c9cfae7b598a086a",
-      "howfar.wasm.gz": "d9d11c9f908fccc167fd2097564666344244015e2ef03a1c16b808c9fe3e142c",
+      "howfar.wasm.gz": "02bc8cc199668255be3a39b9b32592447013faac5b165300df661f4983a99230",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "ladder": {
     "files": {
-      "ladder.6.html": "59bbaae25f842e024a4e5d0aed51891e4d8fb7429ee1dc873ea31bdf5840b959",
+      "ladder.6.html": "d041576d55b728e1cd41223df25c5d0a77f01ca90354044609fb2f50070a4a18",
       "ladder.gif": "dfebc3b56bfccfc2ce92ee791323758ed9548687b8d09eccdd687fb6183750c5",
       "ladder.png": "1e479588514bcc44e113c719e2769ccd303668cbdffccf826e0fcfc5ec3e35a8",
-      "ladder.wasm.gz": "cd72239edcd6a2a5106e6a6fc840709eeacd693f527c7100dfbaf118ef8e7b22",
+      "ladder.wasm.gz": "a6114cfe8f1b6c6c55b783b245f0f43f991d722e3c93537c2a348c9ea339c1c1",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "putt": {
     "files": {
-      "putt.6.html": "2b175b21d2245299778d685675148b4b946bc81da05bee8a15d776ec9e97f687",
+      "putt.6.html": "8f8cbc379eeda5011785631f06303fd972d00db6d3551ec37594d344616836fb",
       "putt.gif": "dccaefae323d7494d0d91ca15787cbefec9a6fc20741e96501e48cbb8ec2c361",
       "putt.png": "a415e3568d8eae668ba212cadb94202d1d49225c67ed4bee01acef246200fe70",
-      "putt.wasm.gz": "72d49ac373fd7f9d6a7d301e158cf2c83bd149dbb8a4d8872ce1f48658de134f",
+      "putt.wasm.gz": "3316d101e88328514716346e9fae6c2bb80799376901094a28b71a951caf5201",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "ringroll": {
     "files": {
-      "ringroll.6.html": "2baab76eda2b98d64cb859da60614ade94965d6a5d5f4e8c23ef2d1c83a36f0f",
+      "ringroll.6.html": "ba4c1424e87393fd73f8697c078843e40aeb8b11c47fb9794ff06a93df7edbb9",
       "ringroll.gif": "85aa61db2cc46507186c43b8e02a926799e159f53ca3c173c95e48deaf0b7f2c",
       "ringroll.png": "4699e644e92718f4de85e4eb6d2e965fe2a8d0b03cbf31323b6450ab5a4db7c9",
-      "ringroll.wasm.gz": "77dea888a73de0929614f6fc74055bdc6600025d52f3e81cd6bd6207e7a6bede",
+      "ringroll.wasm.gz": "c71b116ea33acc1e7e609d93c4e9e21e27f10a5403075dc2745a143782835245",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "rustwake": {
     "files": {
@@ -101,13 +101,13 @@
   },
   "silt": {
     "files": {
-      "silt.6.html": "b9cd7eaaabe07aecd14eb9567bc675872863b2a18936ad07b57d9cdab665c136",
+      "silt.6.html": "dd83533d4c317ac2ae9e77c6edb4870100201cce7cc195f2cb799db64daa0648",
       "silt.gif": "6282081405af5a75cd1dd2d23b42b484d19d7b7bcae5ccd776ac0aef324f82dd",
       "silt.png": "f22a9a6ec7ef575e76007005cd2fa349c94db5736d76d36fe1d0734f6fceabd6",
-      "silt.wasm.gz": "05b1755eb1e4895537f76ecf328a209993839b57f80ca38627adf62c59e946b9",
+      "silt.wasm.gz": "9757f0dd96850291c4d3b06f99bad931c59ce9877961d7f150a981b65159deab",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "tty1": {
     "files": {
@@ -117,22 +117,22 @@
   },
   "tumbler": {
     "files": {
-      "tumbler.6.html": "ab8bcc8a31549076251f0f6ef6f7e6b2042b57601bf53adf27e939d6eb52ebf7",
+      "tumbler.6.html": "25a497c58e8043b9880c8358a7a11c81f630c2ff3c7b2395ef17526105a44608",
       "tumbler.gif": "5e3939d2f6ececb1a0363d1308673576c740ed719a8f4c310047d31d9915138d",
       "tumbler.png": "f92bc805bf3f17f5001f7c9e254a65294cdd4f8536ffec5352ab8a99e4f6b1ed",
-      "tumbler.wasm.gz": "b974bdcbeca14495b23966420805148ebd5be9c274000855c8cc3953590aedb9",
+      "tumbler.wasm.gz": "b8a47861b31006fa9bdc58874ef3e881fbc1af96a2d620059bd11e3c407cc32f",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   },
   "typebar": {
     "files": {
-      "typebar.6.html": "0ba4c6ea7f39d2c72b7dcd688900966112fedbd68bfb8ac4bdcf3d0f95607bfd",
+      "typebar.6.html": "c4900690b8a6aeb1ece945b7dedd411b4243de78162d0f39a7f464aa360696c4",
       "typebar.gif": "4811a5cb61d924d96f37e8cda46e2c089ad0783b27279fa1d1fbb3e7dfe0257b",
       "typebar.png": "35bbb873b86b4d560066389d2bbaec5156db93d074789474e7b26044899d8ef0",
-      "typebar.wasm.gz": "87f3f1536f533887e1be73f333f8f6c3876e318e2ef9875edcdfefccfb2bf9f7",
+      "typebar.wasm.gz": "e6bd1a5cd5d34453d69b76582c036d4fc1edf4ee74348cc234e8655398ba81a7",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.10.0"
+    "version": "v0.11.0"
   }
 }

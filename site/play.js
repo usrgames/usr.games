@@ -3,14 +3,16 @@
 // glonk.js starts it, hands it the keys and draws it on a canvas of its own. Nothing of either
 // loads until a visitor asks to play, by Play here or by arriving at #play from the front page.
 // Without scripts, or without a keyboard and room, the page is the same with a note in place of
-// Play.
+// Play. A game whose page posts its runs, played by someone signed in on /account, is handed a pass
+// from the relay, as tty1 hands one; a guest's page, and the page of any other game, asks the relay
+// nothing.
 "use strict";
 
 (() => {
   const screen = document.getElementById("play");
   const page = screen?.closest(".page");
   if (!page || !screen.dataset.game) return;
-  const { name, game, exec, player, open } = screen.dataset;
+  const { name, game, exec, player, posts } = screen.dataset;
 
   // The games lay themselves out for the size they are given, which games.json sets for each: a
   // game whose drawing costs more for each cell plays smaller, and so faster. Its font is never
@@ -60,10 +62,48 @@
   show();
   addEventListener("resize", show);
 
-  // A game of a program that holds several plays in the program's build, opened at that game, and
-  // stays with it: the program takes the game's name as its argument, which wasm_exec.js hands it
-  // in argv, and glonk.js makes the Go that runs it. So the Go class is wrapped once it is loaded.
-  let opened = !open;
+  // The relay a pass is asked of and handed with, written here alone: never read from the page, an
+  // address or the browser's storage. The pass is held to the shape tty1 holds it to
+  // (usrgames/tty1, internal/arcade), and the handle /account keeps to a handle's.
+  const relay = "https://relay.usr.games";
+  const handleShape = /^[a-z0-9]{3,16}$/;
+  const passShape = /^p1\.[A-Za-z0-9_-]{54}\.[A-Za-z0-9_-]{43}$/;
+  const hint = () => {
+    try {
+      const h = localStorage.getItem("handle");
+      return h && handleShape.test(h) ? h : "";
+    } catch {
+      return "";
+    }
+  };
+
+  // A pass for a game whose page posts its runs, asked of the relay with the session's cookie, and
+  // only where /account left the handle: 5 seconds at most and no redirect followed, as tty1 asks.
+  // It gives the game's environment, both variables tty1 run gives or neither, and what to say of
+  // it. A 401 is a session that ended, and takes the handle with it; anything else plays as a guest.
+  // It never fails.
+  const pass = async () => {
+    if (posts === undefined || !hint()) return { env: {}, said: "" };
+    try {
+      const answer = await fetch(relay + "/v2/play", { method: "POST", credentials: "include", redirect: "error", signal: AbortSignal.timeout(5000) });
+      if (answer.status === 401) {
+        try {
+          localStorage.removeItem("handle");
+        } catch { /* nothing was kept */ }
+        return { env: {}, said: "Your sign-in has ended. Sign in again to keep your scores." };
+      }
+      const p = answer.ok ? await answer.json() : null;
+      if (typeof p?.token === "string" && passShape.test(p.token) && typeof p.handle === "string" && handleShape.test(p.handle)) {
+        return { env: { TTY1_PLAY: p.token, TTY1_RELAY: relay }, said: `Playing as ${p.handle}.` };
+      }
+    } catch { /* no answer the arcade wrote, in time */ }
+    return { env: {}, said: "Playing as a guest: the arcade could not be reached." };
+  };
+
+  // glonk.js makes the Go that runs the game, so the Go class is wrapped once it is loaded, to hand
+  // the game its environment, the pass or nothing. Its argument stays the one wasm_exec.js gives,
+  // since a game given any other exits.
+  let wrapped = false, env = {};
 
   const loaded = {};
   const load = (src) => (loaded[src] ??= new Promise((ok, fail) => {
@@ -91,12 +131,16 @@
     };
 
     try {
+      const asked = pass();
       for (const src of [exec, player + "glonk.js"]) await load(src);
-      if (!opened) {
-        opened = true;
+      if (!wrapped) {
+        wrapped = true;
         const Go = globalThis.Go;
-        globalThis.Go = class extends Go { constructor() { super(); this.argv = ["js", open]; } };
+        globalThis.Go = class extends Go { constructor() { super(); this.env = env; } };
       }
+      const given = await asked;
+      env = given.env;
+      if (given.said) bar.append(el("span", { className: "dim", textContent: given.said }));
       page.classList.add("playing");
       page.prepend(box, bar);
       // glonk.js makes a cell as tall as the font's size and half as wide, rounded down to whole

@@ -84,7 +84,7 @@ func metas(page, name string) []string {
 
 // The tests below go over every page that is found. This one fails if a page was not.
 func TestTheSiteHasItsPages(t *testing.T) {
-	want := []string{"index.html", "404.html", "terminals.html", "plan.html", "privacy.html", "terms.html"}
+	want := []string{"index.html", "404.html", "terminals.html", "plan.html", "privacy.html", "terms.html", "account.html"}
 	for _, g := range games.Rows(list(t)) {
 		want = append(want, g.Name+".html")
 	}
@@ -252,9 +252,12 @@ func TestPagesAreSelfContainedAndPlain(t *testing.T) {
 
 // A page runs at most one script of the site's, and nothing is written inside a page, so that
 // what runs is a file anyone can read: floor.js on the front page, which asks no one for
-// anything, and play.js on a page that plays its game, which loads the game and glonk's player
-// from this site alone, when asked. None of the three writes a style into the page, which the
-// policy's style-src 'self' would refuse.
+// anything; play.js on a page that plays its game, which loads the game and glonk's player from
+// this site alone, when asked, and for a game whose page posts its runs asks the relay for a pass;
+// and account.js on /account, which signs a player in at the relay. Those two ask the relay alone,
+// write text and never markup, leave the session's cookie to the browser, log nothing, and keep
+// the handle, and nothing else, in the browser's storage. None of them writes a style into the
+// page, which the policy's style-src 'self' would refuse.
 func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 	for _, name := range pages {
 		page := read(t, "site", name)
@@ -262,6 +265,8 @@ func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 		switch {
 		case name == "index.html":
 			tag = `<script src="/floor.js" defer></script>`
+		case name == "account.html":
+			tag = `<script src="/account.js" defer></script>`
 		case plays(page):
 			tag = `<script src="/play.js" defer></script>`
 		}
@@ -274,11 +279,32 @@ func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 		}
 	}
 	_, version := player(t)
-	for _, file := range []string{"floor.js", "play.js", filepath.Join("play", "glonk", version, "glonk.js")} {
+	stored := regexp.MustCompile(`localStorage\b`)
+	theHandle := regexp.MustCompile(`localStorage\.(?:getItem|setItem|removeItem)\("handle"`)
+	for _, file := range []string{"floor.js", "play.js", "account.js", filepath.Join("play", "glonk", version, "glonk.js")} {
 		script := read(t, "site", file)
-		asks := []string{"XMLHttpRequest", "import(", "://", "sendBeacon", "WebSocket", "eval(", "Function("}
-		if file == "floor.js" || file == "play.js" {
-			asks = append(asks, "fetch(") // glonk.js fetches the game it is given, from this site
+		asks := []string{"XMLHttpRequest", "import(", "sendBeacon", "WebSocket", "eval(", "Function("}
+		switch file {
+		case "floor.js":
+			asks = append(asks, "fetch(", "://")
+		case "play.js", "account.js":
+			// The relay, and nothing else: each call is to an address of its sign-in.
+			if strings.Count(script, "://") != 1 || !strings.Contains(script, `const relay = "https://relay.usr.games";`) {
+				t.Errorf(`%s: wanted it to name one other address, the relay's, as const relay = "https://relay.usr.games";`, file)
+			}
+			if calls := strings.Count(script, "fetch("); calls == 0 || calls != strings.Count(script, `fetch(relay + "/v2/`) {
+				t.Errorf(`%s: wanted it to call the relay's sign-in alone, fetch(relay + "/v2/..."), got %d calls`, file, calls)
+			}
+			for _, w := range []string{"innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "document.cookie", "sessionStorage", "indexedDB", "console.", "favourites"} {
+				if strings.Contains(script, w) {
+					t.Errorf("%s: wanted it to write text, never markup, log nothing, and keep nothing but the handle, found %q", file, w)
+				}
+			}
+			if n, h := len(stored.FindAllString(script, -1)), len(theHandle.FindAllString(script, -1)); n == 0 || n != h {
+				t.Errorf(`%s: wanted it to keep the handle alone in the browser's storage, as localStorage's "handle", found %d uses of localStorage and %d of the handle`, file, n, h)
+			}
+		default:
+			asks = append(asks, "://") // glonk.js fetches the game it is given, from this site
 		}
 		for _, a := range asks {
 			if strings.Contains(script, a) {
@@ -293,12 +319,68 @@ func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 	}
 }
 
+// A guest asks the relay nothing: play.js asks for a pass only on the page of a game that posts its
+// runs, and only where /account left the hint, and account.js asks nothing on its own without the
+// hint. TestAPassInAPage plays it in a browser.
+func TestAGuestAsksTheRelayNothing(t *testing.T) {
+	if !strings.Contains(read(t, "site", "play.js"), `if (posts === undefined || !hint()) return { env: {}, said: "" };`) {
+		t.Error("play.js: wanted it to ask the relay for a pass only for a game whose page posts, and only with the hint")
+	}
+	if !strings.Contains(read(t, "site", "account.js"), `if (!was) return ask("email", false);`) {
+		t.Error("account.js: wanted it to ask the relay nothing on its own without the hint")
+	}
+}
+
+// A game whose page posts its runs asks the relay for a pass there, and hands it to the game. A row
+// without posts stays a guest in its page. breakshot's runs are not yet shown to replay the same
+// in a browser as on the arcade's machine, and rustwake's page posts nothing until a release of
+// its own, so neither posts yet.
+func TestOnlyAGameWhosePageMayPostAsksForAPass(t *testing.T) {
+	for _, g := range games.Rows(list(t)) {
+		if g.Posts && (g.Name == "breakshot" || g.Name == "rustwake") {
+			t.Errorf("games.json: %s posts from its page, and may not yet", g.Name)
+		}
+		page := read(t, "site", g.Name+".html")
+		if has := strings.Contains(page, " data-posts "); has != (g.Posts && plays(page)) {
+			t.Errorf("%s.html: wanted data-posts on its screen only for a game that posts and plays in its page, got %t", g.Name, has)
+		}
+	}
+}
+
+// The account page says the words approved for it, and no others: its own, the line a browser
+// without scripts shows, and those account.js says at each step, which TestTheAccountPageInABrowser
+// reads as they show.
+func TestTheAccountPageSaysTheApprovedWords(t *testing.T) {
+	page := read(t, "site", "account.html")
+	_, main, _ := strings.Cut(page, `<main id="main" class="doc">`)
+	main, _, _ = strings.Cut(main, "</main>")
+	text := strings.Join(strings.Fields(html.UnescapeString(regexp.MustCompile(`<[^>]*>`).ReplaceAllString(main, " "))), " ")
+	want := "Your account. Sign in to keep your scores on the day's boards. There is no password: we mail you a code. " +
+		"Signing in here needs scripts. In a terminal, tty1 login signs you in. " +
+		"Email Send a code Sign out Delete account " +
+		"Accounts are for people 13 and over. The house rules apply, and the privacy page says what we keep."
+	if text != want {
+		t.Errorf("account.html: wanted its words\n%s\ngot\n%s", want, text)
+	}
+	if got := metas(page, "description"); len(got) != 1 || html.UnescapeString(got[0]) != "Sign in to keep your scores on the day's boards. There is no password: we mail you a code." {
+		t.Errorf("account.html: wanted its description its about line, got %q", got)
+	}
+}
+
+// /account opens unlinked: no page names it until the day the links go in, when this test goes.
+func TestNoPageLinksTheAccountPageYet(t *testing.T) {
+	for _, name := range pages {
+		if strings.Contains(read(t, "site", name), `href="/account`) {
+			t.Errorf("%s: wanted no link to /account yet", name)
+		}
+	}
+}
+
 // A page that plays its game names the game's build, its wasm_exec.js and glonk's player, and
-// each has to be a file of the site, at the address that carries its version. A game of a program
-// that holds several plays in the program's build, opened at that game, and stays with it, so that
-// a page never reaches another game, nor a way to play that its policy refuses: play.js hands the
-// program the game's name, and the program shows that game alone (usrgames/merryround's
-// TestAPageOpenedAtAGameStaysWithIt).
+// each has to be a file of the site, at the address that carries its version. Each game is a
+// program of its own, started with the one argument wasm_exec.js gives it, since a game given any
+// other exits: so play.js hands it no argument, and a page plays no game of a program that holds
+// several, which would need its name.
 func TestAPageThatPlaysNamesFilesOfTheSite(t *testing.T) {
 	found := 0
 	data := regexp.MustCompile(` data-(game|exec|player|open)="([^"]*)"`)
@@ -306,8 +388,8 @@ func TestAPageThatPlaysNamesFilesOfTheSite(t *testing.T) {
 	for _, g := range list(t) {
 		entries[g.Name] = g
 	}
-	if !strings.Contains(read(t, "site", "play.js"), `this.argv = ["js", open]`) {
-		t.Error(`play.js: wanted it to hand the program the game it is opened at, data-open, as its argument: this.argv = ["js", open]`)
+	if strings.Contains(read(t, "site", "play.js"), "argv") {
+		t.Error("play.js: wanted it to leave the game's argument as wasm_exec.js gives it, and to name no argv")
 	}
 	for _, name := range pages {
 		page := read(t, "site", name)
@@ -324,12 +406,8 @@ func TestAPageThatPlaysNamesFilesOfTheSite(t *testing.T) {
 			t.Errorf("%s: plays, and is the page of no game of games.json", name)
 			continue
 		}
-		open := ""
-		if g.Program != g.Name {
-			open = g.Name
-		}
-		if got["open"] != open || !strings.HasPrefix(got["game"], "/play/"+g.Program+"/") || !strings.HasSuffix(got["game"], "/"+g.Program+".wasm.gz") {
-			t.Errorf("%s: wanted %s's build, opened at %q, got the build %q opened at %q", name, g.Program, open, got["game"], got["open"])
+		if g.Program != g.Name || got["open"] != "" || !strings.HasPrefix(got["game"], "/play/"+g.Name+"/") || !strings.HasSuffix(got["game"], "/"+g.Name+".wasm.gz") {
+			t.Errorf("%s: wanted %s's own build, opened at nothing, got %s's build %q opened at %q", name, g.Name, g.Program, got["game"], got["open"])
 		}
 		if !regexp.MustCompile(` data-cols="[0-9]+" data-rows="[0-9]+"`).MatchString(page) {
 			t.Errorf("%s: wanted the size the game plays at, data-cols and data-rows", name)
@@ -426,9 +504,25 @@ func rule(t *testing.T, pattern string) map[string]string {
 // plays says whether a page plays its game: play.js starts it from the screen's data.
 func plays(page string) bool { return strings.Contains(page, ` data-game="`) }
 
-// overTheNet returns the policy of the page of a game played over the net: the game's policy, and
-// the studio's relay, which answers pages of the site. rustwake's page holds its co-op room open as
-// a socket, which a policy names by wss apart from https.
+// reaches says, of each game, whether its page may reach the studio's relay: a game played over
+// the net, and a game whose page posts its runs, which asks the relay for a pass.
+func reaches(t *testing.T) map[string]bool {
+	t.Helper()
+	out := map[string]bool{}
+	for _, g := range list(t) {
+		out[g.Name] = strings.Contains(g.Players, "net") || g.Posts
+	}
+	return out
+}
+
+// account is the policy of /account: the site's, and the relay, by https, to sign in at.
+func account(site string) string {
+	return strings.Replace(site, "connect-src 'self'", "connect-src 'self' https://relay.usr.games", 1)
+}
+
+// overTheNet returns the policy of the page of a game that reaches the relay: the game's policy,
+// and the studio's relay, which answers pages of the site. rustwake's page holds its co-op room
+// open as a socket, which a policy names by wss apart from https.
 func overTheNet(game, name string) string {
 	relay := "https://relay.usr.games"
 	if name == "rustwake" {
@@ -471,24 +565,26 @@ func TestThePolicyAllowsWhatThePagesLoad(t *testing.T) {
 	}
 
 	// A page that plays takes the policy off and sets it again with one word more, so that the
-	// browser compiles the game's WebAssembly, and the relay for a game played over the net
-	// (overTheNet). No other page has a rule of its own.
+	// browser compiles the game's WebAssembly, and the relay for a game played over the net or whose
+	// page posts its runs (overTheNet). /account, which signs a player in at the relay, sets it again
+	// with the relay alone. No other page has a rule of its own.
 	game := strings.Replace(all["Content-Security-Policy"], "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
-	net := map[string]bool{}
-	for _, g := range list(t) {
-		net[g.Name] = strings.Contains(g.Players, "net")
-	}
+	relayed := reaches(t)
 	for _, name := range pages {
 		path := "/" + strings.TrimSuffix(name, ".html")
 		got := rule(t, path)
 		switch {
 		case plays(read(t, "site", name)):
 			want, also := game, ""
-			if g := strings.TrimSuffix(name, ".html"); net[g] {
+			if g := strings.TrimSuffix(name, ".html"); relayed[g] {
 				want, also = overTheNet(game, g), " and the relay"
 			}
 			if _, off := got["! Content-Security-Policy"]; !off || got["Content-Security-Policy"] != want || len(got) != 2 {
 				t.Errorf("_headers: %s plays its game, so wanted it to take the policy off and set it again with 'wasm-unsafe-eval'%s and nothing else, got %v", path, also, got)
+			}
+		case path == "/account":
+			if _, off := got["! Content-Security-Policy"]; !off || got["Content-Security-Policy"] != account(all["Content-Security-Policy"]) || len(got) != 2 {
+				t.Errorf("_headers: /account signs a player in at the relay, so wanted it to take the policy off and set it again with the relay by https and nothing else, got %v", got)
 			}
 		case len(got) != 0 && path != "/install.sh":
 			t.Errorf("_headers: %s does not play a game, so wanted no rule of its own, got %v", path, got)
@@ -510,10 +606,18 @@ func TestThePolicyAllowsWhatThePagesLoad(t *testing.T) {
 		"a style attribute":            regexp.MustCompile(`<[^>]*\sstyle="`),
 		"an event handler":             regexp.MustCompile(`<[^>]*\son[a-z]+="`),
 		"a frame":                      regexp.MustCompile(`<i?frame\b|<object\b|<embed\b`),
-		"a form":                       regexp.MustCompile(`<form\b`),
 	}
 	for _, name := range pages {
 		page := read(t, "site", name)
+		// /account holds the site's one form, for its script to send: with no action, and no field
+		// named, a form sends nothing by itself, and form-action 'none' stops it anyway.
+		forms := regexp.MustCompile(`<form\b[^>]*>`).FindAllString(page, -1)
+		switch {
+		case name != "account.html" && len(forms) != 0:
+			t.Errorf("%s: wanted no form, found %s", name, forms[0])
+		case name == "account.html" && (len(forms) != 1 || strings.Contains(forms[0], "action=") || strings.Contains(forms[0], "method=") || regexp.MustCompile(`<(?:input|button|select|textarea)\b[^>]*\sname=`).MatchString(page)):
+			t.Errorf("%s: wanted one form, with no action, no method and no field named, found %q", name, forms)
+		}
 		for directive, re := range loads {
 			if re.MatchString(page) && !slices.Contains(policy[directive], "'self'") {
 				t.Errorf("%s: the page loads what %s 'self' allows, and the policy has %q", name, directive, policy[directive])

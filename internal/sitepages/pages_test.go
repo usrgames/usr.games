@@ -331,8 +331,11 @@ func listing(t *testing.T, programs, rows []games.Game, pins []games.Pin) string
 // policy is what a browser may load on every page of the site.
 const policy = "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
-// headersAround is site/_headers around the rules of the pages that play: the policy, then
-// those rules, then the rest.
+// relay is the studio's relay, which answers pages of usr.games alone.
+const relay = "https://relay.usr.games"
+
+// headersAround is site/_headers around the rules of the pages that play: the policy, the account
+// page's, then those rules, then the rest.
 const headersAround = `# What a browser may load on usr.games: this site's own files, and the one script Cloudflare
 # adds to each page at the edge to count visits, which reports back to this same address.
 # Nothing written inside a page is run. A test holds the pages to this policy.
@@ -341,12 +344,19 @@ const headersAround = `# What a browser may load on usr.games: this site's own f
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+# The account page signs a player in at the studio's relay, so it takes the policy above off and
+# sets it again with the relay, by https, and nothing else more. It plays nothing, so it compiles
+# nothing.
+/account
+  ! Content-Security-Policy
+  Content-Security-Policy: %s
+
 # A game's page plays the game, and a browser compiles the game's WebAssembly only where the
 # policy says 'wasm-unsafe-eval'. Each page that plays takes the policy above off and sets it again
-# with that one word more, and a game played over the net may also reach the studio's relay, which
-# answers pages of usr.games alone: by https, and by wss where its page holds a room open as a
-# socket. Its scripts are still this site's alone. A test holds every page that plays to this, and
-# no other page.
+# with that one word more, and a game played over the net, or whose page posts its runs for a
+# player signed in on the site, may also reach the studio's relay, which answers pages of usr.games
+# alone: by https, and by wss where its page holds a room open as a socket. Its scripts are still
+# this site's alone. A test holds every page that plays to this, and no other page.
 %s
 # A game's build and glonk's player are kept at addresses that carry their version, so a browser
 # may keep them for good.
@@ -369,9 +379,10 @@ https://:preview.:account.workers.dev/*
   X-Robots-Tag: noindex
 `
 
-// headers returns site/_headers, which Cloudflare sends with every answer: a rule for the page
-// of each row that plays, in the order of games.json, giving the policy with 'wasm-unsafe-eval',
-// and the relay for a row played over the net. So a new row's page plays with no hand edit here.
+// headers returns site/_headers, which Cloudflare sends with every answer: a rule for the account
+// page, and for the page of each row that plays, in the order of games.json, giving the policy with
+// 'wasm-unsafe-eval', and the relay for a row played over the net or whose page posts its runs. So
+// a new row's page plays with no hand edit here.
 func headers(rows []games.Game, play map[string]string) string {
 	game := strings.Replace(policy, "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
 	var b strings.Builder
@@ -380,17 +391,18 @@ func headers(rows []games.Game, play map[string]string) string {
 			continue
 		}
 		p := game
-		if strings.Contains(g.Players, "net") {
-			relay := "https://relay.usr.games"
+		if strings.Contains(g.Players, "net") || g.Posts {
+			reach := relay
 			// rustwake's page holds its co-op room open as a socket, which a policy names apart.
 			if g.Name == "rustwake" {
-				relay += " wss://relay.usr.games"
+				reach += " wss://relay.usr.games"
 			}
-			p = strings.Replace(p, "connect-src 'self'", "connect-src 'self' "+relay, 1)
+			p = strings.Replace(p, "connect-src 'self'", "connect-src 'self' "+reach, 1)
 		}
 		fmt.Fprintf(&b, "/%s\n  ! Content-Security-Policy\n  Content-Security-Policy: %s\n", g.Name, p)
 	}
-	return fmt.Sprintf(headersAround, policy, b.String())
+	account := strings.Replace(policy, "connect-src 'self'", "connect-src 'self' "+relay, 1)
+	return fmt.Sprintf(headersAround, policy, account, b.String())
 }
 
 // boards returns the rows the arcade's page names by what their board keeps: first, those that
@@ -535,6 +547,9 @@ func pages(t *testing.T) map[string]string {
 	terms := base("Terms: usr.games", "The house rules of usr.games: free games, what you may do with them, a relay for playing matches, and scores, matches, tickets and prizes.", "")
 	terms.Contact = contact
 	render("terms.html", "terms", terms)
+	account := base("Your account: usr.games", "Sign in to keep your scores on the day's boards. There is no password: we mail you a code.", "")
+	account.Scripts = []string{"/account.js"}
+	render("account.html", "account", account)
 	missing := base("No such file or directory: usr.games", "Nothing lives at this address.", "")
 	missing.NoIndex = true
 	render("404.html", "404", missing)
