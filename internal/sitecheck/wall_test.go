@@ -3,10 +3,16 @@ package sitecheck
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/usrgames/usr.games/internal/games"
 )
 
 // wall opens the front page in a headless Chrome, with the page's focus as a window in front has
@@ -288,6 +294,331 @@ func TestTheWallInABrowser(t *testing.T) {
 		p.press("ArrowDown", 40)
 		if got := p.state(t); got != (state{n - 1, n - 1}) {
 			t.Errorf("%d screens two columns wide, after the down arrow from screen %d, wanted the last, screen %d, lit and focused, got %+v", n, n-2, n-1, got)
+		}
+	})
+
+	if log := p.stop(); strings.Contains(log, "Uncaught") {
+		t.Errorf("wanted no error from the page's script, got %s", log)
+	}
+}
+
+// again loads the front page again, and waits, as wall does, until floor.js has made the wall the
+// menu.
+func (p tab) again(t *testing.T) {
+	t.Helper()
+	p.evaluate(`window.stale = true, ""`)
+	p.call("Page.navigate", map[string]any{"url": p.evaluate(`location.href`)}, &struct{}{})
+	for end := time.Now().Add(time.Minute); p.evaluate(`String(window.stale === undefined && document.readyState === "complete" && document.fonts.status === "loaded" && !!document.querySelector(".floor.tile"))`) != "true"; time.Sleep(100 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatal("wanted the front page loaded again, with the wall as its menu, within a minute")
+		}
+	}
+}
+
+// texts evaluates an expression that gives a list of strings.
+func (p tab) texts(t *testing.T, expression string) []string {
+	t.Helper()
+	var got []string
+	if err := json.Unmarshal([]byte(p.evaluate(`JSON.stringify(`+expression+`)`)), &got); err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+// order is the games of the wall's screens, in the page's order.
+func (p tab) order(t *testing.T) []string {
+	t.Helper()
+	return p.texts(t, `[...document.querySelectorAll(".wall .row")].map((r) => r.pathname.slice(1))`)
+}
+
+// face walks the wall with the arrows until screen k is faced, and fails unless it holds the focus.
+func (p tab) face(t *testing.T, k int) {
+	t.Helper()
+	for i := 0; i < 64 && p.state(t) != (state{k, k}); i++ {
+		if lit := p.state(t).Lit; lit < k {
+			p.press("ArrowRight", 39)
+		} else {
+			p.press("ArrowLeft", 37)
+			if lit == k {
+				p.press("ArrowRight", 39)
+			}
+		}
+	}
+	if got := p.state(t); got != (state{k, k}) {
+		t.Fatalf("wanted screen %d faced and focused, got %+v", k, got)
+	}
+}
+
+// walked walks the whole wall with the right arrow from its first screen, failing where the lit
+// screen does not hold the focus, and gives the game of each screen lit on the way and of the words
+// shown on it.
+func (p tab) walked(t *testing.T) (lit, words []string) {
+	t.Helper()
+	p.evaluate(`document.activeElement.blur(), scrollTo(0, 0), ""`)
+	for k, n := 0, p.screens(t); k < n; k++ {
+		if k > 0 {
+			p.press("ArrowRight", 39)
+		}
+		if got := p.state(t); got.Lit != k || (k > 0 && got.Focus != k) {
+			t.Fatalf("walking the wall, wanted screen %d lit and focused, got %+v", k, got)
+		}
+		at := p.texts(t, `(c => [c.querySelector(".row").pathname.slice(1), c.querySelector(".att:not([hidden]) .name").alt.replace("(6)", "")])(document.querySelector(".wall .cell.on"))`)
+		lit, words = append(lit, at[0]), append(words, at[1])
+	}
+	return lit, words
+}
+
+// marks gives each screen's button, in the page's order: its accessible name, or what is wrong
+// with it as a button, and whether a * follows the game's name.
+func (p tab) marks(t *testing.T) []string {
+	t.Helper()
+	return p.texts(t, `[...document.querySelectorAll(".wall .cell")].map((c) => {
+	  const b = c.querySelector("button.mark"), after = getComputedStyle(c.querySelector(".cap > span"), "::after").content;
+	  if (!b) return "no button";
+	  const s = getComputedStyle(b);
+	  if (b.type !== "button" || b.textContent !== "*" || b.tabIndex !== 0 || b.disabled) return "not a button whose face is *, in reach of the keys";
+	  if (!b.offsetWidth || b.offsetWidth !== b.offsetHeight || ["Top", "Bottom"].some((y) => ["Left", "Right"].some((x) => s["border" + y + x + "Radius"] !== "0px"))) return "not square, with square corners";
+	  return b.getAttribute("aria-label") + (after.includes("*") ? ", with a * after its name" : "");
+	})`)
+}
+
+// marked says what marks wants of each game of order, given the games marked.
+func marked(order []string, fav ...string) []string {
+	var want []string
+	for _, n := range order {
+		if slices.Contains(fav, n) {
+			want = append(want, "Unmark "+n+" as a favourite, with a * after its name")
+		} else {
+			want = append(want, "Mark "+n+" as a favourite")
+		}
+	}
+	return want
+}
+
+// first is order with the games of fav first, each part in its own order.
+func first(order []string, fav ...string) []string {
+	var a, b []string
+	for _, n := range order {
+		if slices.Contains(fav, n) {
+			a = append(a, n)
+		} else {
+			b = append(b, n)
+		}
+	}
+	return append(a, b...)
+}
+
+// A player's favourites on the wall, in a headless Chrome. Each screen has a square button whose
+// face is *, named for what it does to its game, and F does the same for the screen faced; marked,
+// a * follows the game's name. Marked games come first at the next visit, each part A to Z, and
+// the keys, the face and the words follow that order; nothing moves while choosing. The browser
+// keeps the names alone, under one key that goes with the last mark, and no request carries
+// anything of them: each is a plain GET of a file of the site, with no query and no cookie. A value
+// the script did not write counts for nothing, and storage that cannot be read or written leaves
+// the wall working. It skips itself where there is no Chrome; CI runs it by name and fails it if it
+// skipped.
+func TestFavouritesOnTheWallInABrowser(t *testing.T) {
+	var az []string
+	for _, g := range games.ByName(games.Rows(list(t))) {
+		az = append(az, g.Name)
+	}
+	if len(az) < 6 {
+		t.Fatalf("wanted at least six games to mark and order, got %d", len(az))
+	}
+	p := wall(t)
+	p.size(t, 1280, 800)
+	p.call("Network.enable", map[string]any{}, &struct{}{})
+	p.call("Page.enable", map[string]any{}, &struct{}{})
+	kept := func() string { return p.evaluate(`String(localStorage.getItem("favourites"))`) }
+	listed := func(names ...string) string {
+		b, err := json.Marshal(names)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+
+	t.Run("a mark by the button or by F holds at the next visit, and moves nothing until then", func(t *testing.T) {
+		if got, want := p.marks(t), marked(az); !slices.Equal(got, want) {
+			t.Fatalf("as the page comes, wanted each screen's button %q, got %q", want, got)
+		}
+		if got := kept(); got != "null" {
+			t.Fatalf("as the page comes, wanted nothing kept, got %s", got)
+		}
+		// The second game's button, clicked where it is drawn. The first screen is faced, and its
+		// words hang over the row below, so a button there is under them.
+		var at [2]float64
+		if err := json.Unmarshal([]byte(p.evaluate(`JSON.stringify((b => (b.scrollIntoView({block: "center"}), (r => [r.x + r.width / 2, r.y + r.height / 2])(b.getBoundingClientRect())))(document.querySelectorAll(".wall .mark")[1]))`)), &at); err != nil {
+			t.Fatal(err)
+		}
+		p.point(at[0], at[1])
+		for _, kind := range []string{"mousePressed", "mouseReleased"} {
+			p.call("Input.dispatchMouseEvent", map[string]any{"type": kind, "x": at[0], "y": at[1], "button": "left", "clickCount": 1}, &struct{}{})
+		}
+		// The fifth, faced, by F.
+		p.face(t, 4)
+		p.press("f", 70)
+		if got, want := p.marks(t), marked(az, az[1], az[4]); !slices.Equal(got, want) {
+			t.Errorf("after a click on the second screen's button and F on the fifth, wanted the buttons %q, got %q", want, got)
+		}
+		if got := p.order(t); !slices.Equal(got, az) {
+			t.Errorf("while choosing, wanted the wall still A to Z, got %q", got)
+		}
+		if got := p.state(t); got != (state{4, 4}) {
+			t.Errorf("after F, wanted the fifth screen still faced and focused, got %+v", got)
+		}
+		if got, want := kept(), listed(az[1], az[4]); got != want {
+			t.Errorf("wanted the two names kept, %s, got %s", want, got)
+		}
+		p.again(t)
+		want := first(az, az[1], az[4])
+		if got := p.order(t); !slices.Equal(got, want) {
+			t.Errorf("at the next visit, wanted the two marked first, %q, got %q", want, got)
+		}
+		if got := p.marks(t); !slices.Equal(got, marked(want, az[1], az[4])) {
+			t.Errorf("at the next visit, wanted the buttons %q, got %q", marked(want, az[1], az[4]), got)
+		}
+		lit, words := p.walked(t)
+		if !slices.Equal(lit, want) || !slices.Equal(words, want) {
+			t.Errorf("walking the wall with the keys, wanted %q lit and their words, got %q lit and the words of %q", want, lit, words)
+		}
+	})
+
+	t.Run("unmarking every favourite empties what the browser keeps", func(t *testing.T) {
+		// The first screen's button, reached from its screen by Tab and pressed with Space.
+		p.face(t, 1)
+		p.face(t, 0)
+		p.press("Tab", 9)
+		if got := p.evaluate(`String(document.activeElement === document.querySelector(".wall .cell .mark"))`); got != "true" {
+			t.Fatal("wanted Tab to take the keys from the first screen to its button")
+		}
+		p.press(" ", 32)
+		p.face(t, 1)
+		p.press("f", 70)
+		if got := p.marks(t); !slices.Equal(got, marked(first(az, az[1], az[4]))) {
+			t.Errorf("after both were unmarked, wanted the buttons %q, got %q", marked(first(az, az[1], az[4])), got)
+		}
+		if got := p.evaluate(`String(localStorage.getItem("favourites") === null && localStorage.length === 0)`); got != "true" {
+			t.Errorf("after both were unmarked, wanted nothing kept in the browser, got %s", kept())
+		}
+		p.again(t)
+		if got := p.order(t); !slices.Equal(got, az) {
+			t.Errorf("at the next visit, wanted the wall A to Z, got %q", got)
+		}
+	})
+
+	t.Run("no request carries anything of the favourites", func(t *testing.T) {
+		origin := p.evaluate(`location.origin`)
+		pages := 0
+		for _, raw := range p.sent() {
+			var e struct {
+				Method string
+				Params struct {
+					Request struct {
+						URL, Method string
+						HasPostData bool
+					}
+					Headers           map[string]string
+					AssociatedCookies []json.RawMessage
+				}
+			}
+			if err := json.Unmarshal([]byte(raw), &e); err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(strings.ToLower(raw), "favourite") {
+				t.Errorf("wanted no request to name the favourites' key, got %s", raw)
+			}
+			if e.Method == "Network.requestWillBeSentExtraInfo" {
+				for name := range e.Params.Headers {
+					if strings.EqualFold(name, "cookie") || len(e.Params.AssociatedCookies) > 0 {
+						t.Errorf("wanted no request to carry a cookie, got %s", raw)
+					}
+				}
+				continue
+			}
+			r := e.Params.Request
+			u, err := url.Parse(r.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Method != "GET" || r.HasPostData || u.Scheme+"://"+u.Host != origin || u.RawQuery != "" || u.ForceQuery {
+				t.Errorf("wanted every request a plain GET of this site, with no query and no body, got %s %s", r.Method, r.URL)
+			} else if _, err := os.Stat(filepath.Join(site, file(u.Path))); err != nil {
+				t.Errorf("wanted every request to ask for a file of the site, got %s", r.URL)
+			}
+			if u.Path == "/" {
+				pages++
+			}
+		}
+		if pages < 2 {
+			t.Errorf("wanted the requests of the two visits above seen, got %d of the front page", pages)
+		}
+		var jar struct{ Cookies []json.RawMessage }
+		p.call("Network.getCookies", map[string]any{}, &jar)
+		if len(jar.Cookies) > 0 || p.evaluate(`document.cookie`) != "" {
+			t.Errorf("wanted no cookie, got %s", jar.Cookies)
+		}
+	})
+
+	t.Run("a value the script did not write counts for nothing", func(t *testing.T) {
+		for _, c := range []struct {
+			what, value string
+			fav         []string
+		}{
+			{"not a list", `{"` + az[3] + `": true}`, nil},
+			{"a name alone", `"` + az[3] + `"`, nil},
+			{"not JSON", az[3], nil},
+			{"a list of other things", `[7, null, {"name": "` + az[3] + `"}, ["` + az[3] + `"]]`, nil},
+			{"too long to be the wall's names", listed(az[3], strings.Repeat("x", 1<<16)), nil},
+			{"names the wall lacks, and one twice", listed("nosuchgame", az[5], az[3], az[5], strings.ToUpper(az[1]), " "+az[1]), []string{az[3], az[5]}},
+		} {
+			b, err := json.Marshal(c.value)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p.evaluate(`localStorage.setItem("favourites", ` + string(b) + `), ""`)
+			p.again(t)
+			want := first(az, c.fav...)
+			if got := p.order(t); !slices.Equal(got, want) {
+				t.Errorf("%s kept: wanted the wall %q, got %q", c.what, want, got)
+			}
+			if got := p.marks(t); !slices.Equal(got, marked(want, c.fav...)) {
+				t.Errorf("%s kept: wanted the buttons %q, got %q", c.what, marked(want, c.fav...), got)
+			}
+			p.face(t, 1)
+		}
+		// The next mark writes over what the script did not write: the last value's first game is
+		// unmarked.
+		p.face(t, 0)
+		p.press("f", 70)
+		if got, want := kept(), listed(az[5]); got != want {
+			t.Errorf("after F unmarked %s, wanted only %s kept, got %s", az[3], want, got)
+		}
+		p.evaluate(`localStorage.clear(), ""`)
+	})
+
+	t.Run("storage that cannot be read or written leaves the wall working", func(t *testing.T) {
+		for _, c := range []struct{ what, script, want string }{
+			{"cannot be read", `Object.defineProperty(window, "localStorage", {configurable: true, get() { throw new DOMException("denied", "SecurityError"); }});`, "no button"},
+			{"cannot be written", `Storage.prototype.setItem = Storage.prototype.removeItem = function () { throw new DOMException("full", "QuotaExceededError"); };`, "Unmark " + az[0] + " as a favourite, with a * after its name"},
+		} {
+			var added struct{ Identifier string }
+			p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": c.script}, &added)
+			p.again(t)
+			p.face(t, 1)
+			p.face(t, 0)
+			p.press("f", 70)
+			if got := p.marks(t)[0]; got != c.want {
+				t.Errorf("storage that %s: after F, wanted the first screen's button %q, got %q", c.what, c.want, got)
+			}
+			if got := p.order(t); !slices.Equal(got, az) {
+				t.Errorf("storage that %s: wanted the wall A to Z, got %q", c.what, got)
+			}
+			p.face(t, 2)
+			p.call("Page.removeScriptToEvaluateOnNewDocument", map[string]any{"identifier": added.Identifier}, &struct{}{})
+		}
+		if got := kept(); got != "null" {
+			t.Errorf("wanted nothing kept by storage that cannot be written, got %s", got)
 		}
 	})
 

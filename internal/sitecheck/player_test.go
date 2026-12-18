@@ -183,10 +183,12 @@ func chrome() string {
 }
 
 // A page open in a headless Chrome: call sends the page one command of Chrome's DevTools protocol
-// and reads its result, and stop ends Chrome and returns all it logged.
+// and reads its result, stop ends Chrome and returns all it logged, and sent returns every request
+// Chrome said it sent, once the page's Network domain is enabled, as the events' JSON.
 type tab struct {
 	call func(method string, params map[string]any, result any)
 	stop func() string
+	sent func() []string
 }
 
 // open opens url in a headless Chrome 1000 pixels wide, and returns once its page has loaded. It
@@ -237,8 +239,9 @@ func open(t *testing.T, url string) tab {
 	t.Cleanup(func() { stop() })
 
 	// send sends one command, to the page's session or to Chrome's, and reads its result, passing
-	// over the events between.
+	// over the events between but those of a request sent, which it keeps.
 	read, id := bufio.NewReader(answers), 0
+	var sent []string
 	send := func(session, method string, params map[string]any, result any) {
 		t.Helper()
 		id++
@@ -258,10 +261,14 @@ func open(t *testing.T, url string) tab {
 			}
 			var m struct {
 				ID     int
+				Method string
 				Result json.RawMessage
 				Error  *struct{ Message string }
 			}
-			if err = json.Unmarshal(b[:len(b)-1], &m); err != nil || m.ID != id {
+			if err = json.Unmarshal(b[:len(b)-1], &m); err == nil && strings.HasPrefix(m.Method, "Network.requestWillBeSent") {
+				sent = append(sent, string(b[:len(b)-1]))
+			}
+			if err != nil || m.ID != id {
 				continue
 			}
 			if m.Error != nil {
@@ -282,6 +289,7 @@ func open(t *testing.T, url string) tab {
 			send(attached.SessionID, method, params, result)
 		},
 		stop: stop,
+		sent: func() []string { return slices.Clone(sent) },
 	}
 	// Chrome answers before url's page has replaced the blank one the tab opens on, and a script
 	// awaited in that one is cut off when it goes ("Execution context was destroyed"). So the page is

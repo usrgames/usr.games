@@ -12,7 +12,7 @@
       <p class="dim">{{$g.Blurb}}</p>
       <p><a class="rev" href="/{{$g.Name}}{{if index $.Play $g.Name}}#play{{end}}">&nbsp;Play&nbsp;</a> <span class="blink">or press return</span></p>
     </div>
-{{end}}    <p class="hint dim">{{.Count}} Arrows to choose, return to play.<span class="cursor blink"></span></p>
+{{end}}    <p class="hint dim">{{.Count}} Arrows to choose, return to play, F for a favourite.<span class="cursor blink"></span></p>
   </div>
   <div class="homecol">
     <section>
@@ -185,9 +185,10 @@
   </div>
   <section>
     <h2>On these pages</h2>
-    <p>These pages set no cookies and keep nothing in your browser. Cloudflare serves them, and sees each request the way any host does: your address, your browser and the page you asked for.</p>
+    <p>These pages set no cookies and keep nothing in your browser, unless you mark a favourite, as below. Cloudflare serves them, and sees each request the way any host does: your address, your browser and the page you asked for.</p>
     <p>We count visits with Cloudflare Web Analytics. Cloudflare adds one small script to each page for it. It tells us how many people came, which pages they opened, which site sent them, their country, what kind of browser and device they used, and how fast the page loaded. It uses no cookies, and Cloudflare says it does not fingerprint anyone.</p>
     <p>A game you play on its page is downloaded from this site and runs in your browser. It saves nothing there: what you do in it is gone when you leave the page.</p>
+    <p>A game you mark as a favourite is kept in your browser, by its name and nothing else, so the front page can show it first. It is never sent to us, and unmarking it removes it.</p>
   </section>
   <section>
     <h2>In a match over the net</h2>
@@ -235,7 +236,7 @@
   <section>
     <h2>Changes</h2>
     <p>More is coming. Before each new part opens, this page will say what it keeps.</p>
-    <p class="dim">Last changed <time datetime="2026-12-06">2026-12-06</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-12-18">2026-12-18</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}
