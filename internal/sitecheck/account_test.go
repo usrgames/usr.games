@@ -593,10 +593,16 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 	// A delete is armed only from the handle typed to confirm it on to the code. Delete pressed while
 	// a sign-out, or a session found ended, is on its way, or a code that ended mid-delete, goes
 	// back to the email with nothing armed, so the next sign-in signs in and deletes nothing.
-	t.Run("Delete pressed while signing out leaves nothing armed", func(t *testing.T) {
-		account, in, cookies = "tester", true, true
+	// Each starts from its own state: an account tester, the browser keeping its handle, and the
+	// session good or ended.
+	visit := func(t *testing.T, good bool) {
+		t.Helper()
+		account, in, cookies, odd, seen = "tester", good, true, nil, nil
 		p.evaluate(`localStorage.setItem("handle", "tester"), ""`)
 		p.goTo(t, url+"/account")
+	}
+	t.Run("Delete pressed while signing out leaves nothing armed", func(t *testing.T) {
+		visit(t, true)
 		for end := time.Now().Add(10 * time.Second); len(seen) == 0 && time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
 			p.evaluate(`""`)
 		}
@@ -613,14 +619,13 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 	})
 
 	t.Run("Delete pressed before a session is found ended leaves nothing armed", func(t *testing.T) {
-		in = false // the session ended; the browser still has the handle
 		var added struct{ Identifier string }
 		p.call("Page.enable", map[string]any{}, &struct{}{})
 		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `addEventListener("DOMContentLoaded", () => {
   document.getElementById("delete").click();
   window.pressed = document.getElementById("said").textContent;
 });`}, &added)
-		p.goTo(t, url+"/account")
+		visit(t, false) // the session ended; the browser still has the handle
 		p.call("Page.removeScriptToEvaluateOnNewDocument", map[string]any{"identifier": added.Identifier}, &struct{}{})
 		if !p.until(`!document.getElementById("ask").hidden && document.querySelector("#ask label").textContent === "Email"`) {
 			t.Fatalf("wanted the email asked for once the session was found ended, got %q", shows())
@@ -638,6 +643,11 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 	})
 
 	t.Run("a code that ended mid-delete leaves nothing armed", func(t *testing.T) {
+		visit(t, true)
+		for end := time.Now().Add(10 * time.Second); len(seen) == 0 && time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
+			p.evaluate(`""`)
+		}
+		wanted(t, "a visit", "GET /v2/whoami ")
 		press(t, "delete")
 		p.evaluate(`document.getElementById("field").value = "tester", document.getElementById("ask").requestSubmit(), ""`)
 		if !p.until(`document.querySelector("#ask label").textContent === "Email"`) {
