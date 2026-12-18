@@ -77,17 +77,19 @@
   };
 
   // What the form asks for, a step at a time: its label, the field's type and what a browser may
-  // fill it with, and its button. A code typed while deleting deletes.
+  // fill it with, its button, and the most it takes, so that what is sent stays within what the
+  // arcade reads (the longest email, a code's six digits, a handle's 16). A code typed while
+  // deleting deletes.
   const steps = {
-    email: ["Email", "email", "email", "Send a code"],
-    code: ["Code", "text", "one-time-code", "Sign in"],
-    handle: ["Handle", "text", "username", "Create account"],
-    confirm: ["", "text", "off", "Delete account"],
+    email: ["Email", "email", "email", "Send a code", 254],
+    code: ["Code", "text", "one-time-code", "Sign in", 6],
+    handle: ["Handle", "text", "username", "Create account", 16],
+    confirm: ["", "text", "off", "Delete account", 0],
   };
   let step = "email", email = "", ticket = "", deleting = "";
 
   const ask = (name, focus = true) => {
-    const [words, type, fill, button] = steps[name];
+    const [words, type, fill, button, most] = steps[name];
     step = name;
     label.textContent = name === "confirm" ? `Type ${deleting} to go on:` : words;
     field.type = type;
@@ -95,6 +97,8 @@
     if (name === "code") field.inputMode = "numeric";
     else field.removeAttribute("inputmode");
     field.value = "";
+    if (most) field.maxLength = most;
+    else field.removeAttribute("maxlength");
     send.textContent = name === "code" && deleting ? "Delete account" : button;
     signed.hidden = true;
     form.hidden = false;
@@ -184,7 +188,8 @@
     if (send.disabled) return;
     send.disabled = true;
     try {
-      await sends[step](field.value.trim());
+      // A script may set more than the field takes; it is cut to the step's most all the same.
+      await sends[step](field.value.trim().slice(0, steps[step][4] || undefined));
     } finally {
       send.disabled = false;
     }

@@ -551,6 +551,45 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 		odd = nil
 	})
 
+	// Each field takes no more than the arcade reads, typed or set by a script, so that no body the
+	// page sends is refused as a request the arcade cannot read: an email of 254 characters, a
+	// code of 6, a handle of 16; the handle typed to delete is held to the account's own.
+	t.Run("each field takes no more than the arcade reads", func(t *testing.T) {
+		typed := func(t *testing.T, what string, most int, text string) {
+			t.Helper()
+			p.evaluate(`document.getElementById("field").value = "", document.getElementById("field").focus(), ""`)
+			p.call("Input.insertText", map[string]any{"text": text}, &struct{}{})
+			got := p.evaluate(`document.getElementById("field").maxLength + " " + document.getElementById("field").value.length`)
+			want := fmt.Sprintf("%d %d", most, min(most, len(text)))
+			if most < 0 {
+				want = fmt.Sprintf("-1 %d", len(text))
+			}
+			if got != want {
+				t.Errorf("%s: wanted the field's most and what it took of %d typed to be %s, got %s", what, len(text), want, got)
+			}
+		}
+		p.evaluate(`localStorage.clear(), ""`)
+		account = ""
+		p.goTo(t, url+"/account")
+		typed(t, "the email", 254, strings.Repeat("a", 300))
+		send(t, strings.Repeat("a", 290)+"@example.invalid") // an email's shape, so the form sends it
+		long := strings.Repeat("a", 254)
+		wanted(t, "an email set too long", `POST /v2/login {"email":"`+long+`"}`)
+		typed(t, "the code", 6, "12345678")
+		send(t, "1234567")
+		wanted(t, "a code set too long", `POST /v2/login/code {"email":"`+long+`","code":"123456"}`)
+
+		p.goTo(t, url+"/account")
+		send(t, email)
+		send(t, "123456")
+		typed(t, "the handle", 16, strings.Repeat("b", 20))
+		send(t, "tester"+strings.Repeat("x", 14))
+		at(t, "a handle set too long", "Signed in as testerxxxxxxxxxx.", "Sign out / Delete account")
+		wanted(t, "a handle set too long", sendEmail, sendCode, `POST /v2/account {"ticket":"`+ticket+`","handle":"testerxxxxxxxxxx"}`, "GET /v2/whoami ")
+		press(t, "delete")
+		typed(t, "the handle typed to delete", -1, strings.Repeat("c", 20))
+	})
+
 	if log := p.stop(); strings.Contains(log, "Uncaught") {
 		t.Errorf("wanted no error from the page's script, got %s", log)
 	}
