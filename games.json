@@ -26,7 +26,7 @@
     "posts": true,
     "blurb": "Nine balls up a lane into the rings: alone, at one keyboard, or online.",
     "about": "Roll nine balls up the lane, and stop each in a ring to score its number. Bank off the rails to reach the rings behind the walls. Play the day's lane, a new lane alone, nine balls each by turns at one keyboard, or a friend online with a room code.",
-    "facts": "The day's lane is the same for everyone. Signed in from tty1, your best of the day goes on its board.",
+    "facts": "The day's lane is the same for everyone. Signed in, your best of the day goes on its board.",
     "recording": "ringroll playing itself on its title card: blue balls roll up a wooden lane under a striped awning, and one stops in a ring for 10 points.",
     "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "place the ball, then aim"], ["Space", "next step, then roll"], ["M", "sound, on the card"], ["Esc", "back"]]
   },
@@ -48,7 +48,7 @@
     "posts": true,
     "blurb": "The day's passage, a minute on the keys: alone, or racing a friend online.",
     "about": "Type the passage as it stands. You have one minute from your first key. A wrong key jams the typebars for a moment, so keep a pace you can hold.",
-    "facts": "Play the day's passage, the same for everyone, a new passage alone, or a friend online with a room code. Signed in from tty1, your best of the day goes on its board.",
+    "facts": "Play the day's passage, the same for everyone, a new passage alone, or a friend online with a room code. Signed in, your best of the day goes on its board.",
     "recording": "typebar playing itself on its title card: typebars swing up and ink a passage on a cream sheet as the carriage slides along, two cross in red at a wrong key, and the carriage returns at the line's end.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Type", "the passage, as it stands"], ["M", "sound, on the card"], ["Esc", "leave"]],
     "cells": [80, 24]
@@ -60,7 +60,7 @@
     "posts": true,
     "blurb": "Nine holes on a night green, a new course each day: alone, at one keyboard, or online.",
     "about": "Putt nine holes in the fewest strokes. Aim, set the power, and putt. Bank off the rails and mind the slopes. Too hard, and the ball skips the cup.",
-    "facts": "Play the day's course, the same for everyone, a new course alone, two players at one keyboard, or a friend online with a room code. Signed in from tty1, your best of the day goes on its board.",
+    "facts": "Play the day's course, the same for everyone, a new course alone, two players at one keyboard, or a friend online with a room code. Signed in, your best of the day goes on its board.",
     "recording": "putt playing itself on its title card: under a string of lamps at night, a white ball glances off a red post, banks off a rail and drops in the cup, then rolls up a long green between patches of sand into the next cup, with a plan of the hole beside the view.",
     "keys": [["Up Down", "choose a way, then power"], ["Enter", "play"], ["Left Right", "aim"], ["Space", "putt"], ["M", "sound, on the card"], ["Esc", "leave"]]
   },
@@ -71,7 +71,7 @@
     "posts": true,
     "blurb": "Two words and a ladder between them, one letter a rung, the same for everyone each day.",
     "about": "Climb from the bottom word to the top one. Change one letter a rung, and make a word every time. Fewer rungs score more.",
-    "facts": "Play the day's ladder, the same for everyone, or a ladder alone. Signed in from tty1, your first climb of the day goes on its board.",
+    "facts": "Play the day's ladder, the same for everyone, or a ladder alone. Signed in, your first climb of the day goes on its board.",
     "recording": "ladder playing itself on its title card: under a dim moon, words are typed onto the rungs of a ladder, from WILD at the foot through WIND, WAND and LAND toward PIPE at the top, and a PIPE typed too soon flashes red and is cleared.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play, then set the rung"], ["Type", "a word"], ["Backspace", "undo a letter"], ["M", "sound, on the card"], ["Esc", "leave"]],
     "cells": [80, 24]
@@ -83,7 +83,7 @@
     "posts": true,
     "blurb": "Five hulls hidden in a dark sea, found by pings, the same for everyone each day.",
     "about": "Move over the sea and ping. A ping on a hull finds it; anywhere else, a ring comes back at the distance of the nearest hull still hidden. Find all five in the fewest pings. The sea's shape changes with the day.",
-    "facts": "Play the day's sea, the same for everyone, or the seven seas on one supply of pings. Signed in from tty1, your first sweep of the day goes on its board.",
+    "facts": "Play the day's sea, the same for everyone, or the seven seas on one supply of pings. Signed in, your first sweep of the day goes on its board.",
     "recording": "howfar playing itself on its title card: pings go out over a dark round sea, the rings that come back stay lit, and five hulls are found one by one, each with a ring of gold.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "move"], ["Space", "ping"], ["M", "sound, on the card"], ["Esc", "leave"]],
     "cells": [80, 24]
@@ -95,7 +95,7 @@
     "posts": true,
     "blurb": "Turn the mirrors so a lantern's beam lights every lamp, the same hall for everyone each day.",
     "about": "A lantern shines into a hall of mirrors and lamps. Choose a mirror and turn it: the beam bends off both of its faces. Light every lamp in the fewest turns. The hall changes with the day: small, long, dark or bright.",
-    "facts": "Play the day's hall, the same for everyone, or the seven halls on fifteen spare turns. Signed in from tty1, your first go of the day goes on its board.",
+    "facts": "Play the day's hall, the same for everyone, or the seven halls on fifteen spare turns. Signed in, your first go of the day goes on its board.",
     "recording": "glint playing itself on its title card: a lantern's beam bends off mirrors through a long hall, and each mirror turned lights another lamp until all five glow.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "choose a mirror"], ["Space", "turn it"], ["M", "sound, on the card"], ["Esc", "leave"]]
   },
@@ -106,7 +106,7 @@
     "posts": true,
     "blurb": "Walk a wire between two towers against the day's wind, the same wind for everyone each day.",
     "about": "A wire runs between two towers, and the clock is running. Tap Left and Right to stay upright. A pennant lifts a second before each gust, and a gust moves a quick walker most, so choose when to hurry and when to steady. A fall costs time. The wind changes with the day: a breeze, gusts, wind from one side, or squalls.",
-    "facts": "Play the day's wire, the same for everyone, or the seven wires on one clock of three minutes. Signed in from tty1, your best of the day goes on its board.",
+    "facts": "Play the day's wire, the same for everyone, or the seven wires on one clock of three minutes. Signed in, your best of the day goes on its board.",
     "recording": "highwire playing itself on its title card: a walker crosses a wire between two towers over a night fair, a pennant lifts, a gust leans the walker, and the walker steadies and goes on.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Left Right", "balance"], ["Up", "hurry"], ["Down", "steady"], ["M", "sound, on the card"], ["Esc", "leave"]]
   },
@@ -117,7 +117,7 @@
     "posts": true,
     "blurb": "Open a safe by its clicks in the fewest turns, the same safe for everyone each day.",
     "about": "A safe's dial turns past forty numbers. Each pin clicks on a run of numbers when the dial turns its way, and sits in the middle of them. Find the middle and set the pin. A step moves one number. A skip moves five and hears only where it lands. The plate on the door says how many numbers each pin clicks on. Every click shows as a blink and a mark, so the game plays the same with the sound off. The safe changes with the day: four pins or five, short runs or long.",
-    "facts": "Play the day's safe, the same for everyone, or the seven safes on 550 turns. Signed in from tty1, your first go of the day goes on its board.",
+    "facts": "Play the day's safe, the same for everyone, or the seven safes on 550 turns. Signed in, your first go of the day goes on its board.",
     "recording": "tumbler playing itself on its title card: a safe's dial turns under a pointer, marks show where it clicks, three pins set one by one, and the door swings open.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Left Right", "turn one number"], ["Up Down", "skip five"], ["Space", "set the pin"], ["M", "sound, on the card"], ["Esc", "leave"]]
   },
@@ -128,7 +128,7 @@
     "posts": true,
     "blurb": "Send one spark down a fuse to light every charge, the same fuse for everyone each day.",
     "about": "A spark burns along a fuse of box lines and lights each charge it passes. Where the fuse forks, a junction points one way and the spark takes it. The arrows point the junction just ahead of the spark, so you choose the route while it burns. Burnt fuse will not burn twice: send the spark into ash and it goes out. The fuse changes with the day: six charges or eight, a slow spark or a quick one. Every sound has a mark on the screen, so the game plays the same with the sound off.",
-    "facts": "Play the day's fuse, the same for everyone, or the seven fuses on five sparks. Signed in from tty1, your first go of the day goes on its board.",
+    "facts": "Play the day's fuse, the same for everyone, or the seven fuses on five sparks. Signed in, your first go of the day goes on its board.",
     "recording": "fuse playing itself on its title card: a spark burns along a fuse of box lines, junctions turn ahead of it, and charges light one by one.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "point the junction ahead"], ["Space", "skip the finish"], ["M", "sound, on the card"], ["Esc", "let it burn, then leave"]]
   },
@@ -139,7 +139,7 @@
     "posts": true,
     "blurb": "Split a pour of sand with three pegs so every bin fills to its line, the same pour for everyone each day.",
     "about": "Sand pours from the top, a grain a pixel, into a row of bins, each with a line. A peg under falling sand splits it, one grain left and the next right. A peg in a slanting stream stops it there, and it falls straight down. The higher the peg, the wider the throw. You drop your three pegs while the sand pours, and a bin past its line gives nothing back. The pour changes with the day: three bins or four, steady or quick. Every sound has a mark on the screen, so the game plays the same with the sound off.",
-    "facts": "Play the day's pour, the same for everyone, or the seven pours on 200 spare grains. Signed in from tty1, your best go of the day goes on its board.",
+    "facts": "Play the day's pour, the same for everyone, or the seven pours on 200 spare grains. Signed in, your best go of the day goes on its board.",
     "recording": "silt playing itself on its title card: sand pours grain by grain from the top, three pegs split and stop its streams, and the bins fill toward their lines.",
     "keys": [["Up Down", "choose a way"], ["Enter", "play"], ["Arrows", "move the cursor"], ["Space", "start the pour, then drop a peg"], ["M", "sound, on the card"], ["Esc", "let it pour, then leave"]]
   }
