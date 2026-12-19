@@ -367,11 +367,11 @@ func TestTheAccountPageSaysTheApprovedWords(t *testing.T) {
 	}
 }
 
-// /account opens unlinked: no page names it until the day the links go in, when this test goes.
-func TestNoPageLinksTheAccountPageYet(t *testing.T) {
+// Every page's foot links /account, after the plan.
+func TestEveryPageLinksTheAccountPage(t *testing.T) {
 	for _, name := range pages {
-		if strings.Contains(read(t, "site", name), `href="/account`) {
-			t.Errorf("%s: wanted no link to /account yet", name)
+		if !strings.Contains(read(t, "site", name), `<a href="/plan">plan</a><a href="/account">account</a>`) {
+			t.Errorf("%s: wanted its foot to link /account after the plan", name)
 		}
 	}
 }

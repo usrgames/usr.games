@@ -50,24 +50,8 @@
     typeof WebAssembly === "object" && "DecompressionStream" in window &&
     matchMedia("(any-pointer: fine)").matches && column() >= cols * narrowest * 0.5 && hasWebGL();
 
-  const button = el("button", { type: "button", className: "rev start", textContent: "Play" });
-  const offer = el("p", { className: "offer" });
-  const say = (text) => offer.replaceChildren(el("span", { className: "dim", textContent: text }));
-  const show = () => {
-    if (page.classList.contains("playing")) return;
-    if (canPlay()) offer.replaceChildren(button);
-    else say(`With a keyboard and a wider screen, ${name} plays right here. Or take it home.`);
-  };
-  screen.append(offer);
-  show();
-  addEventListener("resize", show);
-
-  // The relay a pass is asked of and handed with, written here alone: never read from the page, an
-  // address or the browser's storage. The pass is held to the shape tty1 holds it to
-  // (usrgames/tty1, internal/arcade), and the handle /account keeps to a handle's.
-  const relay = "https://relay.usr.games";
+  // The handle /account keeps, held to a handle's shape. Declared before show, which reads it at load.
   const handleShape = /^[a-z0-9]{3,16}$/;
-  const passShape = /^p1\.[A-Za-z0-9_-]{54}\.[A-Za-z0-9_-]{43}$/;
   const hint = () => {
     try {
       const h = localStorage.getItem("handle");
@@ -76,6 +60,30 @@
       return "";
     }
   };
+
+  const button = el("button", { type: "button", className: "rev start", textContent: "Play" });
+  const offer = el("p", { className: "offer" });
+  const say = (text) => offer.replaceChildren(el("span", { className: "dim", textContent: text }));
+  // Beside Play, on a page that posts its runs, who it will play as, by the handle /account keeps.
+  const as = () => {
+    if (posts === undefined) return [];
+    const h = hint();
+    return [el("span", { className: "dim" }, ...(h ? [` Playing as ${h}.`] : [" Playing as a guest. ", el("a", { href: "/account", textContent: "Sign in" }), " to keep your scores."]))];
+  };
+  const show = () => {
+    if (page.classList.contains("playing")) return;
+    if (canPlay()) offer.replaceChildren(button, ...as());
+    else say(`With a keyboard and a wider screen, ${name} plays right here. Or take it home.`);
+  };
+  screen.append(offer);
+  show();
+  addEventListener("resize", show);
+
+  // The relay a pass is asked of and handed with, written here alone: never read from the page, an
+  // address or the browser's storage. The pass is held to the shape tty1 holds it to
+  // (usrgames/tty1, internal/arcade).
+  const relay = "https://relay.usr.games";
+  const passShape = /^p1\.[A-Za-z0-9_-]{54}\.[A-Za-z0-9_-]{43}$/;
 
   // A pass for a game whose page posts its runs, asked of the relay with the session's cookie, and
   // only where /account left the handle: 5 seconds at most and no redirect followed, as tty1 asks.

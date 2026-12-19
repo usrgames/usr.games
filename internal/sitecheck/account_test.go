@@ -250,6 +250,42 @@ func TestAPassInAPage(t *testing.T) {
 			guest(t, h, bar, "")
 		})
 	}
+
+	// Beside Play, the page of a game that posts says who it will play as, by the handle /account
+	// keeps, and points a guest to /account; any other page says nothing more. Neither asks the relay.
+	const asGuest = "Play Playing as a guest. Sign in to keep your scores."
+	for _, c := range []struct{ what, name, handle, want, links string }{
+		{"signed out, a game that posts", posting, "", asGuest, `["/account"]`},
+		{"with a handle not in a handle's shape, a game that posts", posting, "Tester", asGuest, `["/account"]`},
+		{"signed in, a game that posts", posting, "tester", "Play Playing as tester.", `[]`},
+		{"signed in, breakshot", "breakshot", "tester", "Play", `[]`},
+		{"signed in, rustwake", "rustwake", "tester", "Play", `[]`},
+	} {
+		t.Run(c.what+" says beside Play who it plays as", func(t *testing.T) {
+			p := open(t, url+"/plan")
+			var seen []asked
+			p.stand(func(a asked) answered {
+				seen = append(seen, a)
+				return answered{}
+			})
+			if c.handle != "" {
+				p.evaluate(fmt.Sprintf(`localStorage.setItem("handle", %q), ""`, c.handle))
+			}
+			p.goTo(t, url+"/"+c.name)
+			if got := p.evaluate(`document.querySelector(".offer").textContent`); got != c.want {
+				t.Errorf("/%s: wanted beside Play %q, got %q", c.name, c.want, got)
+			}
+			if got := p.evaluate(`JSON.stringify([...document.querySelectorAll(".offer a")].map((a) => a.getAttribute("href")))`); got != c.links {
+				t.Errorf("/%s: wanted the links beside Play %s, got %s", c.name, c.links, got)
+			}
+			if log := p.stop(); strings.Contains(log, "Uncaught") {
+				t.Errorf("/%s: wanted no error from the page's script, got %s", c.name, log)
+			}
+			if len(seen) != 0 {
+				t.Errorf("/%s: wanted the relay asked nothing, got %+v", c.name, seen)
+			}
+		})
+	}
 }
 
 // The account page signs a player in at the relay, in its approved words, and keeps the handle
