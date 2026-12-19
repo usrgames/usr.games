@@ -11,13 +11,13 @@
   },
   "breakshot": {
     "files": {
-      "breakshot.6.html": "9f32530083878ff9cc43e7ff56d869916220119db9243e9b3293bb05cdbeaa54",
+      "breakshot.6.html": "2ad64056b27795a1ac0a00f648d4f71efd03c982d6c80234114354d822d51f65",
       "breakshot.gif": "9d7e64bdcbb4bebbdd6531ca532caeaa4e7755d00af8dbeff5652e270b58c507",
       "breakshot.png": "e1e482c5201c4b8e8f3b9d7d822348770c58c1630eea09973646a3c69da19f1f",
-      "breakshot.wasm.gz": "f4744566e91366c1c3041325e8716ffa3557b6b85878e09ba3a4175fc12524bc",
+      "breakshot.wasm.gz": "c551aa2f03b806df963886f1f00e4c0fd0cb27b1d4286a20bae1be717d6c8523",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.15.2"
+    "version": "v0.16.0"
   },
   "fuse": {
     "files": {
