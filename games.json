@@ -13,9 +13,10 @@
     "name": "breakshot",
     "players": "2p net",
     "keeps": "best",
+    "posts": true,
     "blurb": "Eight-ball pool, alone or online.",
     "about": "Eight-ball pool. Practice alone, take on the day's rack, share a keyboard, or play a friend online with a room code.",
-    "facts": "Press V and the camera flies down behind the cue ball.",
+    "facts": "Press V and the camera flies down behind the cue ball. Signed in, your best of the day goes on its board.",
     "recording": "breakshot playing itself: seen from above, the cue lines up on the cue ball, aimed down a dotted line at the rack, and the break spreads the balls across the green table.",
     "keys": [["Left Right", "aim"], ["Space", "power, then shoot"], ["V", "behind the cue ball"], ["M", "sound"], ["Esc", "menu"]]
   },
