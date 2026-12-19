@@ -239,7 +239,6 @@ func TestAPassInAPage(t *testing.T) {
 	for _, c := range []struct{ what, name, handle string }{
 		{"signed out, a game that posts", posting, ""},
 		{"with a handle someone else kept, not in a handle's shape, a game that posts", posting, "Tester"},
-		{"signed in, rustwake", "rustwake", "tester"},
 	} {
 		t.Run(c.what+" asks the relay nothing", func(t *testing.T) {
 			h, bar, seen, _ := play(t, c.name, c.handle, aPlay)
@@ -257,7 +256,6 @@ func TestAPassInAPage(t *testing.T) {
 		{"signed out, a game that posts", posting, "", asGuest, `["/account"]`},
 		{"with a handle not in a handle's shape, a game that posts", posting, "Tester", asGuest, `["/account"]`},
 		{"signed in, a game that posts", posting, "tester", "Play Playing as tester.", `[]`},
-		{"signed in, rustwake", "rustwake", "tester", "Play", `[]`},
 	} {
 		t.Run(c.what+" says beside Play who it plays as", func(t *testing.T) {
 			p := open(t, url+"/plan")

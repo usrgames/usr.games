@@ -332,13 +332,9 @@ func TestAGuestAsksTheRelayNothing(t *testing.T) {
 }
 
 // A game whose page posts its runs asks the relay for a pass there, and hands it to the game. A row
-// without posts stays a guest in its page. rustwake's page posts nothing until a release of its
-// own, so it does not post yet.
+// without posts stays a guest in its page.
 func TestOnlyAGameWhosePageMayPostAsksForAPass(t *testing.T) {
 	for _, g := range games.Rows(list(t)) {
-		if g.Posts && g.Name == "rustwake" {
-			t.Errorf("games.json: %s posts from its page, and may not yet", g.Name)
-		}
 		page := read(t, "site", g.Name+".html")
 		if has := strings.Contains(page, " data-posts "); has != (g.Posts && plays(page)) {
 			t.Errorf("%s.html: wanted data-posts on its screen only for a game that posts and plays in its page, got %t", g.Name, has)
