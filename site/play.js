@@ -149,6 +149,7 @@
       const given = await asked;
       env = given.env;
       if (given.said) bar.append(el("span", { className: "dim", textContent: given.said }));
+      document.documentElement.classList.add("played");
       page.classList.add("playing");
       page.prepend(box, bar);
       // glonk.js makes a cell as tall as the font's size and half as wide, rounded down to whole
@@ -167,6 +168,9 @@
         font: `${size}px "VT323", monospace`,
         colors: { foreground: "#45ff86", background: "#030a05" },
       });
+      // A browser scrolls to #play as the page loads, but not where the game came in first, nor as
+      // the page is loaded again. A game already in the window whole stays where it is.
+      if (location.hash === "#play") box.scrollIntoView({ block: "nearest" });
       stop.addEventListener("click", running.stop);
       end(await running.done);
     } catch (err) {

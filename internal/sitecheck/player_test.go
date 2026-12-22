@@ -392,7 +392,7 @@ func TestOpenWaitsUntilThePageHasLoaded(t *testing.T) {
 	}
 }
 
-// wide returns the address of the page the two tests below open: the first row, A to Z, that
+// wide returns the address of the page the three tests below open: the first row, A to Z, that
 // plays in its page at 160 columns by 53 rows, the size whose box and column they measure. It is
 // read from games.json, so a row that leaves takes no test with it.
 func wide(t *testing.T) string {
@@ -445,6 +445,67 @@ func TestAPageThatPlaysBreaksNoPolicy(t *testing.T) {
 			t.Errorf("%s#play: wanted nothing refused by the policy, got %s", at, line)
 		}
 	}
+}
+
+// A game comes in above its page's text, where a browser that keeps the text in its place would
+// scroll it off the top. So one play page is reached at #play from the front page, at three heights of
+// window: one of a laptop, whose window then starts at the game; one that shows the page's foot below
+// its text as well; and one too tall to scroll that far. The game has to be in the window whole each
+// time. Then its Play is pressed with the page scrolled past the game's top, and neither Play nor Stop
+// may move the page. Last, it is reached at #play with the page at its top as the game comes in, as
+// where the browser has yet to scroll, and the game has to be in the window whole.
+func TestAGameStartsInTheWindow(t *testing.T) {
+	url, _ := served(t)
+	at := wide(t)
+	p := open(t, url+at)
+	window := func(height int) {
+		p.call("Emulation.setDeviceMetricsOverride", map[string]any{"width": 1400, "height": height, "deviceScaleFactor": 1, "mobile": false}, &struct{}{})
+	}
+	// Frames that have been drawn since, by when the browser has moved what it would.
+	const still = `new Promise(r => setTimeout(r, 300)).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`
+	inside := func(how string, height int) {
+		t.Helper()
+		if !p.until(`document.querySelector(".game canvas")`) {
+			t.Fatalf("%s: wanted the game started within 30 seconds, got %s", how, p.evaluate(`location.href + " " + document.querySelector(".offer")?.textContent`))
+		}
+		if got := p.evaluate(still + `.then(() => { const r = document.querySelector(".game").getBoundingClientRect(), top = Math.round(r.top), foot = Math.round(r.bottom); return top >= 0 && foot <= innerHeight ? "" : top + " to " + foot; })`); got != "" {
+			t.Errorf("%s in a window %d pixels high: wanted the game in it, whole, got it from %s", how, height, got)
+		}
+	}
+	window(807)
+	// The height at which the window ends with the page when it starts at the game's place.
+	var whole int
+	if err := json.Unmarshal([]byte(p.evaluate(`String(Math.round(document.documentElement.scrollHeight - scrollY - document.getElementById("play").getBoundingClientRect().top))`)), &whole); err != nil {
+		t.Fatal(err)
+	}
+	if whole <= 807 {
+		t.Fatalf("%s: wanted a page that scrolls to its game in a window 807 pixels high, got %d pixels from there down", at, whole)
+	}
+	for _, height := range []int{807, whole, whole + 100} {
+		window(height)
+		p.goTo(t, url+"/")
+		p.goTo(t, url+at+"#play")
+		inside(at+"#play", height)
+	}
+
+	window(807)
+	p.goTo(t, url+at)
+	p.evaluate(`scrollTo(0, document.getElementById("play").getBoundingClientRect().top + 20), window.was = scrollY, ""`)
+	for _, press := range []struct{ button, then string }{{"Play", `document.querySelector(".game canvas")`}, {"Stop", `!document.querySelector(".game")`}} {
+		p.evaluate(fmt.Sprintf(`[...document.querySelectorAll(".start")].find(b => b.textContent === %q).click(), ""`, press.button))
+		if !p.until(press.then) {
+			t.Fatalf("%s: wanted %s to have done its work within 30 seconds", at, press.button)
+		}
+		if got := p.evaluate(still + `.then(() => scrollY === was ? "" : was + " to " + scrollY)`); got != "" {
+			t.Errorf("%s: wanted %s to leave the page where it was, got it scrolled from %s", at, press.button, got)
+		}
+	}
+
+	p.goTo(t, url+"/")
+	p.call("Page.enable", nil, &struct{}{})
+	p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `addEventListener("DOMContentLoaded", () => new MutationObserver((_, o) => { if (document.querySelector(".game")) { o.disconnect(); scrollTo(0, 0); } }).observe(document.querySelector(".page"), { childList: true }));`}, &struct{}{})
+	p.goTo(t, url+at+"#play")
+	inside(at+"#play, the page at its top", 807)
 }
 
 // Play is offered only where the game fits the page's column: 160 columns at the narrowest cell, 5
