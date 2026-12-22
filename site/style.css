@@ -128,6 +128,10 @@ button.rev:focus-visible { outline: 2px dashed var(--hot); outline-offset: 3px; 
 button.rev:disabled { cursor: progress; }
 .page.playing { grid-template-columns: minmax(0, 1fr); }
 .page.playing > .att { display: none; }
+/* A game comes in above the page's text and leaves again, and a browser that holds the text where it
+   was would scroll the game off the top. play.js puts this on the whole page as a game first comes
+   in, and leaves it on, so that Stop does not scroll the page either. */
+.played { overflow-anchor: none; }
 .game { justify-self: center; max-width: 100%; }
 /* glonk's player draws the game on a canvas that takes the keyboard: a block, so no line's gap
    sits under it, and when focused it wears the page's own ring. */

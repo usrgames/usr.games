@@ -34,14 +34,16 @@ jobs:
       - name: go.mod is tidy
         run: go mod tidy -diff
       - run: make check
-      # A page that plays, in Chrome, under its policy, and Play offered where its game fits; the
-      # front page's wall at every width, by keys and by pointer, with its favourites; and the pass a
-      # page hands its game, and /account, each with a stand-in for the relay. The tests skip
-      # themselves where there is no Chrome, so here they are run by name and have to have passed.
+      # A page that plays, in Chrome, under its policy, its game in the window, and Play offered where
+      # its game fits; the front page's wall at every width, by keys and by pointer, with its
+      # favourites; and the pass a page hands its game, and /account, each with a stand-in for the
+      # relay. The tests skip themselves where there is no Chrome, so here they are run by name and
+      # have to have passed.
       - name: a page that plays breaks no policy and fits where it is offered, the wall works, and so does signing in
         run: |
-          go test ./internal/sitecheck -run '^(TestAPageThatPlaysBreaksNoPolicy|TestPlayIsOfferedWhereTheGameFits|TestTheWallInABrowser|TestFavouritesOnTheWallInABrowser|TestAPassInAPage|TestTheAccountPageInABrowser)$' -count=1 -v | tee chrome.txt
+          go test ./internal/sitecheck -run '^(TestAPageThatPlaysBreaksNoPolicy|TestAGameStartsInTheWindow|TestPlayIsOfferedWhereTheGameFits|TestTheWallInABrowser|TestFavouritesOnTheWallInABrowser|TestAPassInAPage|TestTheAccountPageInABrowser)$' -count=1 -v | tee chrome.txt
           grep -- '--- PASS: TestAPageThatPlaysBreaksNoPolicy ' chrome.txt
+          grep -- '--- PASS: TestAGameStartsInTheWindow ' chrome.txt
           grep -- '--- PASS: TestPlayIsOfferedWhereTheGameFits ' chrome.txt
           grep -- '--- PASS: TestTheWallInABrowser ' chrome.txt
           grep -- '--- PASS: TestFavouritesOnTheWallInABrowser ' chrome.txt
