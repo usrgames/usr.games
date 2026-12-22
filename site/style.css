@@ -11,6 +11,7 @@
      caps both, so that every voice still reads at 4.5 to 1 under them. */
   --shine: radial-gradient(40% 30% at 28% 16%, #ffffff14, #fff0);
   --falloff: radial-gradient(#0000 50%, #0000003f);
+  --scan: repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px);
   color-scheme: dark;
 }
 
@@ -23,7 +24,7 @@ body {
 }
 /* The glass and its scan lines over the whole screen, a game playing included. They sit above
    the page and take no clicks. Its corners are square, as every corner is. */
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: var(--shine), var(--falloff), repeating-linear-gradient(to bottom, #0000 0 2px, #00000038 2px 3px); }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: var(--shine), var(--falloff), var(--scan); }
 
 p, h1, h2, dl, dd { margin: 0; }
 h1, h2 { font: inherit; }
@@ -137,6 +138,11 @@ button.rev:disabled { cursor: progress; }
    sits under it, and when focused it wears the page's own ring. */
 .game canvas { display: block; }
 .game canvas:focus-visible { outline: 2px dashed var(--hot); outline-offset: 3px; }
+/* In full screen the game's box is the screen: the game in its middle, on the page's glass, under
+   the same highlight and scan lines, since the browser draws nothing else of the page there. A
+   browser that cannot read :fullscreen drops only these rules. */
+.game:fullscreen { display: grid; place-content: center; background: var(--glass); }
+.game:fullscreen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--shine), var(--falloff), var(--scan); }
 .bar { display: flex; flex-wrap: wrap; gap: 0 2ch; align-items: baseline; }
 
 /* The account page's one form, a label, a field and a button on a line, and the buttons of a
@@ -199,7 +205,7 @@ h2 a { text-decoration-thickness: 1px; }
 /* Anyone who asks for more contrast gets the glass's scan lines alone. */
 @media (prefers-contrast: more) { :root { --shine: none; --falloff: none; } }
 /* On paper the glass would repeat on every sheet and black out the words at each break. */
-@media print { body::after, .screen::after { display: none; } }
+@media print { body::after, .screen::after { display: none; } .game:fullscreen::after { display: none; } }
 @media (max-width: 820px) {
   .page { grid-template-columns: minmax(0, 1fr); }
   /* Here the faced screen's words sit under it, in its ring, so a face moves the rows below. A
