@@ -2,6 +2,7 @@
 // It is the game's own release, built for a browser, run by glonk's player from site/play/glonk:
 // glonk.js starts it, hands it the keys and draws it on a canvas of its own. Nothing of either
 // loads until a visitor asks to play, by Play here or by arriving at #play from the front page.
+// Full screen gives the running game the whole screen: its letters grow and its grid stays as it is.
 // Without scripts, or without a keyboard and room, the page is the same with a note in place of
 // Play. A game whose page posts its runs, played by someone signed in on /account, is handed a pass
 // from the relay, as tty1 hands one; a guest's page, and the page of any other game, asks the relay
@@ -15,9 +16,9 @@
   const { name, game, exec, player, posts } = screen.dataset;
 
   // The games lay themselves out for the size they are given, which games.json sets for each: a
-  // game whose drawing costs more for each cell plays smaller, and so faster. Its font is never
-  // smaller than 10 pixels nor larger than 24, and its cell is never wider than half its font, so
-  // at its smallest no wider than 5 pixels.
+  // game whose drawing costs more for each cell plays smaller, and so faster. In the page's column
+  // its font is never smaller than 10 pixels nor larger than 24, and its cell is never wider than
+  // half its font, so at its smallest no wider than 5 pixels.
   const cols = Number(screen.dataset.cols), rows = Number(screen.dataset.rows), narrowest = 10, widest = 24;
 
   // glonk.js draws the game on a WebGL2 canvas, and cannot draw it without one, so a browser with
@@ -77,7 +78,9 @@
   };
   screen.append(offer);
   show();
-  addEventListener("resize", show);
+  // What is said changes only with the answer: said again it would take the focus off Play, and the
+  // line of how a game stopped with it, as the window shrinks back out of full screen.
+  addEventListener("resize", () => { if (canPlay() !== button.isConnected) show(); });
 
   // The relay a pass is asked of and handed with, written here alone: never read from the page, an
   // address or the browser's storage. The pass is held to the shape tty1 holds it to
@@ -126,7 +129,25 @@
     const stop = el("button", { type: "button", className: "rev start", textContent: "Stop" });
     const bar = el("p", { className: "bar" }, stop, el("span", { className: "dim", textContent: "Tab leaves the game." }));
 
-    const end = (how) => {
+    // glonk.js makes a cell as tall as the font's size and half as wide, rounded down to whole
+    // pixels of the screen, so a game's half-block pixels come out square. Where a pixel of the
+    // page is one or two of the screen's, a font of 10 is a cell 5 pixels wide, and 160 columns
+    // are 800; at other ratios, and for a font of an odd size at a ratio of 1, the cell comes out
+    // a little narrower, never wider. In full screen the box is the screen, and the game takes all
+    // of it that its shape can.
+    const filling = () => document.fullscreenElement === box;
+    const fit = () => filling()
+      ? Math.min(2 * box.clientWidth / cols, box.clientHeight / rows)
+      : Math.max(narrowest, Math.min(widest, Math.floor(column() / (cols * 0.5))));
+
+    // A box taken off the page while it fills the screen leaves full screen by itself. One taken off
+    // while the browser is still opening the screen for it can leave the browser there with nothing
+    // in it, so the opening asked for last is waited for, though never for long.
+    let opening;
+    const over = new AbortController();
+    const end = async (how) => {
+      over.abort();
+      await Promise.race([opening, new Promise((ok) => setTimeout(ok, 3000))]);
       box.remove();
       bar.remove();
       page.classList.remove("playing");
@@ -152,12 +173,6 @@
       document.documentElement.classList.add("played");
       page.classList.add("playing");
       page.prepend(box, bar);
-      // glonk.js makes a cell as tall as the font's size and half as wide, rounded down to whole
-      // pixels of the screen, so a game's half-block pixels come out square. Where a pixel of the
-      // page is one or two of the screen's, a font of 10 is a cell 5 pixels wide, and 160 columns
-      // are 800; at other ratios, and for a font of an odd size at a ratio of 1, the cell comes out
-      // a little narrower, never wider.
-      const size = Math.max(narrowest, Math.min(widest, Math.floor(column() / (cols * 0.5))));
       // oto plays the games' sound; its audio worklet is a blob: script the policy refuses, and
       // without audioWorklet it plays through a ScriptProcessorNode, which needs none (#31).
       // shortcut: that node is deprecated and runs on the page's main thread; if a browser drops
@@ -165,13 +180,73 @@
       delete globalThis.BaseAudioContext?.prototype.audioWorklet;
       const running = await glonkPlay(box, {
         game, cols, rows,
-        font: `${size}px "VT323", monospace`,
+        font: `${fit()}px "VT323", monospace`,
         colors: { foreground: "#45ff86", background: "#030a05" },
       });
+      stop.addEventListener("click", running.stop);
+
+      const on = (target, type, fn) => target.addEventListener(type, fn, { capture: true, signal: over.signal });
+      // A new size takes the player a few milliseconds, and a browser tells of a resize once a frame
+      // at most. Most change nothing: the column's sizes are whole, and the size it has costs nothing.
+      const resize = () => running.size(fit());
+      on(window, "resize", resize);
+      resize(); // the window may have changed while the game loaded
       // A browser scrolls to #play as the page loads, but not where the game came in first, nor as
       // the page is loaded again. A game already in the window whole stays where it is.
       if (location.hash === "#play") box.scrollIntoView({ block: "nearest" });
-      stop.addEventListener("click", running.stop);
+
+      // WebKit hands a page in full screen on an iPad no letter and no digit, so there is no button
+      // there. An iPad may call itself a Mac, but no Mac has a touch screen.
+      const iPad = navigator.maxTouchPoints > 0 && /^(Mac|iP)/.test(navigator.platform);
+      if (document.fullscreenEnabled && !iPad) {
+        const focus = () => box.querySelector("canvas").focus({ preventScroll: true });
+        const full = el("button", { type: "button", className: "rev start", textContent: "Full screen" });
+        // The box leaves its place in the page while it fills the screen, and the page under it closes
+        // up and may scroll, so where the page was is put back.
+        let top = 0;
+        full.addEventListener("click", () => {
+          top = scrollY;
+          focus();
+          opening = box.requestFullscreen().catch(() => { /* refused: the game plays on in the page */ });
+        });
+        stop.after(full);
+        on(document, "fullscreenchange", () => {
+          resize();
+          if (filling()) focus();
+          else scrollTo(0, top);
+        });
+        // The box covers the page, so the focus leaving it leaves full screen too, and lands on Stop,
+        // where Tab leads in the page. Tab is taken here, before the browser moves the focus: Chrome
+        // lets nothing under the box have it, and would give it to its own toolbar. A window left for
+        // another keeps the game its focused element, and stays as it is.
+        const leave = () => document.exitFullscreen().then(() => stop.focus(), () => { /* left already */ });
+        on(document, "focusout", () => {
+          down.clear();
+          if (filling() && !box.contains(document.activeElement)) leave();
+        });
+        on(document, "keydown", (e) => {
+          if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey || !filling()) return;
+          e.preventDefault();
+          leave();
+        });
+        // The game hears the repeats and the release of Escape and Return only where it heard them go
+        // down, and the focus has not left it since. So it hears nothing of an Escape pressed in full
+        // screen, which is the browser's and leaves it, nor of the Return that pressed Full screen.
+        // What is kept from the game does nothing else either, as what it hears does not: an Escape
+        // would leave Safari's own full screen window.
+        const down = new Set();
+        const key = (e) => {
+          if (e.key !== "Escape" && e.key !== "Enter") return;
+          if (e.type === "keydown" && !e.repeat && !(e.key === "Escape" && filling())) down.add(e.key);
+          if (!down.has(e.key)) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          if (e.type === "keyup") down.delete(e.key);
+        };
+        on(document, "keydown", key);
+        on(document, "keyup", key);
+      }
       end(await running.done);
     } catch (err) {
       end(err.message);
