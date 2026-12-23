@@ -14,10 +14,10 @@
       "breakshot.6.html": "ceb980f705edef12ac31226f57a0ba60a0c637ea23691eb5e6c6c3c468174b1a",
       "breakshot.gif": "413a3a38a7e85a6c7efb30cc347dda3645606fabec85408e8154cd3fa4dd414e",
       "breakshot.png": "accd9aa39928c8b9394224af004f119fe6fcb9273a548e997c3123645b586d46",
-      "breakshot.wasm.gz": "8737cfc7a22e829fb9a5152e6389c06f4b4431ca315d0d10c96f4a12e9aeb1cc",
+      "breakshot.wasm.gz": "3da955c940722af49c0a3a361cfb9b489bbee1a12606502502a68797ab1bea09",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.18.0"
+    "version": "v0.18.1"
   },
   "fuse": {
     "files": {
