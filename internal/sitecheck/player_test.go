@@ -604,6 +604,44 @@ func (p tab) listening() (n [2]int) {
 	return n
 }
 
+// The canvas of the game that plays, the button that stops it, and what makes a key's press a repeat.
+const canvas, stop = `document.querySelector(".game canvas")`, `[...document.querySelectorAll(".bar button")].find(b => b.textContent === "Stop")`
+
+var repeat = map[string]any{"autoRepeat": true}
+
+// hands returns what a test plays a game in its page with.
+func (p tab) hands(t *testing.T) (play func(), heard func(what string, want ...string), focused func(what, on string), key func(kind, name string, code int, more map[string]any)) {
+	t.Helper()
+	// play presses Play. The game's keys are written down in place of being played, so that it stays
+	// where it starts.
+	play = func() {
+		t.Helper()
+		p.evaluate(`document.querySelector(".offer button").click(), ""`)
+		if !p.until(`globalThis.glonk?.key && document.querySelector(".bar") && document.activeElement === document.querySelector(".game canvas")`) {
+			t.Fatalf("wanted a game playing, with the keyboard, within 30 seconds, got %s", p.evaluate(`document.querySelector(".offer")?.textContent + " " + document.querySelector(".bar")?.textContent`))
+		}
+		p.evaluate(`globalThis.heard = [], glonk.key = (key, code, mods, kind) => heard.push(key + " " + ["", "down", "repeat", "up"][kind]), ""`)
+	}
+	heard = func(what string, want ...string) {
+		t.Helper()
+		if got := p.evaluate(`heard.splice(0).join(", ")`); got != strings.Join(want, ", ") {
+			t.Errorf("%s: wanted the game to hear %q, got %q", what, want, got)
+		}
+	}
+	focused = func(what, on string) {
+		t.Helper()
+		if !p.until(fmt.Sprintf(`document.activeElement === %s`, on)) {
+			t.Errorf("%s: wanted the focus on %s, got %s", what, on, p.evaluate(`document.activeElement.outerHTML.slice(0, 80)`))
+		}
+	}
+	key = func(kind, name string, code int, more map[string]any) {
+		params := map[string]any{"type": kind, "key": name, "code": name, "windowsVirtualKeyCode": code}
+		maps.Copy(params, more)
+		p.call("Input.dispatchKeyEvent", params, &struct{}{})
+	}
+	return play, heard, focused, key
+}
+
 // Full screen gives a running game the whole screen and takes it back: the grid stays as it was, the
 // letters grow past the column's 24 pixels to what the screen holds, and come back to exactly the
 // size they had, and the game keeps the keyboard. An Escape that goes down in full screen is never
@@ -627,34 +665,13 @@ func TestFullScreenInAPage(t *testing.T) {
 	// Every Escape, Return and Tab the page is handed, before anything of the page's has it.
 	p.evaluate(`globalThis.handed = [], ["keydown", "keyup"].forEach(k => addEventListener(k, e => /^(Escape|Enter|Tab)$/.test(e.key) && handed.push(e), true)), ""`)
 	before := p.listening()
+	play, heard, focused, key := p.hands(t)
 
-	// play presses Play. The game's keys are written down in place of being played, so that it stays
-	// where it starts.
-	play := func() {
-		t.Helper()
-		p.evaluate(`document.querySelector(".offer button").click(), ""`)
-		if !p.until(`globalThis.glonk?.key && document.querySelector(".bar") && document.activeElement === document.querySelector(".game canvas")`) {
-			t.Fatalf("wanted a game playing, with the keyboard, within 30 seconds, got %s", p.evaluate(`document.querySelector(".offer")?.textContent + " " + document.querySelector(".bar")?.textContent`))
-		}
-		p.evaluate(`globalThis.heard = [], glonk.key = (key, code, mods, kind) => heard.push(key + " " + ["", "down", "repeat", "up"][kind]), ""`)
-	}
-	heard := func(what string, want ...string) {
-		t.Helper()
-		if got := p.evaluate(`heard.splice(0).join(", ")`); got != strings.Join(want, ", ") {
-			t.Errorf("%s: wanted the game to hear %q, got %q", what, want, got)
-		}
-	}
 	// is waits for the game to be in full screen or out of it, its canvas width by height pixels.
 	is := func(what string, full bool, width, height int) {
 		t.Helper()
 		if !p.until(fmt.Sprintf(`(document.fullscreenElement === document.querySelector(".game")) === %t && (c => c.width === %d && c.height === %d)(document.querySelector(".game canvas"))`, full, width, height)) {
 			t.Errorf("%s: wanted full screen %t and the canvas %d by %d, got %s", what, full, width, height, p.evaluate(`!!document.fullscreenElement + ", " + (c => c.width + " by " + c.height)(document.querySelector(".game canvas"))`))
-		}
-	}
-	focused := func(what, on string) {
-		t.Helper()
-		if !p.until(fmt.Sprintf(`document.activeElement === %s`, on)) {
-			t.Errorf("%s: wanted the focus on %s, got %s", what, on, p.evaluate(`document.activeElement.outerHTML.slice(0, 80)`))
 		}
 	}
 	// spared waits for nothing: it says whether the page stopped what the browser does of each key it
@@ -665,12 +682,6 @@ func TestFullScreenInAPage(t *testing.T) {
 			t.Errorf("%s: wanted what the browser does of each key stopped %v, got %s", what, want, got)
 		}
 	}
-	key := func(kind, name string, code int, more map[string]any) {
-		params := map[string]any{"type": kind, "key": name, "code": name, "windowsVirtualKeyCode": code}
-		maps.Copy(params, more)
-		p.call("Input.dispatchKeyEvent", params, &struct{}{})
-	}
-	repeat := map[string]any{"autoRepeat": true}
 	// away puts another page in front, as a window left for another, does what is asked, and comes back.
 	away := func(do func()) {
 		t.Helper()
@@ -685,7 +696,6 @@ func TestFullScreenInAPage(t *testing.T) {
 		p.call("Target.closeTarget", map[string]any{"targetId": other.TargetID}, &struct{}{})
 		focus(true)
 	}
-	const canvas, stop = `document.querySelector(".game canvas")`, `[...document.querySelectorAll(".bar button")].find(b => b.textContent === "Stop")`
 
 	// The column narrows as the game loads, which no resize is told of once it plays.
 	p.evaluate(`new MutationObserver((_, o) => { o.disconnect(); document.querySelector(".page").style.maxWidth = "800px"; }).observe(document.querySelector(".page"), {childList: true}), ""`)
@@ -694,8 +704,8 @@ func TestFullScreenInAPage(t *testing.T) {
 	p.evaluate(`document.querySelector(".page").style.maxWidth = "", ""`)
 	p.size(t, 1000, 900)
 	is("playing", false, 800, 530)
-	if got := p.evaluate(`[...document.querySelectorAll(".bar button")].map(b => b.textContent + (b.className === "rev start" ? "" : " in another look")).join(", ")`); got != "Stop, Full screen" {
-		t.Errorf("wanted Stop and then Full screen under the game, alike, got %q", got)
+	if got := p.evaluate(`[...document.querySelectorAll(".bar button")].map(b => b.textContent + (b.className === "rev start" ? "" : " in another look")).join(", ")`); got != "Stop, Full window, Full screen" {
+		t.Errorf("wanted Stop, Full window and then Full screen under the game, alike, got %q", got)
 	}
 	p.press("Escape", 27)
 	heard("Escape in the page", "Escape down", "Escape up")
@@ -872,17 +882,17 @@ func TestFullScreenInAPage(t *testing.T) {
 	}
 
 	// Where the browser has no full screen for a page, or is WebKit on an iPad, which keeps letters
-	// and digits from a page in full screen, there is no button. A narrower game's letters stop growing
+	// and digits from a page in full screen, there is no Full screen button. A narrower game's letters stop growing
 	// at 24 pixels in the column.
 	at = playsAt(t, 80, 24)
 	p.call("Page.enable", nil, &struct{}{})
 	p.size(t, 1400, 900)
 	for _, on := range []struct{ what, enabled, platform, touches, buttons string }{
-		{"with no full screen", "false", "MacIntel", "0", "Stop"},
-		{"on an iPad, which calls itself a Mac", "true", "MacIntel", "5", "Stop"},
-		{"on an iPad asked for a phone's page", "true", "iPad", "5", "Stop"},
-		{"on a Mac", "true", "MacIntel", "0", "Stop, Full screen"},
-		{"on Windows with a touch screen", "true", "Win32", "10", "Stop, Full screen"},
+		{"with no full screen", "false", "MacIntel", "0", "Stop, Full window"},
+		{"on an iPad, which calls itself a Mac", "true", "MacIntel", "5", "Stop, Full window"},
+		{"on an iPad asked for a phone's page", "true", "iPad", "5", "Stop, Full window"},
+		{"on a Mac", "true", "MacIntel", "0", "Stop, Full window, Full screen"},
+		{"on Windows with a touch screen", "true", "Win32", "10", "Stop, Full window, Full screen"},
 	} {
 		var added struct{ Identifier string }
 		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": fmt.Sprintf(`Object.defineProperty(document, "fullscreenEnabled", {value: %s}); Object.defineProperties(navigator, {platform: {value: %q}, maxTouchPoints: {value: %s}});`, on.enabled, on.platform, on.touches)}, &added)
@@ -894,6 +904,155 @@ func TestFullScreenInAPage(t *testing.T) {
 		}
 		p.call("Page.removeScriptToEvaluateOnNewDocument", map[string]any{"identifier": added.Identifier}, &struct{}{})
 	}
+
+	for _, line := range strings.Split(p.stop(), "\n") {
+		if strings.Contains(line, "Uncaught") || strings.Contains(line, "Content Security Policy") {
+			t.Errorf("wanted no error and nothing refused by the policy, got %s", line)
+		}
+	}
+}
+
+// Full window gives a running game all of the browser's window but its line of buttons, and Back to
+// page gives the page back. The grid stays, and the letters grow past 24 pixels and follow the
+// window. While the window is filled nothing else of the page is there: not drawn, not reached by
+// the keyboard or a screen reader, and nothing scrolls. Escape and Tab do what they do in the page,
+// the game has the keyboard after either button and hears nothing of the key that pressed it, and
+// full screen entered from there comes back to it. A game stopped there gives the page back, at the
+// place it was scrolled to. In a headless Chrome; it skips itself where there is none, and CI runs it
+// by name and fails it if it skipped.
+func TestAGameFillsTheWindow(t *testing.T) {
+	url, _ := served(t)
+	at := wide(t)
+	p := open(t, url+at)
+	p.call("Emulation.setFocusEmulationEnabled", map[string]any{"enabled": true}, &struct{}{})
+	before := p.listening()
+	play, heard, focused, key := p.hands(t)
+
+	// is waits for a canvas of width by height pixels in the middle of what the game has, with the
+	// whole window under the game's part of the page, the buttons at its foot and nothing to scroll.
+	is := func(what string, width, height int) {
+		t.Helper()
+		if !p.until(fmt.Sprintf(`(c => c.width === %d && c.height === %d)(%s)`, width, height, canvas)) {
+			t.Errorf("%s: wanted the canvas %d by %d, got %s", what, width, height, p.evaluate(canvas+`.width + " by " + `+canvas+`.height`))
+		}
+		if got := p.evaluate(`(([page, box, c, bar], root) => JSON.stringify([
+			page.x, page.y, page.right - innerWidth, page.bottom - innerHeight, innerHeight - bar.bottom < 8 && bar.height < 25 && box.bottom < bar.y,
+			Math.abs(c.x + c.right - box.x - box.right) <= 1 && Math.abs(c.y + c.bottom - box.y - box.bottom) <= 1 && c.x >= box.x && c.y >= box.y,
+			root.scrollWidth - innerWidth, root.scrollHeight - innerHeight, scrollY,
+			getComputedStyle(document.querySelector(".page")).backgroundColor, glonk.cols + " by " + glonk.rows]))
+			([".page", ".game", ".game canvas", ".bar"].map(s => document.querySelector(s).getBoundingClientRect()), document.documentElement)`); got != `[0,0,0,0,true,true,0,0,0,"rgb(3, 10, 5)","160 by 53"]` {
+			t.Errorf("%s: wanted the whole window filled with the game, in the middle, and its buttons at the foot, got %s", what, got)
+		}
+	}
+	// back waits for the page as it was, its column's canvas and the place it was scrolled to.
+	back := func(what string) {
+		t.Helper()
+		if !p.until(`(c => !c || c.width === 800 && c.height === 530)(` + canvas + `) && scrollY === 250 && document.querySelector(".mast").checkVisibility()`) {
+			t.Errorf("%s: wanted the page back, 250 px down, got it %s px down and a canvas %s wide", what, p.evaluate(`String(scrollY)`), p.evaluate(`String(`+canvas+`?.width)`))
+		}
+	}
+
+	p.size(t, 1000, 900)
+	play()
+	p.evaluate(`scrollTo(0, 250), ""`)
+	back("playing in the page")
+	p.clicks(t, "Full window")
+	is("filled", 960, 636)
+	focused("filled", canvas)
+	p.size(t, 2600, 1800)
+	is("a window the game fills from side to side", 2560, 1696)
+	p.size(t, 2600, 1600)
+	is("a window the game fills from top to bottom", 2240, 1484)
+	p.size(t, 700, 900)
+	is("a window narrower than the game plays in", 640, 424)
+	p.size(t, 965, 900)
+	is("a window the next size fits, but not the ring round it", 800, 530)
+	p.size(t, 1000, 900)
+	is("filled again", 960, 636)
+
+	// All that takes the focus, and all that a screen reader is told of, in the page's order.
+	if got := p.evaluate(`[...document.querySelectorAll("*")].filter(e => (e.focus(), document.activeElement === e && e !== document.body)).map(e => e.tagName === "BUTTON" ? e.textContent : e.tagName).join(", ")`); got != "CANVAS, Stop, Back to page, Full screen" {
+		t.Errorf("filled: wanted the focus to have the game and its buttons to go to, got %s", got)
+	}
+	var tree struct {
+		Nodes []struct {
+			Ignored    bool
+			Role, Name struct{ Value string }
+		}
+	}
+	p.call("Accessibility.getFullAXTree", nil, &tree)
+	var told []string
+	for _, n := range tree.Nodes {
+		if !n.Ignored && slices.Contains([]string{"button", "link", "heading", "navigation", "banner", "contentinfo", "StaticText"}, n.Role.Value) {
+			told = append(told, n.Name.Value)
+		}
+	}
+	slices.Sort(told)
+	if got := strings.Join(slices.Compact(told), ", "); got != "Back to page, Full screen, Stop, Tab leaves the game." {
+		t.Errorf("filled: wanted a screen reader told of the game's buttons alone, got %s", got)
+	}
+
+	p.evaluate(canvas + `.focus(), ""`)
+	p.press("Escape", 27)
+	heard("Escape", "Escape down", "Escape up")
+	p.press("Tab", 9)
+	focused("Tab", stop)
+	is("after Escape and Tab", 960, 636)
+
+	p.clicks(t, "Full screen")
+	if !p.until(`document.fullscreenElement === document.querySelector(".game")`) {
+		t.Error("full screen from a filled window: wanted it entered")
+	}
+	p.size(t, 2600, 1800)
+	if !p.until(canvas + `.width === 2560`) {
+		t.Error("full screen from a filled window: wanted the game to fill the screen")
+	}
+	p.evaluate(`document.exitFullscreen().then(() => "")`)
+	p.size(t, 1000, 900)
+	is("back from full screen", 960, 636)
+	focused("back from full screen", canvas)
+
+	// Return and Space, held, on each of the two words.
+	pressed := func(words string) {
+		t.Helper()
+		p.evaluate(fmt.Sprintf(`[...document.querySelectorAll(".bar button")].find(b => b.textContent === %q).focus(), ""`, words))
+		name, code, text := "Enter", 13, "\r"
+		if words == "Back to page" {
+			name, code, text = " ", 32, " "
+		}
+		key("keyDown", name, code, map[string]any{"text": text})
+		key("rawKeyDown", name, code, repeat)
+		key("keyUp", name, code, nil)
+		focused(words, canvas)
+		heard(words)
+	}
+	pressed("Back to page")
+	back("back by Space")
+	pressed("Full window")
+	is("filled by Return", 960, 636)
+	p.press("Enter", 13)
+	heard("the next Return", "Enter down", "Enter up")
+
+	p.evaluate(stop + `.click(), ""`)
+	if !p.until(`!document.querySelector(".playing, .game, .bar")`) {
+		t.Fatal("stopped in a filled window: wanted the page as before Play")
+	}
+	back("stopped in a filled window")
+	focused("stopped in a filled window", `document.querySelector(".offer button")`)
+	if after := p.listening(); after != before {
+		t.Errorf("stopped in a filled window: wanted as many listeners on the window and the document as before Play, %v, got %v", before, after)
+	}
+	play()
+	p.evaluate(`scrollTo(0, 250), ""`)
+	back("played again")
+
+	// Where there is no full screen, as on an iPad, the window is filled all the same.
+	p.call("Page.enable", nil, &struct{}{})
+	p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `Object.defineProperty(document, "fullscreenEnabled", {value: false})`}, &struct{}{})
+	p.goTo(t, url+at)
+	play()
+	pressed("Full window")
+	is("filled with no full screen", 960, 636)
 
 	for _, line := range strings.Split(p.stop(), "\n") {
 		if strings.Contains(line, "Uncaught") || strings.Contains(line, "Content Security Policy") {

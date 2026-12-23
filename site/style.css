@@ -144,6 +144,13 @@ button.rev:disabled { cursor: progress; }
 .game:fullscreen { display: grid; place-content: center; background: var(--glass); }
 .game:fullscreen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--shine), var(--falloff), var(--scan); }
 .bar { display: flex; flex-wrap: wrap; gap: 0 2ch; align-items: baseline; }
+/* The game in the whole of the browser's window, its line of buttons under it. Nothing else of the
+   page is there, for the keyboard and a screen reader neither, so nothing scrolls. The room round the
+   game is its focus ring's. The page's own glass lies over it all. */
+.windowed .skip, .windowed .tube > *, .windowed .side { display: none; }
+.windowed .tube > .page { display: grid; position: fixed; inset: 0; margin: 0; padding: 5px; gap: 5px; grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; background: var(--glass); }
+.windowed .game { justify-self: stretch; display: grid; place-content: center; }
+.windowed .bar { line-height: 1; }
 
 /* The account page's one form, a label, a field and a button on a line, and the buttons of a
    player signed in. account.js shows one or the other; a display rule would undo the hidden
