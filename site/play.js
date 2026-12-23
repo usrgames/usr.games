@@ -121,6 +121,9 @@
     document.head.append(el("script", { src, onload: ok, onerror: () => fail(new Error("it could not be loaded")) }));
   }));
 
+  // What the button that fills the window says in the page, and what it says once it has.
+  const fullWindow = "Full window", backToPage = "Back to page";
+
   async function play() {
     if (page.classList.contains("playing") || !canPlay()) return;
     button.disabled = true;
@@ -133,10 +136,12 @@
     // pixels of the screen, so a game's half-block pixels come out square. Where a pixel of the
     // page is one or two of the screen's, a font of 10 is a cell 5 pixels wide, and 160 columns
     // are 800; at other ratios, and for a font of an odd size at a ratio of 1, the cell comes out
-    // a little narrower, never wider. In full screen the box is the screen, and the game takes all
-    // of it that its shape can.
+    // a little narrower, never wider. In full screen the box is the screen, and in the window it
+    // is all the window but the line of buttons: there the game takes all of it that its shape can.
     const filling = () => document.fullscreenElement === box;
-    const fit = () => filling()
+    const root = document.documentElement;
+    const windowed = () => root.classList.contains("windowed");
+    const fit = () => filling() || windowed()
       ? Math.min(2 * box.clientWidth / cols, box.clientHeight / rows)
       : Math.max(narrowest, Math.min(widest, Math.floor(column() / (cols * 0.5))));
 
@@ -144,6 +149,9 @@
     // while the browser is still opening the screen for it can leave the browser there with nothing
     // in it, so the opening asked for last is waited for, though never for long.
     let opening;
+    // Where the page was scrolled to as the game took the window. The page closes up then, so it is
+    // put back there after.
+    let was = 0;
     const over = new AbortController();
     const end = async (how) => {
       over.abort();
@@ -151,6 +159,10 @@
       box.remove();
       bar.remove();
       page.classList.remove("playing");
+      if (windowed()) {
+        root.classList.remove("windowed");
+        scrollTo(0, was);
+      }
       if (location.hash === "#play") history.replaceState(null, "", location.pathname);
       button.disabled = false;
       button.textContent = "Play";
@@ -170,7 +182,7 @@
       const given = await asked;
       env = given.env;
       if (given.said) bar.append(el("span", { className: "dim", textContent: given.said }));
-      document.documentElement.classList.add("played");
+      root.classList.add("played");
       page.classList.add("playing");
       page.prepend(box, bar);
       // oto plays the games' sound; its audio worklet is a blob: script the policy refuses, and
@@ -195,11 +207,43 @@
       // the page is loaded again. A game already in the window whole stays where it is.
       if (location.hash === "#play") box.scrollIntoView({ block: "nearest" });
 
+      const focus = () => box.querySelector("canvas").focus({ preventScroll: true });
+      // The game hears the repeats and the release of Escape and Return only where it heard them go
+      // down, and the focus has not left it since. So it hears nothing of an Escape pressed in full
+      // screen, which is the browser's and leaves it, nor of the Return that pressed Full window or
+      // Full screen. What is kept from the game does nothing else either, as what it hears does not:
+      // an Escape would leave Safari's own full screen window.
+      const down = new Set();
+      const key = (e) => {
+        if (e.key !== "Escape" && e.key !== "Enter") return;
+        if (e.type === "keydown" && !e.repeat && !(e.key === "Escape" && filling())) down.add(e.key);
+        if (!down.has(e.key)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (e.type === "keyup") down.delete(e.key);
+      };
+      on(document, "focusout", () => down.clear());
+      on(document, "keydown", key);
+      on(document, "keyup", key);
+
+      // The game fills the browser's window by one class on the whole page, with which the stylesheet
+      // hides all that the game would cover: from Tab and from a screen reader too. No key is taken.
+      const fill = el("button", { type: "button", className: "rev start", textContent: fullWindow });
+      fill.addEventListener("click", () => {
+        if (!windowed()) was = scrollY;
+        root.classList.toggle("windowed");
+        fill.textContent = windowed() ? backToPage : fullWindow;
+        resize();
+        if (!windowed()) scrollTo(0, was);
+        focus();
+      });
+      stop.after(fill);
+
       // WebKit hands a page in full screen on an iPad no letter and no digit, so there is no button
       // there. An iPad may call itself a Mac, but no Mac has a touch screen.
       const iPad = navigator.maxTouchPoints > 0 && /^(Mac|iP)/.test(navigator.platform);
       if (document.fullscreenEnabled && !iPad) {
-        const focus = () => box.querySelector("canvas").focus({ preventScroll: true });
         const full = el("button", { type: "button", className: "rev start", textContent: "Full screen" });
         // The box leaves its place in the page while it fills the screen, and the page under it closes
         // up and may scroll, so where the page was is put back.
@@ -209,7 +253,7 @@
           focus();
           opening = box.requestFullscreen().catch(() => { /* refused: the game plays on in the page */ });
         });
-        stop.after(full);
+        fill.after(full);
         on(document, "fullscreenchange", () => {
           resize();
           if (filling()) focus();
@@ -221,7 +265,6 @@
         // another keeps the game its focused element, and stays as it is.
         const leave = () => document.exitFullscreen().then(() => stop.focus(), () => { /* left already */ });
         on(document, "focusout", () => {
-          down.clear();
           if (filling() && !box.contains(document.activeElement)) leave();
         });
         on(document, "keydown", (e) => {
@@ -229,23 +272,6 @@
           e.preventDefault();
           leave();
         });
-        // The game hears the repeats and the release of Escape and Return only where it heard them go
-        // down, and the focus has not left it since. So it hears nothing of an Escape pressed in full
-        // screen, which is the browser's and leaves it, nor of the Return that pressed Full screen.
-        // What is kept from the game does nothing else either, as what it hears does not: an Escape
-        // would leave Safari's own full screen window.
-        const down = new Set();
-        const key = (e) => {
-          if (e.key !== "Escape" && e.key !== "Enter") return;
-          if (e.type === "keydown" && !e.repeat && !(e.key === "Escape" && filling())) down.add(e.key);
-          if (!down.has(e.key)) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-          if (e.type === "keyup") down.delete(e.key);
-        };
-        on(document, "keydown", key);
-        on(document, "keyup", key);
       }
       end(await running.done);
     } catch (err) {
