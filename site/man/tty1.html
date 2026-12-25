@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of tty1(1): usr.games</title>
-<meta name="description" content="The manual page of tty1(1), as its release v0.12.0 ships it.">
+<meta name="description" content="The manual page of tty1(1), as its release v0.13.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">tty1(1)</h1>
-    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.12.0.</p>
+    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.13.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man tty1</p>
   <div class="manual">
@@ -72,6 +72,8 @@
   <br/>
   <b>tty1 plan</b> [<i>text</i>]
   <br/>
+  <b>tty1 uninstall</b>
+  <br/>
   <b>tty1 help</b> [<b>all</b>]
   <br/>
   <b>tty1 --version</b></p>
@@ -80,7 +82,7 @@
 <h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
 <p class="Pp"><b>tty1</b> brings the games of usr.games home, keeps them
     current, and starts them. It keeps what it installs in one folder of its own
-    and puts nothing on your <b>PATH</b>.</p>
+    and puts no game on your <b>PATH</b>.</p>
 <dl class="Bl-tag">
   <dt id="tty1"><a class="permalink" href="#tty1"><b>tty1</b></a></dt>
   <dd>Alone, in a terminal, opens the floor: a wall of the games, the one you
@@ -214,6 +216,12 @@
   <dd>Sets your plan, the line other players see on your profile: 80 characters
       at most, plain text, with no links or addresses. With no text it shows
       your plan, and with <b>&quot;&quot;</b> it clears it.</dd>
+  <dt><b>tty1 uninstall</b></dt>
+  <dd><b>tty1 uninstall</b> removes <b>tty1</b> from this computer: the games it
+      brought home, its pictures and settings, the line the installer added to
+      your shell's startup file, and <b>tty1</b> itself. It asks first, and
+      signs you out. Your account stays; <b>tty1 account delete</b> is what
+      deletes it.</dd>
   <dt><b>tty1 help </b>[<b>all</b>]</dt>
   <dd>Shows the commands to start with. With <b>all</b>, it shows every
     command.</dd>
@@ -268,8 +276,9 @@
   <dd>The session of whoever is signed in: the relay, the handle, and the token
       that stands for them there. It is written so that only you can read it.
       <b>tty1 logout</b> removes it. <b>tty1</b> refuses one that is not yours
-      or whose mode lets others read it, in every command but <b>tty1
-      logout</b>, which ends its session and removes it all the same.</dd>
+      or whose mode lets others read it, in every command but <b>tty1 logout</b>
+      and <b>tty1 uninstall</b>, which end its session and remove it all the
+      same.</dd>
   <dt><i>~/.local/share/tty1/floor.json</i></dt>
   <dd>What the floor keeps: the games started today, the games it has shown, and
       which release each kept picture is of. How the floor opens: the intro's

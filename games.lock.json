@@ -111,9 +111,9 @@
   },
   "tty1": {
     "files": {
-      "tty1.1.html": "777c66d493f0b1a3ef8f9f2fcbc6133fd475a457c063c938ede93b6b1093bc1c"
+      "tty1.1.html": "06b9d5c1b64a71dcb6a65fedcbe866199c9f0414c8229941472c65ea897d8ab1"
     },
-    "version": "v0.12.0"
+    "version": "v0.13.0"
   },
   "tumbler": {
     "files": {
