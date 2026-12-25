@@ -129,10 +129,10 @@
     "files": {
       "typebar.6.html": "c4900690b8a6aeb1ece945b7dedd411b4243de78162d0f39a7f464aa360696c4",
       "typebar.gif": "4811a5cb61d924d96f37e8cda46e2c089ad0783b27279fa1d1fbb3e7dfe0257b",
-      "typebar.png": "35bbb873b86b4d560066389d2bbaec5156db93d074789474e7b26044899d8ef0",
-      "typebar.wasm.gz": "2d7c3f45b067dd903c0e40e4c08b5b5d0e9a3d8c01566cc7de8f05ec9877c318",
+      "typebar.png": "cef439df85de76c70656bad99895094507d59c1d1a97e395765c83cc0053c008",
+      "typebar.wasm.gz": "c6bcf2a13859663f0f90f40fc5ff9013bac1746353d08bd9020e7f0148b8f662",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.12.0"
+    "version": "v0.12.1"
   }
 }
