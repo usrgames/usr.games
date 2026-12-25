@@ -84,10 +84,10 @@
       "ringroll.6.html": "ba4c1424e87393fd73f8697c078843e40aeb8b11c47fb9794ff06a93df7edbb9",
       "ringroll.gif": "85aa61db2cc46507186c43b8e02a926799e159f53ca3c173c95e48deaf0b7f2c",
       "ringroll.png": "4699e644e92718f4de85e4eb6d2e965fe2a8d0b03cbf31323b6450ab5a4db7c9",
-      "ringroll.wasm.gz": "c71b116ea33acc1e7e609d93c4e9e21e27f10a5403075dc2745a143782835245",
+      "ringroll.wasm.gz": "2daaaef804753b60a948d796d2ba2e1bbac7e64fbe3e195d6707c9859ca3ceb2",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   },
   "rustwake": {
     "files": {
@@ -130,9 +130,9 @@
       "typebar.6.html": "c4900690b8a6aeb1ece945b7dedd411b4243de78162d0f39a7f464aa360696c4",
       "typebar.gif": "4811a5cb61d924d96f37e8cda46e2c089ad0783b27279fa1d1fbb3e7dfe0257b",
       "typebar.png": "35bbb873b86b4d560066389d2bbaec5156db93d074789474e7b26044899d8ef0",
-      "typebar.wasm.gz": "e6bd1a5cd5d34453d69b76582c036d4fc1edf4ee74348cc234e8655398ba81a7",
+      "typebar.wasm.gz": "2d7c3f45b067dd903c0e40e4c08b5b5d0e9a3d8c01566cc7de8f05ec9877c318",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   }
 }
