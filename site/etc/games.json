@@ -11,7 +11,7 @@
       "name": "breakshot",
       "players": "2p net",
       "blurb": "Eight-ball pool, alone or online.",
-      "version": "v0.20.0"
+      "version": "v0.20.1"
     },
     {
       "name": "fuse",
@@ -29,7 +29,7 @@
       "name": "highwire",
       "players": "1p",
       "blurb": "Walk a wire between two towers against the day's wind, the same wind for everyone each day.",
-      "version": "v0.12.0"
+      "version": "v0.12.1"
     },
     {
       "name": "howfar",
@@ -47,19 +47,19 @@
       "name": "putt",
       "players": "2p net",
       "blurb": "Nine holes on a night green, a new course each day: alone, at one keyboard, or online.",
-      "version": "v0.12.0"
+      "version": "v0.12.1"
     },
     {
       "name": "ringroll",
       "players": "2p net",
       "blurb": "Nine balls up a lane into the rings: alone, at one keyboard, or online.",
-      "version": "v0.12.0"
+      "version": "v0.12.1"
     },
     {
       "name": "rustwake",
       "players": "2p net",
       "blurb": "Clear the rogue machines out of a dark plant.",
-      "version": "v0.6.0"
+      "version": "v0.6.1"
     },
     {
       "name": "silt",
@@ -71,7 +71,7 @@
       "name": "tumbler",
       "players": "1p",
       "blurb": "Open a safe by its clicks in the fewest turns, the same safe for everyone each day.",
-      "version": "v0.12.0"
+      "version": "v0.12.1"
     },
     {
       "name": "typebar",

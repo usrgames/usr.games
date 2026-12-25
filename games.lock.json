@@ -13,11 +13,11 @@
     "files": {
       "breakshot.6.html": "a2bfa55546fc253208d2ba75a34ef599fc37ed55e8e3fe599fd9bd2d39ee1473",
       "breakshot.gif": "413a3a38a7e85a6c7efb30cc347dda3645606fabec85408e8154cd3fa4dd414e",
-      "breakshot.png": "accd9aa39928c8b9394224af004f119fe6fcb9273a548e997c3123645b586d46",
-      "breakshot.wasm.gz": "709ea54c2268d93e5018c29c19f31d37779e60d0db613c8f378423e4b0e1e0ec",
+      "breakshot.png": "016ca1f75ef18322ddf74689c41a5dca019f9624c60cbaed7e074e9d32da74b6",
+      "breakshot.wasm.gz": "5326d3f8af983fe3598feebdb23cbeaf0ce07925b3ea27bd0780d7a45c6ec61a",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.20.0"
+    "version": "v0.20.1"
   },
   "fuse": {
     "files": {
@@ -43,11 +43,11 @@
     "files": {
       "highwire.6.html": "aa7af0817da87125242da2b255ea6ef755c69929eb98a28ef9e5d476a45e068b",
       "highwire.gif": "cf252f9b762aef378b8f39144ebefa231a836584e99bc0f94d973db0feb781c9",
-      "highwire.png": "ee8e73f67713a067dd48db68c8b2cb695345599ade4e2babc0e4a00bb5fdc575",
-      "highwire.wasm.gz": "0f3d4a349d069f6c785368fedc4b0846d06fe6b5f91057e755bfe8136fdcd5ed",
+      "highwire.png": "7b7683ea096a94666c487ab1fab85c1ffcb884b0f19f11b40850c585e3b69ffa",
+      "highwire.wasm.gz": "200e5f39d2f9e0742a7e05d28d2b50cf7d40f5eaba00e78d6aaa944cc3b9055b",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.12.0"
+    "version": "v0.12.1"
   },
   "howfar": {
     "files": {
@@ -73,31 +73,31 @@
     "files": {
       "putt.6.html": "8f8cbc379eeda5011785631f06303fd972d00db6d3551ec37594d344616836fb",
       "putt.gif": "dccaefae323d7494d0d91ca15787cbefec9a6fc20741e96501e48cbb8ec2c361",
-      "putt.png": "a415e3568d8eae668ba212cadb94202d1d49225c67ed4bee01acef246200fe70",
-      "putt.wasm.gz": "42714420896f60ef1c99ffd8a5b162a91dfa7f3e93832ad45173d8dac372a9a8",
+      "putt.png": "02c8fe03a84bf00defb3c604e488ccfdec2243568f906a66c291bb922b994658",
+      "putt.wasm.gz": "52fe1b9e285ea2418f09db6aa63dae87d379a5222364308230da94d8b6cf5df3",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.12.0"
+    "version": "v0.12.1"
   },
   "ringroll": {
     "files": {
       "ringroll.6.html": "ba4c1424e87393fd73f8697c078843e40aeb8b11c47fb9794ff06a93df7edbb9",
       "ringroll.gif": "85aa61db2cc46507186c43b8e02a926799e159f53ca3c173c95e48deaf0b7f2c",
-      "ringroll.png": "4699e644e92718f4de85e4eb6d2e965fe2a8d0b03cbf31323b6450ab5a4db7c9",
-      "ringroll.wasm.gz": "2daaaef804753b60a948d796d2ba2e1bbac7e64fbe3e195d6707c9859ca3ceb2",
+      "ringroll.png": "baaaad4b29ee93bd58a6ee367078ac2fea6b7f9ed8e1921b1464f828e85ae6ef",
+      "ringroll.wasm.gz": "d15a0dce78158d27a9c05bd2ecabcd6e01f1f6f4827c7f9cc51c3ef046b1df8e",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.12.0"
+    "version": "v0.12.1"
   },
   "rustwake": {
     "files": {
       "rustwake.6.html": "7686d3b66a27413030798404e838dd6dd28054514ceab34a062c23d481025928",
       "rustwake.gif": "860def48792eceea668024ddfcd71900f0160cddb375b8fb790ee690b012815f",
-      "rustwake.png": "6e35859df940352dd1c04e7f246c11add91d06d0abb50c26b4635b2922651a5d",
-      "rustwake.wasm.gz": "b4d282be66ecd29006852c878ef091afa6585129da55a7a95df6f1ed020ad349",
+      "rustwake.png": "4ca0178bf026d824a76baa165412e725479da3d112ed9207edd4a974d0e52476",
+      "rustwake.wasm.gz": "d00895241d790cf837af80e20e87c107bbd596cefde5b02c013b0d3fc3387b68",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.6.0"
+    "version": "v0.6.1"
   },
   "silt": {
     "files": {
@@ -119,11 +119,11 @@
     "files": {
       "tumbler.6.html": "25a497c58e8043b9880c8358a7a11c81f630c2ff3c7b2395ef17526105a44608",
       "tumbler.gif": "5e3939d2f6ececb1a0363d1308673576c740ed719a8f4c310047d31d9915138d",
-      "tumbler.png": "f92bc805bf3f17f5001f7c9e254a65294cdd4f8536ffec5352ab8a99e4f6b1ed",
-      "tumbler.wasm.gz": "cc4def0d4e83030694d2fccb293db618894e42a8c6400d1e17095999f7634ec5",
+      "tumbler.png": "8de212cd63203189a46a7dc9ae128c76bb3e75b2f28b4e11c818ad3d45c10923",
+      "tumbler.wasm.gz": "54ba277e471c02f967d49215885408adf8b6344a6c21fae4a9a7af32a9846522",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.12.0"
+    "version": "v0.12.1"
   },
   "typebar": {
     "files": {
