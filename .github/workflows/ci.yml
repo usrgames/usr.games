@@ -71,8 +71,9 @@ jobs:
 
   # The installer as a player runs it, on each kind of machine there is a runner for: from
   # GitHub, and then against a copy of tty1's latest release, spoiled in each way it must refuse.
-  # Its test skips itself without the copy, so it is run here by name. The pin script's test needs
-  # no download, so it runs in check too; here it is tried on each kind of machine.
+  # Its test skips itself without the copy, so it is run here by name, and so is its test in a
+  # terminal, which skips itself without script. What it does to a startup file and the pin script
+  # need no download, so they run in check too; here they are tried on each kind of machine.
   installer:
     strategy:
       fail-fast: false
@@ -93,6 +94,9 @@ jobs:
           mkdir "$home"
           HOME="$home" sh < site/install.sh
           "$home/.local/bin/tty1" --version
+          # Its line is in one startup file, and in no other file of the home.
+          grep -rF --exclude-dir=.local "# added by tty1's installer" "$home" | tee marked.txt
+          [ "$(grep -c '' marked.txt)" -eq 1 ]
       # tty1's repository is public, so its latest release, archives and all, is downloaded as a
       # player's machine would. The releases of the relay and of rustwake are kept in the
       # repository instead, since their repositories are private (#33).
@@ -106,10 +110,12 @@ jobs:
           for f in $(jq -r '.files[].name' "$RUNNER_TEMP/tty1/manifest.json"); do
             curl -fsSL -o "$RUNNER_TEMP/tty1/$f" "https://github.com/usrgames/tty1/releases/download/$v/$f"
           done
-      - name: the installer and the pin script refuse what they must
+      - name: the installer and the pin script do and refuse what they must
         env:
           TTY1_RELEASE: ${{ runner.temp }}/tty1
         run: |
-          go test ./internal/sitecheck -run '^(TestTheInstaller|TestThePinScript)$' -count=1 -v | tee installer.txt
+          go test ./internal/sitecheck -run '^(TestTheInstaller|TestTheInstallersLine|TestTheInstallerInATerminal|TestThePinScript)$' -count=1 -v | tee installer.txt
           grep -- '--- PASS: TestTheInstaller ' installer.txt
+          grep -- '--- PASS: TestTheInstallersLine ' installer.txt
+          grep -- '--- PASS: TestTheInstallerInATerminal ' installer.txt
           grep -- '--- PASS: TestThePinScript ' installer.txt

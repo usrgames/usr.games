@@ -6,8 +6,13 @@
 # It downloads the newest release of tty1 from GitHub and keeps it only if the studio signed it:
 # the signature of the release's manifest is checked with ssh-keygen against the key below, then
 # the archive against the manifest. Only then is anything unpacked, and tty1 goes in
-# ~/.local/bin. It runs nothing it downloaded until every check has passed, and edits no file of
-# yours. KEYS.md in https://github.com/usrgames/usr.games says how to check a release by hand.
+# ~/.local/bin. KEYS.md in https://github.com/usrgames/usr.games says how to check a release by
+# hand.
+#
+# It runs nothing it downloaded until every check has passed. If ~/.local/bin is not on your
+# PATH, it adds one line to your shell's startup file that puts it there, and says so; tty1
+# uninstall takes the line out. It edits no other file of yours. In a terminal it ends by
+# starting tty1.
 #
 # TTY1_RELEASES points it elsewhere for trying it out, as it does tty1. Nothing changes whose
 # signature it accepts.
@@ -34,6 +39,17 @@ sha256() {
 # get downloads an address to a file.
 get() {
 	curl -fsSL -o "$2" "$1" || fail "tty1 could not be downloaded from $1, so nothing was installed."
+}
+
+# add puts the line at the end of the startup file, on a line of its own, and changes nothing else
+# there. >> writes through a link, so a file that is one stays one. A file it cannot read is left
+# alone, since the line may be in it.
+add() {
+	last=''
+	mkdir -p "${file%/*}" || return 1
+	[ ! -e "$file" ] || last=$(tail -c 1 "$file") || return 1
+	# last is empty when that byte is a newline, which $() drops.
+	printf '%b%s\n' "${last:+\\n}" "$line$mark" >> "$file"
 }
 
 main() {
@@ -117,29 +133,75 @@ main() {
 	new=''
 	say "$said is installed, at $bin/tty1."
 
+	green='' plain='' arcade=''
+	if [ -t 1 ]; then
+		if [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
+			green=$(printf '\033[1;32m') plain=$(printf '\033[0m')
+		fi
+		# In a subshell, since a failed redirection can end the shell it is in.
+		if (: < /dev/tty) 2> /dev/null; then arcade=yes; fi
+	fi
+
+	start="$bin/tty1"
 	case ":$PATH:" in
 	*":$bin:"*)
 		first=$(command -v tty1)
-		if [ "$first" != "$bin/tty1" ]; then
-			say "" "Another tty1 comes first on your PATH, at $first. Remove it, or put $bin before it."
+		if [ "$first" = "$start" ]; then
+			start=tty1
+			say "" "Start it with:"
+		else
+			say "" "Another tty1 comes first on your PATH, at $first." \
+				"Remove it, or put $bin before it. Until then, start" "this one with:"
 		fi
-		say "" "Start it with: tty1"
 		;;
 	*)
-		# The line is printed for the reader to add, so $HOME and $PATH stay as they are written.
+		# tty1 uninstall looks for these lines, whole and to the byte, in each file named here: a
+		# change to either is a change to both. $HOME and $PATH stay as they are written.
 		# shellcheck disable=SC2016
 		line='export PATH="$HOME/.local/bin:$PATH"'
+		mark=" # added by tty1's installer"
 		shell=${SHELL:-sh}
 		case ${shell##*/} in
-		zsh) file="$HOME/.zshrc" ;;
-		bash) if [ "$os" = darwin ]; then file="$HOME/.bash_profile"; else file="$HOME/.bashrc"; fi ;;
+		zsh)
+			file="$HOME/.zshrc"
+			case ${ZDOTDIR:-} in /*) file="$ZDOTDIR/.zshrc" ;; esac
+			;;
+		bash)
+			file="$HOME/.bashrc"
+			if [ "$os" = darwin ]; then
+				# A new terminal there reads the first of these alone. With none, it is .profile
+				# that is made, since a .bash_profile would hide a .profile made later.
+				for file in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile"; do
+					[ ! -e "$file" ] || break
+				done
+			fi
+			;;
 		fish) file="$HOME/.config/fish/config.fish" line='fish_add_path ~/.local/bin' ;;
 		*) file="$HOME/.profile" ;;
 		esac
-		say "" "$bin is not on your PATH yet. Add this line to $file, then open a new terminal:" "" "    $line" "" \
-			"Then start it with: tty1" "Or start it now, by its full path: $bin/tty1"
+		if grep -qxF "$line$mark" "$file" 2> /dev/null; then
+			say "" "The line that lets new terminals find tty1 is already in $file."
+		elif add 2> /dev/null; then
+			say "" "One line was added to $file, so new terminals find tty1:" "" "    $line$mark" ""
+		else
+			say "" "$bin is not on your PATH, and $file could not" \
+				"be changed. Add this line to it, then open a new terminal:" "" "    $line" ""
+		fi
+		say "In this terminal, start it with:"
 		;;
 	esac
+	say "" "    $green$start$plain"
+
+	[ -n "$arcade" ] || return 0
+	say "" "Opening the arcade."
+	rm -rf "$tmp"
+	trap - EXIT HUP INT TERM
+	# Ctrl-C reaches this shell as well as tty1. Some shells would end at once, and hand the
+	# terminal back while tty1 is still putting it right. Caught, not ignored: tty1 would inherit
+	# that.
+	trap : INT
+	"$bin/tty1" < /dev/tty
+	return 0
 }
 
 main "$@"
