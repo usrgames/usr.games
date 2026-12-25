@@ -3,9 +3,9 @@ name: live
 # The live site, as a visitor finds it, run by hand: gh workflow run live.yml. First the test of
 # what usr.games serves, then some of the commands the pages print, on fresh machines of each kind
 # there is a runner for: the installer, `tty1 ls`, `tty1 install` and `tty1 man` for every game,
-# and `go install`. `tty1` alone, a game's own `tty1 NAME` or `tty1 run`, and `tty1 doctor` need a
-# terminal, and are tried by hand; the account's commands need a signed-in player, and are not
-# run here.
+# `go install` and `tty1 uninstall`. `tty1` alone, a game's own `tty1 NAME` or `tty1 run`, and
+# `tty1 doctor` need a terminal, and are tried by hand; the account's commands need a signed-in
+# player, and are not run here.
 on:
   workflow_dispatch:
 
@@ -55,6 +55,9 @@ jobs:
           mkdir "$home"
           HOME="$home" sh -c 'curl -fsSL https://usr.games/install.sh | sh'
           "$home/.local/bin/tty1" --version
+          # Its line is in one startup file, and in no other file of the home.
+          grep -rF --exclude-dir=.local "# added by tty1's installer" "$home" | tee marked.txt
+          [ "$(grep -c '' marked.txt)" -eq 1 ]
       - name: tty1 ls, then tty1 install and tty1 man for every game
         run: |
           export HOME="$RUNNER_TEMP/home" PATH="$RUNNER_TEMP/home/.local/bin:$PATH" MANPAGER=cat
@@ -74,3 +77,13 @@ jobs:
           export GOBIN="$RUNNER_TEMP/bin" GOPATH="$RUNNER_TEMP/gopath"
           go install usr.games/tty1@latest
           "$GOBIN/tty1" --version
+      # What it leaves on purpose: the startup file, even an empty one, and the folders other
+      # programs share.
+      - name: tty1 uninstall
+        run: |
+          export HOME="$RUNNER_TEMP/home" PATH="$RUNNER_TEMP/home/.local/bin:$PATH"
+          echo yes | tty1 uninstall
+          [ ! -e "$HOME/.local/bin/tty1" ]
+          [ ! -e "$HOME/.local/share/tty1" ]
+          [ -z "$(ls -A "$HOME/.local/bin")" ]
+          [ -z "$(grep -rF "# added by tty1's installer" "$HOME")" ]
