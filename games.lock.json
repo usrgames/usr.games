@@ -4,80 +4,80 @@
       "barrage.6.html": "803d65d961d122cb86065c5405bb36733ebc008a599743243de63205114e37ea",
       "barrage.gif": "1f41dd2dee638f40c23acf26f91d57ba9e327696c55ae1aa4daaa9e07ae572b8",
       "barrage.png": "e9d391b288c3cd6a0b9d50d5328466c3e291ee366376a516fe24a97d28c15428",
-      "barrage.wasm.gz": "090cd248d4ea78cd38e3a401f398feb5946db876555bcba72e2ce1f06b3f4817",
+      "barrage.wasm.gz": "6bafbbb2b86f354a333d2c74c6facc66bce261f0baabe01e712eb7d98a6a5ea6",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.11.1"
   },
   "breakshot": {
     "files": {
-      "breakshot.6.html": "ceb980f705edef12ac31226f57a0ba60a0c637ea23691eb5e6c6c3c468174b1a",
+      "breakshot.6.html": "a2bfa55546fc253208d2ba75a34ef599fc37ed55e8e3fe599fd9bd2d39ee1473",
       "breakshot.gif": "413a3a38a7e85a6c7efb30cc347dda3645606fabec85408e8154cd3fa4dd414e",
       "breakshot.png": "accd9aa39928c8b9394224af004f119fe6fcb9273a548e997c3123645b586d46",
-      "breakshot.wasm.gz": "ea179b05b2a2bfb5697fb5a67c2140b33aca6589026e3024c84b28f7354220c8",
+      "breakshot.wasm.gz": "709ea54c2268d93e5018c29c19f31d37779e60d0db613c8f378423e4b0e1e0ec",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.19.0"
+    "version": "v0.20.0"
   },
   "fuse": {
     "files": {
       "fuse.6.html": "2c00f8b9baf83dc63fa048b0a000ea23eefd7db65fb5f5665e5aa6bfa83849b8",
       "fuse.gif": "a1c615e747f4c43fd513fef35539d1ffcf2be4b816ef992a7f35d78afb840604",
       "fuse.png": "e7088a3db040e81c6ece43a7831877485a87688addf95ed0bb4497571155116c",
-      "fuse.wasm.gz": "70df1d87aa634157d098cdba3bc7438a389d530079a2fae469cd5ab8bd155818",
+      "fuse.wasm.gz": "191c8c5ce81e21a6386339ef55cf5cf896a2276900479b4af89a8a8bee9f5d47",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   },
   "glint": {
     "files": {
       "glint.6.html": "ac0c319f9e899469fbade705e594af1eee2f24a588e433171e177a91ae3cf0f0",
       "glint.gif": "0d878073383faf5e536ec99d7d1d9ba726ee7cb9b21b1212386face21633a213",
       "glint.png": "62198c74558ef928e5cce7b883a8c44c839e38f3186453f0479e74ffa7acdab9",
-      "glint.wasm.gz": "8f34882cf0c5ff20bdbd8ddc7b81d43789cf6c4f5f220cede6e6c937960a9f87",
+      "glint.wasm.gz": "887ea66fe3a5496680e82fb42d918222c36df272e6d5e7a17437f75b2821c0b3",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.11.1"
   },
   "highwire": {
     "files": {
       "highwire.6.html": "aa7af0817da87125242da2b255ea6ef755c69929eb98a28ef9e5d476a45e068b",
       "highwire.gif": "cf252f9b762aef378b8f39144ebefa231a836584e99bc0f94d973db0feb781c9",
       "highwire.png": "ee8e73f67713a067dd48db68c8b2cb695345599ade4e2babc0e4a00bb5fdc575",
-      "highwire.wasm.gz": "f724d48df3525c93a5d4ad4fca782c3b0958efd1fd264813158b14d47775287e",
+      "highwire.wasm.gz": "0f3d4a349d069f6c785368fedc4b0846d06fe6b5f91057e755bfe8136fdcd5ed",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   },
   "howfar": {
     "files": {
       "howfar.6.html": "94fe59aeb95504c03d8f3197a771bd6f3a678db700e3d6ba4ae4e554fc9dafd2",
       "howfar.gif": "e7d23a12e9327aade3fb49df88dcd74baae408d131a23298cac63f659675ade7",
       "howfar.png": "3abb56996148b9ea6fedc7e61b22d91fbb4e548852139164c9cfae7b598a086a",
-      "howfar.wasm.gz": "02bc8cc199668255be3a39b9b32592447013faac5b165300df661f4983a99230",
+      "howfar.wasm.gz": "f555dde0910fe4846f3ec49bb7d767f9ef5bbeecb4231bf3637ae0395630fb87",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.11.1"
   },
   "ladder": {
     "files": {
       "ladder.6.html": "d041576d55b728e1cd41223df25c5d0a77f01ca90354044609fb2f50070a4a18",
       "ladder.gif": "dfebc3b56bfccfc2ce92ee791323758ed9548687b8d09eccdd687fb6183750c5",
       "ladder.png": "1e479588514bcc44e113c719e2769ccd303668cbdffccf826e0fcfc5ec3e35a8",
-      "ladder.wasm.gz": "a6114cfe8f1b6c6c55b783b245f0f43f991d722e3c93537c2a348c9ea339c1c1",
+      "ladder.wasm.gz": "b49e320d3d16d91c63192d4754a725e1720b3e1c2017388bec230696fdcaef86",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.11.1"
   },
   "putt": {
     "files": {
       "putt.6.html": "8f8cbc379eeda5011785631f06303fd972d00db6d3551ec37594d344616836fb",
       "putt.gif": "dccaefae323d7494d0d91ca15787cbefec9a6fc20741e96501e48cbb8ec2c361",
       "putt.png": "a415e3568d8eae668ba212cadb94202d1d49225c67ed4bee01acef246200fe70",
-      "putt.wasm.gz": "3316d101e88328514716346e9fae6c2bb80799376901094a28b71a951caf5201",
+      "putt.wasm.gz": "42714420896f60ef1c99ffd8a5b162a91dfa7f3e93832ad45173d8dac372a9a8",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   },
   "ringroll": {
     "files": {
@@ -91,23 +91,23 @@
   },
   "rustwake": {
     "files": {
-      "rustwake.6.html": "78dc0f6d7ba650de1d2938d04616d02ae90727ba4066b186621138d370886c95",
-      "rustwake.gif": "cf07dd0822ed1e5960eb38f9ac0d233c6f7b5bc0f37085c4e6cc2971b6c8324f",
-      "rustwake.png": "4f334f4f3c82f669295635a39be5daa1845955dd29e4c77eab3f3b431ddf38ee",
-      "rustwake.wasm.gz": "b8fcac4a5c77d6519bc4db17ed1e24f1b7aaafdabe970970a2ad7753f717bb87",
+      "rustwake.6.html": "7686d3b66a27413030798404e838dd6dd28054514ceab34a062c23d481025928",
+      "rustwake.gif": "860def48792eceea668024ddfcd71900f0160cddb375b8fb790ee690b012815f",
+      "rustwake.png": "6e35859df940352dd1c04e7f246c11add91d06d0abb50c26b4635b2922651a5d",
+      "rustwake.wasm.gz": "b4d282be66ecd29006852c878ef091afa6585129da55a7a95df6f1ed020ad349",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.5.1"
+    "version": "v0.6.0"
   },
   "silt": {
     "files": {
       "silt.6.html": "dd83533d4c317ac2ae9e77c6edb4870100201cce7cc195f2cb799db64daa0648",
       "silt.gif": "6282081405af5a75cd1dd2d23b42b484d19d7b7bcae5ccd776ac0aef324f82dd",
       "silt.png": "f22a9a6ec7ef575e76007005cd2fa349c94db5736d76d36fe1d0734f6fceabd6",
-      "silt.wasm.gz": "9757f0dd96850291c4d3b06f99bad931c59ce9877961d7f150a981b65159deab",
+      "silt.wasm.gz": "6c00be270de6838be7ba6d517dc3d0670aafcdf07ec7c8399abd513c6a3c3cd7",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   },
   "tty1": {
     "files": {
@@ -120,10 +120,10 @@
       "tumbler.6.html": "25a497c58e8043b9880c8358a7a11c81f630c2ff3c7b2395ef17526105a44608",
       "tumbler.gif": "5e3939d2f6ececb1a0363d1308673576c740ed719a8f4c310047d31d9915138d",
       "tumbler.png": "f92bc805bf3f17f5001f7c9e254a65294cdd4f8536ffec5352ab8a99e4f6b1ed",
-      "tumbler.wasm.gz": "b8a47861b31006fa9bdc58874ef3e881fbc1af96a2d620059bd11e3c407cc32f",
+      "tumbler.wasm.gz": "cc4def0d4e83030694d2fccb293db618894e42a8c6400d1e17095999f7634ec5",
       "wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
     },
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   },
   "typebar": {
     "files": {

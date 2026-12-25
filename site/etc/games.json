@@ -5,49 +5,49 @@
       "name": "barrage",
       "players": "2p net",
       "blurb": "Five targets over crumbling hills, in the fewest shells: alone, at one keyboard, or online.",
-      "version": "v0.11.0"
+      "version": "v0.11.1"
     },
     {
       "name": "breakshot",
       "players": "2p net",
       "blurb": "Eight-ball pool, alone or online.",
-      "version": "v0.19.0"
+      "version": "v0.20.0"
     },
     {
       "name": "fuse",
       "players": "1p",
       "blurb": "Send one spark down a fuse to light every charge, the same fuse for everyone each day.",
-      "version": "v0.11.0"
+      "version": "v0.12.0"
     },
     {
       "name": "glint",
       "players": "1p",
       "blurb": "Turn the mirrors so a lantern's beam lights every lamp, the same hall for everyone each day.",
-      "version": "v0.11.0"
+      "version": "v0.11.1"
     },
     {
       "name": "highwire",
       "players": "1p",
       "blurb": "Walk a wire between two towers against the day's wind, the same wind for everyone each day.",
-      "version": "v0.11.0"
+      "version": "v0.12.0"
     },
     {
       "name": "howfar",
       "players": "1p",
       "blurb": "Five hulls hidden in a dark sea, found by pings, the same for everyone each day.",
-      "version": "v0.11.0"
+      "version": "v0.11.1"
     },
     {
       "name": "ladder",
       "players": "1p",
       "blurb": "Two words and a ladder between them, one letter a rung, the same for everyone each day.",
-      "version": "v0.11.0"
+      "version": "v0.11.1"
     },
     {
       "name": "putt",
       "players": "2p net",
       "blurb": "Nine holes on a night green, a new course each day: alone, at one keyboard, or online.",
-      "version": "v0.11.0"
+      "version": "v0.12.0"
     },
     {
       "name": "ringroll",
@@ -59,19 +59,19 @@
       "name": "rustwake",
       "players": "2p net",
       "blurb": "Clear the rogue machines out of a dark plant.",
-      "version": "v0.5.1"
+      "version": "v0.6.0"
     },
     {
       "name": "silt",
       "players": "1p",
       "blurb": "Split a pour of sand with three pegs so every bin fills to its line, the same pour for everyone each day.",
-      "version": "v0.11.0"
+      "version": "v0.12.0"
     },
     {
       "name": "tumbler",
       "players": "1p",
       "blurb": "Open a safe by its clicks in the fewest turns, the same safe for everyone each day.",
-      "version": "v0.11.0"
+      "version": "v0.12.0"
     },
     {
       "name": "typebar",
