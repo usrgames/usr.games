@@ -18,8 +18,9 @@
     <section>
       <h2>Play it here, or take it home.</h2>
       <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p class="dim note">That installs <a href="/tty1">tty1</a> and opens the arcade: pick a game, and play.</p>
+      <p class="dim">Next time, in a new terminal:</p>
       <p><span class="dim">$</span> tty1</p>
-      <p class="dim note"><a href="/tty1">tty1</a> opens the arcade: pick a game, and play.</p>
     </section>
     <section>
       <h2><a href="/terminals">Bring a good terminal.</a></h2>
@@ -51,6 +52,8 @@
     <section>
       <h2>Take it home</h2>
       <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p class="dim note">That installs tty1 and opens the arcade, with {{.Game.Name}} in it.</p>
+      <p class="dim">Next time, in a new terminal:</p>
       <p><span class="dim">$</span> tty1 {{.Game.Name}}</p>
     </section>
 {{if .Others}}    <section>
@@ -73,7 +76,7 @@
   </section>
   <section>
     <h2>Use it</h2>
-    <dl class="keys wide"><dt>tty1</dt><dd class="dim">open the arcade: walk the games and play them</dd><dt>tty1 {{.Example}}</dt><dd class="dim">play a game, bringing it home first if need be</dd><dt>tty1 ls</dt><dd class="dim">list the games</dd><dt>tty1 install {{.Example}}</dt><dd class="dim">bring a game home</dd><dt>tty1 update</dt><dd class="dim">bring everything up to date</dd><dt>tty1 run {{.Example}}</dt><dd class="dim">start a game</dd><dt>tty1 man {{.Example}}</dt><dd class="dim">read a game's manual page</dd><dt>tty1 doctor</dt><dd class="dim">check your terminal, and say what a better one would give you</dd><dt>tty1 login</dt><dd class="dim">sign in, to find players in the lobby</dd><dt>tty1 scores breakshot</dt><dd class="dim">today's board, and your place</dd><dt>tty1 card</dt><dd class="dim">this week's card; --off turns it off for you</dd><dt>tty1 prizes</dt><dd class="dim">the prize counter, and your tickets</dd><dt>tty1 redeem felt blue</dt><dd class="dim">trade tickets for a prize</dd><dt>tty1 use felt blue</dt><dd class="dim">use a prize of yours</dd></dl>
+    <dl class="keys wide"><dt>tty1</dt><dd class="dim">open the arcade: walk the games and play them</dd><dt>tty1 {{.Example}}</dt><dd class="dim">play a game, bringing it home first if need be</dd><dt>tty1 ls</dt><dd class="dim">list the games</dd><dt>tty1 install {{.Example}}</dt><dd class="dim">bring a game home</dd><dt>tty1 update</dt><dd class="dim">bring everything up to date</dd><dt>tty1 run {{.Example}}</dt><dd class="dim">start a game</dd><dt>tty1 man {{.Example}}</dt><dd class="dim">read a game's manual page</dd><dt>tty1 doctor</dt><dd class="dim">check your terminal, and say what a better one would give you</dd><dt>tty1 login</dt><dd class="dim">sign in, to find players in the lobby</dd><dt>tty1 scores breakshot</dt><dd class="dim">today's board, and your place</dd><dt>tty1 card</dt><dd class="dim">this week's card; --off turns it off for you</dd><dt>tty1 prizes</dt><dd class="dim">the prize counter, and your tickets</dd><dt>tty1 redeem felt blue</dt><dd class="dim">trade tickets for a prize</dd><dt>tty1 use felt blue</dt><dd class="dim">use a prize of yours</dd><dt>tty1 uninstall</dt><dd class="dim">remove tty1 and its games from this computer</dd></dl>
 {{if index .Man "tty1"}}    <p class="dim note">Every command, and how a release is checked, is in <a href="/man/tty1">its manual page</a>.</p>
 {{end}}  </section>
 </main>

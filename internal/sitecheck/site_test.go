@@ -941,16 +941,26 @@ func TestTheArcadePageOpensWithFivePlayerLines(t *testing.T) {
 	}
 }
 
-// A game's page says how to take it home: the installer's line, then tty1 and the game's own name,
-// which brings it home and plays it. A game a program holds is started by its own name too, never
-// the program's, which would open the program's own menu.
+// A game's page says how to take it home: the installer's line, what that does, then tty1 and the
+// game's own name for the next time, which brings it home and plays it. A game a program holds is
+// started by its own name too, never the program's, which would open the program's own menu. The
+// front page says the same of the arcade itself.
 func TestAGamesPageSaysHowToTakeItHome(t *testing.T) {
+	front := `<p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p class="dim note">That installs <a href="/tty1">tty1</a> and opens the arcade: pick a game, and play.</p>
+      <p class="dim">Next time, in a new terminal:</p>
+      <p><span class="dim">$</span> tty1</p>`
+	if !strings.Contains(read(t, "site", "index.html"), front) {
+		t.Error("index.html: wanted the installer's line, what it does, then tty1 alone")
+	}
 	for _, g := range games.Rows(list(t)) {
 		want := `<h2>Take it home</h2>
       <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p class="dim note">That installs tty1 and opens the arcade, with ` + g.Name + ` in it.</p>
+      <p class="dim">Next time, in a new terminal:</p>
       <p><span class="dim">$</span> tty1 ` + g.Name + `</p>`
 		if page := read(t, "site", g.Name+".html"); !strings.Contains(page, want) {
-			t.Errorf("%s.html: wanted Take it home to give the installer's line, then tty1 %s", g.Name, g.Name)
+			t.Errorf("%s.html: wanted Take it home to give the installer's line, what it does, then tty1 %s", g.Name, g.Name)
 		}
 	}
 }
