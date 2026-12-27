@@ -27,6 +27,7 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 | `site/etc/games.json` | The list of games as the launcher, `tty1`, reads it: `games`, the programs it installs, and `rows`, the games of the floor, each with its program. A made file, written from `games.json`. |
 | `site/etc/allowed_signers`, `site/etc/release-cert.pub` | The root's public key, and the certificate in which it vouches for the key that signs releases. A test holds the two together. |
 | `site/install.sh` | The installer the front page's line pipes to `sh`. It keeps `tty1` only once the studio's signature on it checks out, with the root's key written into it; a test holds that key to `allowed_signers`. Written by hand. CI tries it on macOS and Linux against the latest release, and against copies spoiled in each way it must refuse. |
+| `site/install.ps1` | Its twin for Windows, piped to `iex` in PowerShell, with the same key and the same checks. No page names it yet. Written by hand. CI tries it on Windows, in Windows PowerShell 5.1 and PowerShell 7, on releases signed with keys made for the run, since no release of `tty1` has a Windows build yet. |
 
 ## Working on it
 
