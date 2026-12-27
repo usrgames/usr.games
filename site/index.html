@@ -15,6 +15,7 @@
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="The sign #!/usr/games in green cells on a dark screen, and under it: an arcade in your terminal. free play.">
 <meta name="twitter:card" content="summary_large_image">
+<script src="/os.js"></script>
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -120,14 +121,16 @@
   <div class="homecol">
     <section>
       <h2>Play it here, or take it home.</h2>
-      <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p class="unix"><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p class="dim windows">On Windows, in PowerShell:</p>
+      <p class="windows"><span class="dim">&gt;</span> irm https://usr.games/install.ps1 | iex</p>
       <p class="dim note">That installs <a href="/tty1">tty1</a> and opens the arcade: pick a game, and play.</p>
       <p class="dim">Next time, in a new terminal:</p>
       <p><span class="dim">$</span> tty1</p>
     </section>
     <section>
       <h2><a href="/terminals">Bring a good terminal.</a></h2>
-      <p class="dim">Best in Ghostty, kitty, WezTerm, foot or iTerm2. Apple's Terminal works, with one key held at a time.</p>
+      <p class="dim">Best in Ghostty, kitty, WezTerm, foot, iTerm2 or Windows Terminal. Apple's Terminal works, with one key held at a time.</p>
     </section>
   </div>
 </div>

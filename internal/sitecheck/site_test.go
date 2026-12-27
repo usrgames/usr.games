@@ -250,9 +250,9 @@ func TestPagesAreSelfContainedAndPlain(t *testing.T) {
 	}
 }
 
-// A page runs at most one script of the site's, and nothing is written inside a page, so that
-// what runs is a file anyone can read: floor.js on the front page, which asks no one for
-// anything; play.js on a page that plays its game, which loads the game and glonk's player from
+// A page runs at most one script of the site's, and one more, os.js, where it holds the line that
+// installs tty1 for the visitor's own system. Nothing is written inside a page, so that what runs
+// is a file anyone can read: floor.js on the front page, which asks no one for anything; play.js on a page that plays its game, which loads the game and glonk's player from
 // this site alone, when asked, and for a game whose page posts its runs asks the relay for a pass;
 // and account.js on /account, which signs a player in at the relay. Those two ask the relay alone,
 // write text and never markup, leave the session's cookie to the browser, log nothing, and keep
@@ -271,8 +271,15 @@ func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 			tag = `<script src="/play.js" defer></script>`
 		}
 		want := map[bool]int{true: 1, false: 0}[tag != ""]
+		// Not deferred, and before the stylesheet: the page is marked before any of it is drawn.
+		if strings.Contains(page, `class="unix"`) {
+			want++
+			if system, style := strings.Index(page, `<script src="/os.js"></script>`), strings.Index(page, `<link rel="stylesheet"`); system < 0 || system > style {
+				t.Errorf("%s: holds a line for each system, so wanted os.js before its stylesheet", name)
+			}
+		}
 		if got := strings.Count(strings.ToLower(page), "<script"); got != want || (tag != "" && strings.Count(page, tag) != 1) {
-			t.Errorf("%s: wanted %d script, %s, found %d", name, want, tag, got)
+			t.Errorf("%s: wanted %d scripts, %s among them, found %d", name, want, tag, got)
 		}
 		if regexp.MustCompile(`(?i)\son[a-z]+="`).MatchString(page) {
 			t.Errorf("%s: wanted no script written into a tag", name)
@@ -281,10 +288,12 @@ func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 	_, version := player(t)
 	stored := regexp.MustCompile(`localStorage\b`)
 	theHandle := regexp.MustCompile(`localStorage\.(?:getItem|setItem|removeItem)\("handle"`)
-	for _, file := range []string{"floor.js", "play.js", "account.js", filepath.Join("play", "glonk", version, "glonk.js")} {
+	for _, file := range []string{"os.js", "floor.js", "play.js", "account.js", filepath.Join("play", "glonk", version, "glonk.js")} {
 		script := read(t, "site", file)
 		asks := []string{"XMLHttpRequest", "import(", "sendBeacon", "WebSocket", "eval(", "Function("}
 		switch file {
+		case "os.js":
+			asks = append(asks, "fetch(", "://", "localStorage", "sessionStorage", "indexedDB", "cookie")
 		case "floor.js":
 			asks = append(asks, "fetch(", "://")
 		case "play.js", "account.js":
@@ -941,13 +950,16 @@ func TestTheArcadePageOpensWithFivePlayerLines(t *testing.T) {
 	}
 }
 
-// A game's page says how to take it home: the installer's line, what that does, then tty1 and the
-// game's own name for the next time, which brings it home and plays it. A game a program holds is
+// A game's page says how to take it home: the installer's line, for Windows and for the rest, what
+// that does, then tty1 and the game's own name for the next time, which brings it home and plays it. A game a program holds is
 // started by its own name too, never the program's, which would open the program's own menu. The
 // front page says the same of the arcade itself.
 func TestAGamesPageSaysHowToTakeItHome(t *testing.T) {
-	front := `<p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
-      <p class="dim note">That installs <a href="/tty1">tty1</a> and opens the arcade: pick a game, and play.</p>
+	const lines = `<p class="unix"><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p class="dim windows">On Windows, in PowerShell:</p>
+      <p class="windows"><span class="dim">&gt;</span> irm https://usr.games/install.ps1 | iex</p>
+`
+	front := lines + `      <p class="dim note">That installs <a href="/tty1">tty1</a> and opens the arcade: pick a game, and play.</p>
       <p class="dim">Next time, in a new terminal:</p>
       <p><span class="dim">$</span> tty1</p>`
 	if !strings.Contains(read(t, "site", "index.html"), front) {
@@ -955,8 +967,7 @@ func TestAGamesPageSaysHowToTakeItHome(t *testing.T) {
 	}
 	for _, g := range games.Rows(list(t)) {
 		want := `<h2>Take it home</h2>
-      <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
-      <p class="dim note">That installs tty1 and opens the arcade, with ` + g.Name + ` in it.</p>
+      ` + lines + `      <p class="dim note">That installs tty1 and opens the arcade, with ` + g.Name + ` in it.</p>
       <p class="dim">Next time, in a new terminal:</p>
       <p><span class="dim">$</span> tty1 ` + g.Name + `</p>`
 		if page := read(t, "site", g.Name+".html"); !strings.Contains(page, want) {
@@ -1030,7 +1041,7 @@ func TestTheFrontPagesTerminalsAreOnTheTerminalsPage(t *testing.T) {
 	}
 	full := read(t, "site", "terminals.html")
 	for _, name := range regexp.MustCompile(`,| or `).Split(m[1], -1) {
-		if name = strings.TrimSpace(name); name != "" && !strings.Contains(full, "<li>"+name+"</li>") {
+		if name = strings.TrimSpace(name); name != "" && !strings.Contains(full, "<li>"+name+"</li>") && !strings.Contains(full, "<li>"+name+" 1.25 or newer</li>") {
 			t.Errorf("wanted %q, named on the front page, in the list on the terminals page", name)
 		}
 	}

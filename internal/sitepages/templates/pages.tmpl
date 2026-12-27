@@ -17,14 +17,14 @@
   <div class="homecol">
     <section>
       <h2>Play it here, or take it home.</h2>
-      <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      {{template "install"}}
       <p class="dim note">That installs <a href="/tty1">tty1</a> and opens the arcade: pick a game, and play.</p>
       <p class="dim">Next time, in a new terminal:</p>
       <p><span class="dim">$</span> tty1</p>
     </section>
     <section>
       <h2><a href="/terminals">Bring a good terminal.</a></h2>
-      <p class="dim">Best in Ghostty, kitty, WezTerm, foot or iTerm2. Apple's Terminal works, with one key held at a time.</p>
+      <p class="dim">Best in Ghostty, kitty, WezTerm, foot, iTerm2 or Windows Terminal. Apple's Terminal works, with one key held at a time.</p>
     </section>
   </div>
 </div>
@@ -51,7 +51,7 @@
 {{end}}    </section>
     <section>
       <h2>Take it home</h2>
-      <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      {{template "install"}}
       <p class="dim note">That installs tty1 and opens the arcade, with {{.Game.Name}} in it.</p>
       <p class="dim">Next time, in a new terminal:</p>
       <p><span class="dim">$</span> tty1 {{.Game.Name}}</p>
@@ -73,6 +73,8 @@
     <h2>Get it</h2>
     <p><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
     <p><span class="dim">$</span> go install usr.games/tty1@latest</p>
+    <p class="dim">On Windows, in PowerShell:</p>
+    <p><span class="dim">&gt;</span> irm https://usr.games/install.ps1 | iex</p>
   </section>
   <section>
     <h2>Use it</h2>
