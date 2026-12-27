@@ -5,7 +5,7 @@
 <meta name="go-import" content="usr.games/tty1 git https://github.com/usrgames/tty1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The manual of tty1(1): usr.games</title>
-<meta name="description" content="The manual page of tty1(1), as its release v0.13.0 ships it.">
+<meta name="description" content="The manual page of tty1(1), as its release v0.14.0 ships it.">
 <link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -22,7 +22,7 @@
 <main id="main" class="doc">
   <div>
     <h1 class="hot">tty1(1)</h1>
-    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.13.0.</p>
+    <p class="about">The manual page that comes home with <a href="/tty1">tty1</a> v0.14.0.</p>
   </div>
   <p><span class="dim">$</span> tty1 man tty1</p>
   <div class="manual">
@@ -123,11 +123,11 @@
       name, such as <b>ls</b>, is always the command, and never a game's.</dd>
   <dt><b>tty1 ls</b></dt>
   <dd>Lists the games: how many play each, which are installed, and which have a
-      newer release. A program that holds several games has a row for each of
-      them. Signed in, a row also shows today's best of its game, yours, and
-      your stamps, marks you earn once and keep: &#x25CF; for each you have and
-      &#x25CB; for each still to earn, in the order played, par and ace. With no
-      network it lists what is installed and says that it could not ask.</dd>
+      newer release. Signed in, a row also shows today's best of its game,
+      yours, and your stamps, marks you earn once and keep: &#x25CF; for each
+      you have and &#x25CB; for each still to earn, in the order played, par and
+      ace. With no network it lists what is installed and says that it could not
+      ask.</dd>
   <dt><b>tty1 install </b><i>name</i></dt>
   <dd>Brings the newest release of a game home. A game that a program holds
       brings the program home, and <b>tty1</b> keeps beside it which of its
@@ -219,9 +219,10 @@
   <dt><b>tty1 uninstall</b></dt>
   <dd><b>tty1 uninstall</b> removes <b>tty1</b> from this computer: the games it
       brought home, its pictures and settings, the line the installer added to
-      your shell's startup file, and <b>tty1</b> itself. It asks first, and
-      signs you out. Your account stays; <b>tty1 account delete</b> is what
-      deletes it.</dd>
+      your shell's startup file, and <b>tty1</b> itself. On Windows it takes its
+      folder off your <b>PATH</b> instead, and leaves its own file for you to
+      delete. It asks first, and signs you out. Your account stays; <b>tty1
+      account delete</b> is what deletes it.</dd>
   <dt><b>tty1 help </b>[<b>all</b>]</dt>
   <dd>Shows the commands to start with. With <b>all</b>, it shows every
     command.</dd>
@@ -293,6 +294,9 @@
   <dt><i>~/.local/share/tty1/man/tty1.1</i></dt>
   <dd>This page, written here when <b>tty1 man</b> is asked for it.</dd>
 </dl>
+<p class="Pp">On Windows, tty1 is at
+    <i>%LOCALAPPDATA%\Programs\tty1\tty1.exe</i>, and what it keeps is under
+    <i>%LOCALAPPDATA%\tty1</i>.</p>
 <p class="Pp">When <b>tty1 update</b> replaces <b>tty1</b> itself, it writes the
     new program beside the old one, runs it once to ask its version, and only
     then moves it over in one step. If the new program does not run on this
