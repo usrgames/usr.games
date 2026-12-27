@@ -2,7 +2,7 @@ name: live
 
 # The live site, as a visitor finds it, run by hand: gh workflow run live.yml. First the test of
 # what usr.games serves, then some of the commands the pages print, on fresh machines of each kind
-# there is a runner for: the installer, `tty1 ls`, `tty1 install` and `tty1 man` for every game,
+# there is a runner for: the installers, `tty1 ls`, `tty1 install` and `tty1 man` for every game,
 # `go install` and `tty1 uninstall`. `tty1` alone, a game's own `tty1 NAME` or `tty1 run`, and
 # `tty1 doctor` need a terminal, and are tried by hand; the account's commands need a signed-in
 # player, and are not run here.
@@ -87,3 +87,43 @@ jobs:
           [ ! -e "$HOME/.local/share/tty1" ]
           [ -z "$(ls -A "$HOME/.local/bin")" ]
           [ -z "$(grep -rF "# added by tty1's installer" "$HOME")" ]
+
+  # The same on Windows, where tty1 man says where the manual is, and uninstall leaves tty1's own
+  # file, which Windows keeps while it runs. The ARM machine runs the build for amd64.
+  commands-windows:
+    name: commands (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # In both PowerShells, under the policy a new Windows has. The second goes over the first.
+      - name: irm https://usr.games/install.ps1 | iex
+        run: |
+          unset PSModulePath
+          for shell in powershell pwsh; do
+            $shell -NoProfile -ExecutionPolicy Restricted -Command 'irm https://usr.games/install.ps1 | iex; if ($LASTEXITCODE) { exit 1 }; if (@([Environment]::GetEnvironmentVariable("Path", "User").Split(";") -eq "$env:LOCALAPPDATA\Programs\tty1").Count -ne 1) { exit 1 }'
+          done
+          "$LOCALAPPDATA/Programs/tty1/tty1.exe" --version
+      - name: tty1 ls, then tty1 install and tty1 man for every game
+        run: |
+          export PATH="$(cygpath "$LOCALAPPDATA")/Programs/tty1:$PATH"
+          tty1 ls
+          games=$(curl -fsSL https://usr.games/etc/games.json | jq -r '.games[].name' | tr -d '\r')
+          [ -n "$games" ]
+          for game in $games; do
+            tty1 install "$game"
+            tty1 man "$game" | tee man.txt
+            grep -F "https://usr.games/man/$game" man.txt
+          done
+      - name: tty1 uninstall
+        run: |
+          echo yes | "$LOCALAPPDATA/Programs/tty1/tty1.exe" uninstall
+          [ ! -e "$LOCALAPPDATA/tty1" ]
+          [ "$(ls -A "$LOCALAPPDATA/Programs/tty1")" = tty1.exe ]
+          pwsh -NoProfile -Command 'if ([Environment]::GetEnvironmentVariable("Path", "User") -like "*Programs\tty1*") { exit 1 }'

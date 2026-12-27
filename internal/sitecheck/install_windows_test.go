@@ -36,8 +36,8 @@ const (
 // What site/install.ps1 does, run as a player runs it: fetched with irm and piped to iex, under
 // the Restricted policy a new Windows has, in Windows PowerShell and in PowerShell 7.
 //
-// No release of tty1 has a Windows build yet, so nothing the studio signed can be installed here.
-// The tests make a root key, a release key and its certificate as KEYS.md says the studio's are
+// A release has to be spoiled and signed again to be refused, which the studio's keys are not here
+// for. The tests make a root key, a release key and its certificate as KEYS.md says the studio's are
 // made, sign a stand-in tty1 with them, and run a copy of the script. Two lines of the copy are
 // not the site's: the root key is the test's, and the PATH is read and written under a key of the
 // test's own, not in the machine's real variables. Neither can be changed from outside the script,
