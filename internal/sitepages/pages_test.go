@@ -370,8 +370,10 @@ const headersAround = `# What a browser may load on usr.games: this site's own f
 /etc/release-cert.pub
   Content-Type: text/plain; charset=utf-8
 
-# The installer is read in a browser by anyone careful before it is piped to sh.
+# The installers are read in a browser by anyone careful before they are piped to a shell.
 /install.sh
+  Content-Type: text/plain; charset=utf-8
+/install.ps1
   Content-Type: text/plain; charset=utf-8
 
 # A preview is a draft, at an address of Cloudflare's: search engines are told not to list it.

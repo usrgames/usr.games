@@ -18,7 +18,6 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"syscall"
 	"testing"
 	"time"
 
@@ -238,10 +237,9 @@ func open(t *testing.T, url string) tab {
 		"--enable-logging=stderr", "--remote-debugging-pipe")
 	var log bytes.Buffer
 	cmd.Stderr, cmd.ExtraFiles = &log, []*os.File{in, out}
-	// Chrome and the helpers it starts are a process group of their own, killed together, and Wait
-	// stops waiting for the log 5 seconds after, should anything still hold it open.
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	// Chrome and the helpers it starts are killed together, and Wait stops waiting for the log 5
+	// seconds after, should anything still hold it open.
+	killTogether(cmd)
 	cmd.WaitDelay = 5 * time.Second
 	if err := cmd.Start(); err != nil {
 		cancel()

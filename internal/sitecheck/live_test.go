@@ -135,7 +135,7 @@ func TestTheLiveSite(t *testing.T) {
 	t.Run("files to read are text, and play files are kept for good", func(t *testing.T) {
 		_, version := player(t)
 		for path, want := range map[string]string{
-			"/etc/allowed_signers": "text/plain", "/etc/release-cert.pub": "text/plain", "/install.sh": "text/plain",
+			"/etc/allowed_signers": "text/plain", "/etc/release-cert.pub": "text/plain", "/install.sh": "text/plain", "/install.ps1": "text/plain",
 			"/.well-known/security.txt": "text/plain", "/etc/games.json": "application/json",
 			"/play/glonk/" + version + "/glonk.js": "text/javascript",
 		} {

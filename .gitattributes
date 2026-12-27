@@ -1,0 +1,3 @@
+# Every file is checked out as it is committed, on Windows too: releases are held to their hashes
+# and signatures, and a changed line end breaks both.
+* -text

@@ -23,33 +23,68 @@ import (
 	"time"
 )
 
-// The installer, site/install.sh, is what the front page's one line pipes to sh. It carries the
-// root's key in itself, so that no download and no variable can change whose signature it
-// accepts, and that key has to be the one the site publishes.
-func TestTheInstallerTrustsTheSitesRootKeyAlone(t *testing.T) {
-	var published, carried []string
+// The installer, site/install.sh, is what the front page's one line pipes to sh, and
+// site/install.ps1 is its twin for Windows. Each carries the root's key in itself, so that no
+// download and no variable can change whose signature it accepts, and that key has to be the one
+// the site publishes.
+func TestTheInstallersTrustTheSitesRootKeyAlone(t *testing.T) {
+	var published []string
 	for _, line := range strings.Split(read(t, "site", "etc", "allowed_signers"), "\n") {
 		if line != "" && !strings.HasPrefix(line, "#") {
 			published = append(published, line)
 		}
 	}
-	script := read(t, "site", "install.sh")
-	for _, line := range strings.Split(script, "\n") {
-		if key, ok := strings.CutPrefix(line, "root='"); ok {
-			carried = append(carried, strings.TrimSuffix(key, "'"))
+	// A download cut short must run nothing, so the one line that runs anything is the last: a call
+	// of main, or the end of the block that holds everything.
+	for _, c := range []struct{ name, root, last string }{
+		{"install.sh", "root='", `main "$@"`},
+		{"install.ps1", "$root = '", "}"},
+	} {
+		script := read(t, "site", c.name)
+		var carried []string
+		lines := strings.Split(strings.TrimRight(script, "\n"), "\n")
+		for _, line := range lines {
+			if key, ok := strings.CutPrefix(strings.TrimSpace(line), c.root); ok {
+				carried = append(carried, strings.TrimSuffix(key, "'"))
+			}
+		}
+		if len(published) != 1 || !slices.Equal(carried, published) {
+			t.Errorf("%s: wanted the one key of allowed_signers, %q, got %q", c.name, published, carried)
+		}
+		if last := lines[len(lines)-1]; last != c.last {
+			t.Errorf("%s: wanted its last line to be %s, got %q", c.name, c.last, last)
+		}
+		// Someone careful reads it before piping it to a shell, so a browser shows it.
+		if got := headers(t, "/"+c.name)["Content-Type"]; !strings.HasPrefix(got, "text/plain") {
+			t.Errorf("_headers: wanted /%s served as text/plain, got %q", c.name, got)
 		}
 	}
-	if len(published) != 1 || !slices.Equal(carried, published) {
-		t.Errorf("install.sh: wanted the one key of allowed_signers, %q, got %q", published, carried)
+}
+
+// Nothing outside the Windows installer changes whose signature it takes: the key is written down
+// once and read once, and the variables it reads are these alone.
+func TestTheWindowsInstallerReadsNoKeyFromOutside(t *testing.T) {
+	script := read(t, "site", "install.ps1")
+	if n := strings.Count(script, "$root"); n != 2 {
+		t.Errorf("install.ps1: wanted $root set once and used once, got it %d times", n)
 	}
-	// A download cut short must run nothing, so the one line that runs anything is the last.
-	lines := strings.Split(strings.TrimRight(script, "\n"), "\n")
-	if last := lines[len(lines)-1]; last != `main "$@"` {
-		t.Errorf(`install.sh: wanted its last line to be main "$@", got %q`, last)
+	reads := regexp.MustCompile(`(?i)\benv:\w+`).FindAllString(script, -1)
+	slices.Sort(reads)
+	if want := []string{"env:LOCALAPPDATA", "env:NO_COLOR", "env:PROCESSOR_ARCHITECTURE", "env:PROCESSOR_ARCHITEW6432", "env:Path", "env:SystemRoot", "env:TTY1_RELEASES"}; !slices.Equal(slices.Compact(reads), want) {
+		t.Errorf("install.ps1: wanted it to read %q and no other variable, got %q", want, slices.Compact(reads))
 	}
-	// Someone careful reads it before piping it to sh, so a browser shows it.
-	if got := headers(t, "/install.sh")["Content-Type"]; !strings.HasPrefix(got, "text/plain") {
-		t.Errorf("_headers: wanted /install.sh served as text/plain, got %q", got)
+}
+
+// PowerShell 5.1 reads a script in whatever alphabet the machine is set to, and `exit` in a script
+// piped to iex closes the player's window.
+func TestTheWindowsInstallerIsPlainAndNeverExits(t *testing.T) {
+	for i, line := range strings.Split(read(t, "site", "install.ps1"), "\n") {
+		if strings.ContainsFunc(line, func(r rune) bool { return r < ' ' || r > '~' }) {
+			t.Errorf("install.ps1:%d: wanted plain ASCII and no tab, got %q", i+1, line)
+		}
+		if code, _, _ := strings.Cut(line, "#"); regexp.MustCompile(`(?i)\bexit\b`).MatchString(code) {
+			t.Errorf("install.ps1:%d: wanted no exit, got %q", i+1, line)
+		}
 	}
 }
 
@@ -97,7 +132,7 @@ func installerCases(t *testing.T, shell, tty1, relay string) {
 		tr := newTrial(t, shell, tty1)
 		before := tr.installFirst()
 		mark := filepath.Join(t.TempDir(), "ran")
-		write(t, tr.archive(), gzipped(t, "#!/bin/sh\ntouch '"+mark+"'\necho tty1 v9.9.9\n"), 0o644)
+		write(t, tr.archive(), gzipped(t, "./tty1", "#!/bin/sh\ntouch '"+mark+"'\necho tty1 v9.9.9\n"), 0o644)
 		tr.refused("The archive downloaded is not the one the studio signed for")
 		if _, err := os.Stat(mark); !errors.Is(err, os.ErrNotExist) {
 			t.Error("wanted nothing of the archive run, and it was")
@@ -474,7 +509,7 @@ func eachShell(t *testing.T, cases func(t *testing.T, shell string)) {
 func standIn(t *testing.T) (release string, script []byte) {
 	t.Helper()
 	release = t.TempDir()
-	archive := gzipped(t, `#!/bin/sh
+	archive := gzipped(t, "./tty1", `#!/bin/sh
 if [ "${1:-}" = --version ]; then
 	[ "${STAND_IN:-}" != broken ] || exit 1
 	echo tty1 v9.9.9
@@ -743,13 +778,13 @@ func tool(t *testing.T, name, script string) string {
 	return dir
 }
 
-// gzipped is an archive of the shape a release's is, holding a tty1 of the given text.
-func gzipped(t *testing.T, program string) []byte {
+// gzipped is an archive of the shape a release's is, holding one program.
+func gzipped(t *testing.T, name, program string) []byte {
 	t.Helper()
 	var buf bytes.Buffer
 	gz := gzip.NewWriter(&buf)
 	tw := tar.NewWriter(gz)
-	if err := tw.WriteHeader(&tar.Header{Name: "./tty1", Mode: 0o755, Size: int64(len(program)), Typeflag: tar.TypeReg}); err != nil {
+	if err := tw.WriteHeader(&tar.Header{Name: name, Mode: 0o755, Size: int64(len(program)), Typeflag: tar.TypeReg}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := tw.Write([]byte(program)); err != nil {
