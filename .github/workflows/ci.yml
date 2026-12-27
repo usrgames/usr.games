@@ -120,9 +120,9 @@ jobs:
           grep -- '--- PASS: TestTheInstallerInATerminal ' installer.txt
           grep -- '--- PASS: TestThePinScript ' installer.txt
 
-  # The installer for Windows, in Windows PowerShell 5.1 and in PowerShell 7. No release of tty1 has
-  # a Windows build yet, so its tests sign one of their own with keys made in the run, and nothing
-  # is installed from GitHub here. The ARM machine runs the same build for amd64 as a player's would.
+  # The installer for Windows, in Windows PowerShell 5.1 and in PowerShell 7. Its tests sign releases
+  # of their own with keys made in the run; then it installs the latest release from GitHub, as it
+  # is. The ARM machine runs the same build for amd64 as a player's would.
   installer-windows:
     name: installer (${{ matrix.os }})
     strategy:
@@ -148,7 +148,7 @@ jobs:
           $found | Format-List RuleName, Severity, Line, Message
           if ($found) { exit 1 }
       # Run by name, and in both PowerShells: the test runs in 7 only where it finds it. GitHub's ARM
-      # machine takes 20 seconds and more to start a PowerShell 5.1, and all of this some eight minutes.
+      # machine takes 20 seconds and more to start a PowerShell 5.1, and all of this some ten minutes.
       - name: the installer does and refuses what it must
         shell: bash
         run: |
@@ -158,3 +158,12 @@ jobs:
             grep -- "--- PASS: $test/pwsh " installer.txt
           done
           grep -- '--- PASS: TestTheWindowsInstallerIn32Bits ' installer.txt
+      # The folder and the PATH are the runner's own here, on a machine that is thrown away. The second
+      # run goes over the first, and leaves one entry on the PATH.
+      - name: the installer, from GitHub
+        shell: bash
+        run: |
+          unset PSModulePath
+          for shell in powershell pwsh; do
+            $shell -NoProfile -ExecutionPolicy Restricted -Command 'Get-Content -Raw site/install.ps1 | iex; if ($LASTEXITCODE) { exit 1 }; & $env:LOCALAPPDATA\Programs\tty1\tty1.exe --version; if (@([Environment]::GetEnvironmentVariable("Path", "User").Split(";") -eq "$env:LOCALAPPDATA\Programs\tty1").Count -ne 1) { exit 1 }'
+          done

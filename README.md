@@ -27,7 +27,7 @@ The site of usr.games, an arcade in your terminal. It is plain files in `site/`,
 | `site/etc/games.json` | The list of games as the launcher, `tty1`, reads it: `games`, the programs it installs, and `rows`, the games of the floor, each with its program. A made file, written from `games.json`. |
 | `site/etc/allowed_signers`, `site/etc/release-cert.pub` | The root's public key, and the certificate in which it vouches for the key that signs releases. A test holds the two together. |
 | `site/install.sh` | The installer the front page's line pipes to `sh`. It keeps `tty1` only once the studio's signature on it checks out, with the root's key written into it; a test holds that key to `allowed_signers`. Written by hand. CI tries it on macOS and Linux against the latest release, and against copies spoiled in each way it must refuse. |
-| `site/install.ps1` | Its twin for Windows, piped to `iex` in PowerShell, with the same key and the same checks. No page names it yet. Written by hand. CI tries it on Windows, in Windows PowerShell 5.1 and PowerShell 7, on releases signed with keys made for the run, since no release of `tty1` has a Windows build yet. |
+| `site/install.ps1` | Its twin for Windows, piped to `iex` in PowerShell, with the same key and the same checks. No page names it yet. Written by hand. CI tries it on Windows, in Windows PowerShell 5.1 and PowerShell 7, on releases signed with keys made for the run, then against the latest release. |
 
 ## Working on it
 
@@ -71,7 +71,7 @@ Cloudflare builds the site from this repository.
 - **A pull request gets a preview.** Its address is on the build's page in Cloudflare's dashboard, through the check's Details link. It carries the account's name, so it stays out of issues and pull requests.
 - **A merge to `main` publishes.** It deploys to usr.games, the Worker's custom domain in `wrangler.jsonc`. The Worker's own address stays off, and a test holds both.
 
-The live site is checked by hand, once it answers at usr.games: `gh workflow run live.yml` runs `TestTheLiveSite` against what is served, every page's policy, the go command's answers, the not-found page and the other addresses, and then every command the pages print, on fresh Linux and macOS machines. `USRGAMES_LIVE=<an address> go test ./internal/sitecheck -run TestTheLiveSite -v` runs the test alone, against usr.games or a version's own preview.
+The live site is checked by hand, once it answers at usr.games: `gh workflow run live.yml` runs `TestTheLiveSite` against what is served, every page's policy, the go command's answers, the not-found page and the other addresses, and then every command the pages print, on fresh Linux, macOS and Windows machines. `USRGAMES_LIVE=<an address> go test ./internal/sitecheck -run TestTheLiveSite -v` runs the test alone, against usr.games or a version's own preview.
 
 ## How `go install usr.games/<name>` finds its code
 
