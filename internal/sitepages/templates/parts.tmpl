@@ -5,6 +5,7 @@
 {{.GoTags}}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Title}}</title>
 {{.Describe}}{{if .NoIndex}}<meta name="robots" content="noindex">
+{{end}}{{if or .Home .Game}}<script src="/os.js"></script>
 {{end}}<link rel="preload" href="/media/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/atom+xml" title="usr.games: the plan" href="/plan.xml">
@@ -21,6 +22,10 @@
 {{else}}  <a class="sign" href="/"><img src="/sign.svg" alt="usr.games, the front page" width="720" height="80"></a>
 {{end}}</header>
 {{end}}
+
+{{define "install"}}<p class="unix"><span class="dim">$</span> curl -fsSL https://usr.games/install.sh | sh</p>
+      <p class="dim windows">On Windows, in PowerShell:</p>
+      <p class="windows"><span class="dim">&gt;</span> irm https://usr.games/install.ps1 | iex</p>{{end}}
 
 {{define "foot"}}<footer class="foot">
   <p class="dim">$ ls /usr/share/games</p>

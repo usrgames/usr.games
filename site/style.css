@@ -97,6 +97,10 @@ img { display: block; max-width: 100%; height: auto; }
 .homecol { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 22px clamp(20px, 3.4vw, 44px); }
 .homecol section { flex: 1 1 320px; }
 .note { margin-top: 8px; }
+/* os.js marks the page with the system it is on. Without scripts neither rule holds, and both
+   installers' lines show. */
+.on-windows .unix, .off-windows .windows { display: none; }
+.unix + .windows { margin-top: 8px; }
 
 /* An attract screen. A display rule would undo the hidden attribute, so it is restated. */
 .att { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border: 2px solid var(--p); box-shadow: 0 0 12px #45ff8655, inset 0 0 22px #45ff8622; }
