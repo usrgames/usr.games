@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"encoding/base64"
-	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,7 +19,6 @@ import (
 	"syscall"
 	"testing"
 	"time"
-	"unicode/utf16"
 )
 
 // Pages are played in Chrome on other systems alone.
@@ -386,22 +383,26 @@ func TestTheWindowsInstallerIn32Bits(t *testing.T) {
 	tr.installed()
 }
 
-// The installer in a console, as a player sees it: the command to type stands out, and it ends by
-// starting the arcade, from the console and with nothing of its own left behind. `start` gives it a
-// console of its own, and once tty1 has ended it writes down what the console shows.
+// The installer as a player has it: its line typed at the prompt of a PowerShell in a console. The
+// command to type stands out, and it ends by starting the arcade, which has the console itself, to
+// read keys from and to draw on, and nothing of the installer's left behind. Then the prompt is
+// back, also after Ctrl+C.
 func TestTheWindowsInstallerInAConsole(t *testing.T) {
 	good := standInRelease(t)
 	eachPowerShell(t, func(t *testing.T, shell string) {
 		for _, c := range []struct {
 			name  string
 			env   []string
-			color string
-		}{{"in color", nil, "Green"}, {"with NO_COLOR", []string{"NO_COLOR=1"}, "Gray"}} {
+			shows string
+		}{
+			{"in color", nil, "    tty1 in Green\n\nOpening the arcade.\nthe arcade\nPS "},
+			{"with NO_COLOR", []string{"NO_COLOR=1"}, "    tty1 in Gray\n\nOpening the arcade.\nthe arcade\nPS "},
+			{"left with Ctrl+C", []string{"STAND_IN=plays"}, "    tty1 in Green\n\nOpening the arcade.\n"},
+		} {
 			t.Run(c.name, func(t *testing.T) {
 				tr := newWindowsTrial(t, shell, good)
-				record, shown := filepath.Join(t.TempDir(), "record"), filepath.Join(t.TempDir(), "shown")
-				tr.env = append(append(tr.env, "RECORD="+record), c.env...)
-				script := fmt.Sprintf(`irm %s/install.ps1 | iex; $status = $LASTEXITCODE
+				record, shown, then := filepath.Join(t.TempDir(), "record"), filepath.Join(t.TempDir(), "shown"), filepath.Join(t.TempDir(), "then")
+				write(t, then, []byte(`$status = $LASTEXITCODE
 					$raw = $Host.UI.RawUI; $wide = $raw.BufferSize.Width
 					$cells = $raw.GetBufferContents((New-Object Management.Automation.Host.Rectangle 0, 0, ($wide - 1), $raw.CursorPosition.Y))
 					$lines = foreach ($y in 0..($cells.GetLength(0) - 1)) {
@@ -409,38 +410,36 @@ func TestTheWindowsInstallerInAConsole(t *testing.T) {
 						if ($line -eq '    tty1') { $line += ' in ' + $cells[$y, 4].ForegroundColor }
 						$line
 					}
-					[IO.File]::WriteAllText('%s', ($lines -join "`+"`n"+`") + "status $status")`, tr.server.URL, shown)
-				ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+					[IO.File]::WriteAllText('`+shown+`', ($lines -join "`+"`n"+`") + "`+"`n"+`status $status in $PWD")
+					exit`), 0o644)
+				tr.env = append(append(tr.env, c.env...), "RECORD="+record, "FIRST=irm "+tr.server.URL+"/install.ps1 | iex", "THEN="+then)
+				ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 				defer cancel()
 				cmd := exec.CommandContext(ctx, filepath.Join(system32(), "cmd.exe"))
-				cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `cmd /d /c start "" /min /wait "` + shell + `" -NoProfile -ExecutionPolicy Restricted -EncodedCommand ` + encoded(script)}
+				cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `cmd /d /c start "" /min /wait "` + good.stub + `" type "` + shell + `"`}
 				cmd.Env = tr.environ()
 				if said, err := cmd.CombinedOutput(); err != nil {
 					t.Errorf("start: %v: %s", err, said)
 				}
 				said, _ := os.ReadFile(shown)
-				// A long line wraps at the console's edge, so the first is not read past its version.
-				want := "\n" + added + "\n\nStart it with:\n\n    tty1 in " + c.color + "\n\nOpening the arcade.\nthe arcade\nstatus 0"
-				if !strings.HasPrefix(string(said), "tty1 v9.9.9 is installed, at ") || !strings.HasSuffix(string(said), want) {
+				if want := "\n" + added + "\n\nStart it with:\n\n" + c.shows; !strings.Contains(string(said), want) {
 					t.Errorf("wanted to be shown %q, got %q", want, said)
+				}
+				here, err := os.Getwd()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !regexp.MustCompile(`\nstatus -?\d* in ` + regexp.QuoteMeta(here) + `$`).Match(said) {
+					t.Errorf("wanted the prompt back where it was, in %s, got %q", here, said)
 				}
 				b, _ := os.ReadFile(record)
 				if want := tr.self() + ", 0 arguments, a terminal in, a terminal out, 0 left behind\n"; string(b) != want {
-					t.Errorf("wanted tty1 started once, from the console, %q, got %q", want, b)
+					t.Errorf("wanted tty1 started once, on the console, %q, got %q", want, b)
 				}
 				tr.installed()
 			})
 		}
 	})
-}
-
-// encoded is a script as PowerShell's -EncodedCommand takes it.
-func encoded(script string) string {
-	var b []byte
-	for _, u := range utf16.Encode([]rune(script)) {
-		b = binary.LittleEndian.AppendUint16(b, u)
-	}
-	return base64.StdEncoding.EncodeToString(b)
 }
 
 func system32() string { return filepath.Join(os.Getenv("SystemRoot"), "System32") }
@@ -466,10 +465,12 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
+	"unsafe"
 )
 
 var version string
@@ -515,12 +516,76 @@ func main() {
 		}
 	case argument == "wait":
 		_, _ = io.Copy(io.Discard, os.Stdin)
+	case len(os.Args) == 3 && os.Args[1] == "type":
+		player(os.Args[2])
 	default:
 		left, _ := filepath.Glob(filepath.Join(os.Getenv("TEMP"), "tty1-install*"))
 		add(os.Getenv("RECORD"), fmt.Sprintf("%s, %d arguments, %s in, %s out, %d left behind", os.Args[0], len(os.Args)-1, kind(os.Stdin), kind(os.Stdout), len(left)))
+		if os.Getenv("STAND_IN") == "plays" {
+			time.Sleep(time.Minute)
+		}
 		fmt.Println("the arcade")
 		os.Exit(3)
 	}
+}
+
+// player types FIRST at the prompt of a PowerShell on this console, presses Ctrl+C in an arcade
+// that plays on, and has the prompt run what the file THEN holds.
+func player(shell string) {
+	signal.Notify(make(chan os.Signal, 1), os.Interrupt) // Ctrl+C is for the others on the console
+	// A program told to ignore Ctrl+C, as those of a CI's runner are, tells what it starts to.
+	kernel32 := syscall.NewLazyDLL("kernel32.dll")
+	kernel32.NewProc("SetConsoleCtrlHandler").Call(0, 0)
+	keys, err := os.OpenFile("CONIN$", os.O_RDWR, 0)
+	if err != nil {
+		panic(err)
+	}
+	line := func(s string) {
+		for _, c := range s + "\r" {
+			// The key that types it, and in the high byte whether Shift is held.
+			key, _, _ := syscall.NewLazyDLL("user32.dll").NewProc("VkKeyScanW").Call(uintptr(c))
+			for _, down := range []int32{1, 0} {
+				event := struct {
+					kind         uint16
+					down         int32
+					repeat       uint16
+					key, scan, c uint16
+					held         uint32
+				}{1, down, 1, uint16(key & 0xff), 0, uint16(c), uint32(key>>8&1) << 4}
+				var written uint32
+				if ok, _, err := kernel32.NewProc("WriteConsoleInputW").Call(keys.Fd(), uintptr(unsafe.Pointer(&event)), 1, uintptr(unsafe.Pointer(&written))); ok == 0 {
+					panic(err)
+				}
+			}
+		}
+	}
+	at := exec.Command(shell, "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Restricted")
+	at.Stdin, at.Stdout, at.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := at.Start(); err != nil {
+		panic(err)
+	}
+	line(os.Getenv("FIRST"))
+	for i := 0; i < 5000 && !there(os.Getenv("RECORD")); i++ {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if os.Getenv("STAND_IN") == "plays" {
+		time.Sleep(time.Second)
+		kernel32.NewProc("GenerateConsoleCtrlEvent").Call(0, 0)
+		time.Sleep(2 * time.Second)
+	}
+	ended := make(chan error, 1)
+	go func() { ended <- at.Wait() }()
+	// What is typed while PowerShell still stops the arcade can be lost, in part too, so it is typed
+	// again, and holds no quote that could be left open.
+	for i := 0; i < 6; i++ {
+		line("Get-Content -Raw $env:THEN | iex")
+		select {
+		case <-ended:
+			return
+		case <-time.After(10 * time.Second):
+		}
+	}
+	_ = at.Process.Kill()
 }
 
 func there(path string) bool {

@@ -147,12 +147,12 @@ jobs:
           $found = Invoke-ScriptAnalyzer site/install.ps1 -ExcludeRule PSAvoidUsingWriteHost
           $found | Format-List RuleName, Severity, Line, Message
           if ($found) { exit 1 }
-      # Run by name, and in both PowerShells: the test runs in 7 only where it finds it. Many at once,
-      # since GitHub's ARM machines take 20 seconds and more to start a PowerShell 5.1, and idle.
+      # Run by name, and in both PowerShells: the test runs in 7 only where it finds it. GitHub's ARM
+      # machine takes 20 seconds and more to start a PowerShell 5.1, and all of this some eight minutes.
       - name: the installer does and refuses what it must
         shell: bash
         run: |
-          go test ./internal/sitecheck -run '^(TestTheInstallersTrustTheSitesRootKeyAlone|TestTheWindowsInstaller.*)$' -count=1 -parallel 12 -timeout 15m -v | tee installer.txt
+          go test ./internal/sitecheck -run '^(TestTheInstallersTrustTheSitesRootKeyAlone|TestTheWindowsInstaller.*)$' -count=1 -timeout 15m -v | tee installer.txt
           for test in TestTheWindowsInstaller TestTheWindowsInstallerOnOtherReleases/not_a_program TestTheWindowsInstallersPath TestTheWindowsInstallerTellsWindows TestTheWindowsInstallerInAConsole; do
             grep -- "--- PASS: $test/powershell " installer.txt
             grep -- "--- PASS: $test/pwsh " installer.txt
