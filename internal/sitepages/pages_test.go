@@ -20,10 +20,12 @@ import (
 	"fmt"
 	"html"
 	"html/template"
+	"image/png"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -40,7 +42,7 @@ func root(path string) string { return filepath.Join("..", "..", filepath.FromSl
 type page struct {
 	Title    string
 	GoTags   template.HTML // the tags the go command reads, one go-import for every module
-	Describe template.HTML // the description, and on the front page the link-preview tags
+	Describe template.HTML // the description, and on the front page and a game's the link-preview tags
 	Home     bool
 	NoIndex  bool
 	Scripts  []string     // the scripts the page loads, each a file of the site
@@ -206,20 +208,35 @@ func goTags(modules []string, source string) template.HTML {
 	return template.HTML(b.String())
 }
 
-func describe(title, text string, card bool) template.HTML {
+// card is what a chat or a social site shows beside a link to a page: the page's path on
+// usr.games, the picture, by its path in site/, and what the picture shows.
+type card struct{ at, picture, alt string }
+
+// describe returns a page's description and, for a page with a card, its link-preview tags, with
+// the size its picture really has.
+func describe(t *testing.T, title, text string, c *card) template.HTML {
+	t.Helper()
 	meta := func(key, name, content string) string {
 		return "<meta " + key + "=\"" + name + "\" content=\"" + html.EscapeString(content) + "\">\n"
 	}
 	out := meta("name", "description", text)
-	if card {
+	if c != nil {
+		raw, err := os.ReadFile(root("site/" + c.picture))
+		if err != nil {
+			t.Fatal(err)
+		}
+		size, err := png.DecodeConfig(bytes.NewReader(raw))
+		if err != nil {
+			t.Fatalf("site/%s: %v", c.picture, err)
+		}
 		out += meta("property", "og:type", "website") +
-			meta("property", "og:url", "https://usr.games/") +
+			meta("property", "og:url", "https://usr.games/"+c.at) +
 			meta("property", "og:title", title) +
 			meta("property", "og:description", text) +
-			meta("property", "og:image", "https://usr.games/card.png") +
-			meta("property", "og:image:width", "1280") +
-			meta("property", "og:image:height", "640") +
-			meta("property", "og:image:alt", "The sign #!/usr/games in green cells on a dark screen, and under it: an arcade in your terminal. free play.") +
+			meta("property", "og:image", "https://usr.games/"+c.picture) +
+			meta("property", "og:image:width", strconv.Itoa(size.Width)) +
+			meta("property", "og:image:height", strconv.Itoa(size.Height)) +
+			meta("property", "og:image:alt", c.alt) +
 			meta("name", "twitter:card", "summary_large_image")
 	}
 	return template.HTML(out)
@@ -491,7 +508,7 @@ func pages(t *testing.T) map[string]string {
 		man[m.Name] = m.Section
 	}
 	base := func(title, text, source string) page {
-		return page{Title: title, GoTags: goTags(games.GoModules, source), Describe: describe(title, text, false), Games: sorted, Count: count, Example: programs[0].Name, Play: play, Player: player, Man: man}
+		return page{Title: title, GoTags: goTags(games.GoModules, source), Describe: describe(t, title, text, nil), Games: sorted, Count: count, Example: programs[0].Name, Play: play, Player: player, Man: man}
 	}
 
 	out := map[string]string{}
@@ -506,13 +523,14 @@ func pages(t *testing.T) map[string]string {
 	const pitch = "Games that run in your terminal. Play them here, or take them home. Free play."
 	home := base("usr.games: an arcade in your terminal", pitch, "")
 	home.Home, home.Scripts = true, []string{"/floor.js"}
-	home.Describe = describe(home.Title, pitch, true)
+	home.Describe = describe(t, home.Title, pitch, &card{"", "card.png", "The sign #!/usr/games in green cells on a dark screen, and under it: an arcade in your terminal. free play."})
 	render("index.html", "index", home)
 
 	for i := range sorted {
 		g := sorted[i]
 		p := base(g.Name+"(6): usr.games", g.Blurb, g.Name)
 		p.Game = &g
+		p.Describe = describe(t, p.Title, g.Blurb, &card{g.Name, "media/" + g.Name + "/" + g.Name + ".png", g.Recording})
 		if play[g.Name] != "" {
 			p.Scripts = []string{"/play.js"}
 		}

@@ -68,12 +68,12 @@ The wall grows downward and nothing is redesigned. The line under it counts the 
 | `site/sign.svg` | The sign. |
 | `site/media/<name>/name.svg` | A game's name, or a tool's, in the letters. |
 | `site/favicon.svg`, `site/favicon.ico`, `site/apple-touch-icon.png`, `site/icon-512.png` | The small mark, for browsers, phones and avatars. |
-| `site/card.png` | The picture beside a link to usr.games: the sign and its line, 1280 by 640. |
+| `site/card.png` | The picture beside a link to the front page: the sign and its line, 1280 by 640. |
 
 Draw them again with `make site`.
 
 | Pinned file | What |
 |---|---|
-| `site/media/<game>/<game>.gif`, `.png` | A game's recording and its still, from its release: the game playing itself, in its own colours, 1320 by 672, under 3,000,000 bytes, looping. `scripts/pin.sh` brings them. |
+| `site/media/<game>/<game>.gif`, `.png` | A game's recording and its still, from its release: the game playing itself, in its own colours, 1320 by 672, under 3,000,000 bytes, looping. The still is also the picture beside a link to the game's page. `scripts/pin.sh` brings them. |
 
 **A game's screen shows its recording, and a game is listed only once one is pinned.** The sketches in cells that stood in before went with #10.
