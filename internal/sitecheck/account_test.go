@@ -433,7 +433,7 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 		send(t, "123457")
 		at(t, "a wrong code", "That is not the code.", "Code [text] Sign in")
 		send(t, "123456")
-		at(t, "the code of a new email", "Pick a handle, the name other players see: 3 to 16 lowercase letters and digits.", "Handle [text] Create account")
+		at(t, "the code of a new email", "Pick a handle, the name other players see, and everyone sees on the day's boards: 3 to 16 lowercase letters and digits.", "Handle [text] Create account")
 		send(t, "tester")
 		at(t, "a handle picked", "Signed in as tester.", "Sign out / Delete account")
 		wanted(t, "signing up", sendEmail,

@@ -171,7 +171,7 @@
       if (handle) return kept(handle);
       ticket = given;
       ask("handle");
-      tell("Pick a handle, the name other players see: 3 to 16 lowercase letters and digits.");
+      tell("Pick a handle, the name other players see, and everyone sees on the day's boards: 3 to 16 lowercase letters and digits.");
     },
 
     async handle(value) {
