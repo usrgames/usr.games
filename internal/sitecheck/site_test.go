@@ -5,6 +5,7 @@ package sitecheck
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/binary"
@@ -12,6 +13,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"html"
+	"image/png"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -452,22 +454,47 @@ func TestEveryPageLinksTheIcons(t *testing.T) {
 	}
 }
 
-// What a chat or a social site shows beside a link to usr.games comes from these tags. The
-// picture is named by its full address, which the test for local links does not follow, so it
-// is checked here that the address is a file of the site.
-func TestTheLinkPreviewNamesAFileOfTheSite(t *testing.T) {
-	index := read(t, "site", "index.html")
-	for _, tag := range []string{`<meta property="og:title" content="`, `<meta property="og:description" content="`, `<meta property="og:image:alt" content="`, `<meta name="twitter:card" content="summary_large_image">`} {
-		if !strings.Contains(index, tag) {
-			t.Errorf("index.html: wanted %s", tag)
+// What a chat or a social site shows beside a link to usr.games or to a game comes from these
+// tags: the page's own title and description, and a picture, the front page's card or the game's
+// still, whose size is stated so that a chat can lay it out before it has it. The page and the
+// picture are named by their full addresses, which the test for local links does not follow, so
+// it is checked here that the picture is a file of the site, of that size.
+func TestALinkToTheFrontPageOrAGameShowsACard(t *testing.T) {
+	type card struct{ at, picture, alt string }
+	cards := []card{{"", "card.png", "The sign #!/usr/games in green cells on a dark screen, and under it: an arcade in your terminal. free play."}}
+	for _, g := range games.Rows(list(t)) {
+		cards = append(cards, card{g.Name, "media/" + g.Name + "/" + g.Name + ".png", g.Recording})
+	}
+	for _, c := range cards {
+		name := cmp.Or(c.at, "index") + ".html"
+		page := read(t, "site", name)
+		title := regexp.MustCompile(`<title>([^<]*)</title>`).FindStringSubmatch(page)
+		text := metas(page, "description")
+		if title == nil || len(text) != 1 {
+			t.Errorf("%s: wanted one title and one description", name)
+			continue
 		}
-	}
-	m := regexp.MustCompile(`<meta property="og:image" content="https://usr\.games/([^"]+)">`).FindStringSubmatch(index)
-	if m == nil {
-		t.Fatal(`index.html: wanted <meta property="og:image"> with an address on usr.games`)
-	}
-	if _, err := os.Stat(filepath.Join(site, m[1])); err != nil {
-		t.Errorf("index.html: wanted the picture of the link preview, %q, to be a file of the site, got %v", m[1], err)
+		size, err := png.DecodeConfig(strings.NewReader(read(t, "site", c.picture)))
+		if err != nil {
+			t.Errorf("%s: wanted the picture of its card, %s, to be a PNG, got %v", name, c.picture, err)
+			continue
+		}
+		for _, tag := range [][2]string{
+			{`property="og:type"`, "website"},
+			{`property="og:url"`, "https://usr.games/" + c.at},
+			{`property="og:title"`, html.UnescapeString(title[1])},
+			{`property="og:description"`, html.UnescapeString(text[0])},
+			{`property="og:image"`, "https://usr.games/" + c.picture},
+			{`property="og:image:width"`, strconv.Itoa(size.Width)},
+			{`property="og:image:height"`, strconv.Itoa(size.Height)},
+			{`property="og:image:alt"`, c.alt},
+			{`name="twitter:card"`, "summary_large_image"},
+		} {
+			got := regexp.MustCompile(`<meta `+tag[0]+` content="([^"]*)">`).FindAllStringSubmatch(page, -1)
+			if len(got) != 1 || html.UnescapeString(got[0][1]) != tag[1] {
+				t.Errorf("%s: wanted one <meta %s> saying %q, got %q", name, tag[0], tag[1], got)
+			}
+		}
 	}
 }
 
