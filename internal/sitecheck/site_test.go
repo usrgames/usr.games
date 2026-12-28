@@ -562,7 +562,9 @@ func account(site string) string {
 
 // overTheNet returns the policy of the page of a game: the game's policy, and the studio's relay,
 // which every such page asks for the day's board. rustwake's page holds its co-op room
-// open as a socket, which a policy names by wss apart from https.
+// open as a socket, which a policy names by wss apart from https. A socket leaves Cloudflare's cookie
+// in a guest's browser, and /privacy names rustwake alone for it, three times: a second game here is
+// named there too.
 func overTheNet(game, name string) string {
 	relay := "https://relay.usr.games"
 	if name == "rustwake" {
