@@ -192,6 +192,7 @@
     <h2>On these pages</h2>
     <p>These pages set no cookies and keep nothing in your browser, unless you mark a favourite or sign in on this site, as below. Cloudflare serves them, and sees each request the way any host does: your address, your browser and the page you asked for.</p>
     <p>We count visits with Cloudflare Web Analytics. Cloudflare adds one small script to each page for it. It tells us how many people came, which pages they opened, which site sent them, their country, what kind of browser and device they used, and how fast the page loaded. It uses no cookies, and Cloudflare says it does not fingerprint anyone.</p>
+    <p>We also count plays. When you start a game on its page, finish its run of the day, or copy your result or a link, the page tells our arcade which game it was, which of the three you did, and one word from the link that brought you, such as "shared", if it had one. When an account is made, we count that too, with the same word. Each adds one to a day's number. We keep no address with it, no handle, and nothing that tells one visitor from another.</p>
     <p>A game you play on its page is downloaded from this site and runs in your browser. It saves nothing there. Unless you are signed in, what you do in it is gone when you leave the page.</p>
     <p>A game you mark as a favourite is kept in your browser, by its name and nothing else, so the front page can show it first. It is never sent to us, and unmarking it removes it.</p>
   </section>
@@ -200,14 +201,14 @@
     <p>When two people play over the net, their games talk through our relay. It holds a match in memory while it is played: a room, two seats, and the moves on their way from one seat to the other. When it referees a match of breakshot, playing every shot itself, it also holds the rack, whose turn it is and the shots. When it runs a map of rustwake's co-op, playing the map itself, it also holds the map as it is played: where both players and every enemy are, with their health and ammo, the bolts in flight and what is left to pick up; the moves each player sent in the last second; and where the enemies stood a moment before, to judge each shot as its player saw it. A move is dropped once it is delivered. A seat that goes quiet for 45 seconds is cleared, and a room nobody joins ends after 10 minutes, or, if it is listed in the lobby, once its host leaves the lobby.</p>
     <p>When the relay referees a match of another game, it also holds that match while it is played: what both players see, whose turn it is and the moves.</p>
     <p>A match by code asks for no name, and while a match is played nothing of it is written to disk. So that nobody can take every room, it counts, in memory, the rooms and sockets each address has open and the codes it tried in the last 10 minutes that found no room. DigitalOcean hosts it and Cloudflare carries its traffic: both see the addresses that connect to it.</p>
-    <p class="dim note">Outside a match over the net, a game connects to the arcade only when you are signed in, for the lobby, the boards and your stamps, as below.</p>
+    <p class="dim note">Outside a match over the net, a game you installed connects to the arcade only when you are signed in, for the lobby, the boards and your stamps, as below. A game's page on this site also asks the arcade for the day's board and sends it the counts above, signed in or not. So that nobody can flood it, the arcade counts, in memory, how often each address calls, and forgets it within the hour.</p>
   </section>
   <section>
     <h2>If you sign in</h2>
     <p>You can sign in from tty1, the launcher, or on this site, to put your scores on the day's boards. From tty1 you can also find other players in a game's lobby. You give an email, and we send it a code of six digits to type back. The first time, you pick a handle: the name other players see. To limit how often a code can be asked for and guessed, sign-in counts, in memory, the codes each address asks for each email and the wrong codes it types, by the email's fingerprint, and forgets them within two hours.</p>
     <p>For an account we keep: a fingerprint of your email, made with a key only we hold, which knows your email again when you sign in but cannot be turned back into it; your handle; the day you joined; your plan, the one line you may write; whether you hide from tty1 who; whether you turned your card off; and, for each game, how many matches counted for you and how many you won. For each terminal or browser you sign in from we keep a session. It ends when you sign out, or after 180 days unused from a terminal and 30 days unused from a browser. A code is kept, as a fingerprint too, for 10 minutes.</p>
     <p>When you sign in on this site, the arcade sets one cookie in your browser. It holds your session and nothing else, it is sent only to the arcade, and it is there only to keep you signed in. Your browser also keeps your handle, so these pages can show that you are signed in. Signing out removes both, and your browser may remove them sooner. A game you start in a page while signed in is given a pass that lasts 12 hours, for the boards and your stamps, never the session itself.</p>
-    <p>Other signed-in players see your handle, the day you joined, the games you played, with your matches and wins, and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of it, and nobody sees your email.</p>
+    <p>Other signed-in players see your handle, the day you joined, the games you played, with your matches and wins, and your plan, on your profile. While you have a game's lobby open they see you in tty1 who, with the game, unless you hide with tty1 who --hide. A room you open in the lobby shows your handle to the players in that game's lobby. Nobody who is not signed in sees any of that. The day's boards are the one part everyone sees, as below. Nobody sees your email.</p>
     <p>The account is kept in a database DigitalOcean hosts for us in the United States. The codes are sent by Resend, which keeps a record of each mail it sends: the address it went to and its subject, which holds the code, under Resend's own policy.</p>
     <p>tty1 account delete, or Delete account on the account page, deletes your account at once, with its sessions, its plan, its games played, its scores, its tickets and its prizes. On the account page you first sign in again with a new code. The database's backups hold it for up to 7 days more, until they age out. Sign-in keeps no log of who signed in: when something fails, it notes what failed, never your email, a code or your handle.</p>
     <p>Accounts are for people 13 and over. We do not knowingly keep an account of anyone younger, and delete one when we learn of it.</p>
@@ -215,7 +216,7 @@
   <section>
     <h2>Scores and tickets</h2>
     <p>Signed in, a game can post a run of its day to the arcade: every move of it, and when in the run you made it, which the arcade plays again to score it. For each day we keep your best run, or your first in a game that counts one go a day: the game, the day, the score, when it was posted, and its moves. A run you beat is deleted within two hours. Scores are kept for 30 days after their day.</p>
-    <p>Other signed-in players see each day's ten best scores with their handles, and each player sees their own place. If you hide from tty1 who, you still show on the boards, but others see you there only as you stood at the start of the hour, so that a board does not say when you play.</p>
+    <p>Everyone, signed in or not, can see each day's ten best scores on a game's page, with the handles and marks of the players who set them. Signed in, you also see your own place. If you hide from tty1 who, you still show on the boards, but others see you there only as you stood at the start of the hour, so that a board does not say when you play.</p>
     <p>Where a game pays tickets, a day's best also earns them. For each one given we keep how many, the game and the day it was for, and when. Only you see your tickets, and they are kept as long as your account.</p>
     <p>A game can give you up to three stamps, marks you earn once and keep: one for your first scored run, one for reaching its par, and one for an ace. For each we keep the game, which stamp, and the day you earned it. Only you can see your stamps. They are kept as long as your account and deleted with it.</p>
     <p>Each week has one card of boxes, the same for everyone, and a run you post can punch its boxes. For each box you punch we keep the week and which box it is, for 30 days after that week. Where a box pays tickets, we keep them as we keep the others: how many, the game, the day, when, and that the card earned them. Only you can see your card, and it is deleted with your account. tty1 card --off turns the card off for you: from then on we keep no boxes for you and the card earns you nothing, and we keep that you turned it off.</p>
@@ -228,7 +229,7 @@
   <section>
     <h2>Prizes</h2>
     <p>Signed in, you can redeem tickets for prizes at the prize counter, from tty1. For each prize you redeem we keep which prize it is, what it cost in tickets, when you redeemed it, and whether it is the one of its kind you use. Your tickets are what you earned less what your prizes cost. Your prizes are kept as long as your account, and deleted with it. A prize we take off the counter is deleted then, and its tickets come back to you.</p>
-    <p>Other signed-in players see the mark you use beside your handle, on the boards, in tty1 who and on your profile, and the title you use on your profile. If you hide from tty1 who, your mark still shows on the boards and on your profile, and your title on your profile, and a change to either shows at once.</p>
+    <p>Everyone sees the mark you use beside your handle on the day's boards. Other signed-in players also see it in tty1 who and on your profile, and the title you use on your profile. If you hide from tty1 who, your mark still shows on the boards and on your profile, and your title on your profile, and a change to either shows at once.</p>
   </section>
   <section>
     <h2>Taking a game home</h2>
@@ -242,7 +243,7 @@
   <section>
     <h2>Changes</h2>
     <p>More is coming. Before each new part opens, this page will say what it keeps.</p>
-    <p class="dim">Last changed <time datetime="2026-12-18">2026-12-18</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-12-28">2026-12-28</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}
@@ -275,7 +276,7 @@
   <section>
     <h2>Accounts</h2>
     <p>An account is for one person, 13 or over. Keep your sign-in to yourself: anyone with your session plays as you. On a computer you share, sign out when you are done.</p>
-    <p>Your handle and your plan are seen by other players. They may not pretend to be someone else, harass or threaten anyone, be hateful or sexual, or advertise anything. A plan holds no links or addresses; tty1 refuses one that does.</p>
+    <p>Your handle is seen by everyone who looks at a board, and your plan by other players. They may not pretend to be someone else, harass or threaten anyone, be hateful or sexual, or advertise anything. A plan holds no links or addresses; tty1 refuses one that does. We may change a handle that breaks these rules.</p>
     <p>We may clear a plan, or remove an account, that breaks these rules. To report one, write to us at the address below. You can delete your own account at any time, with tty1 account delete or from the account page.</p>
   </section>
   <section>
@@ -293,7 +294,7 @@
   <section>
     <h2>Changes</h2>
     <p>These rules may change, and this page carries the date when they do.</p>
-    <p class="dim">Last changed <time datetime="2026-12-18">2026-12-18</time>.</p>
+    <p class="dim">Last changed <time datetime="2026-12-28">2026-12-28</time>.</p>
   </section>
 </main>
 {{template "foot" .}}{{end}}
