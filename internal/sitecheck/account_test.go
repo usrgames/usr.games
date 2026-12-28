@@ -3,6 +3,7 @@ package sitecheck
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -57,6 +58,24 @@ func cors(origin string, more map[string]string) map[string]string {
 	return h
 }
 
+// everyones takes the calls that anyone's page of a game makes, the day's board and a start counted,
+// out of what the relay was asked, preflights with them, and says whether each was there once.
+func everyones(name string, seen []asked) (rest []asked, all bool) {
+	board, start := 0, 0
+	for _, a := range seen {
+		switch {
+		case a.Method == "OPTIONS":
+		case a.Method == "GET" && a.URL == relay+"/v2/board/"+name:
+			board++
+		case a.Method == "POST" && a.URL == relay+"/v2/count" && a.Body == fmt.Sprintf(`{"game":%q,"event":"start"}`, name):
+			start++
+		default:
+			rest = append(rest, a)
+		}
+	}
+	return rest, board == 1 && start == 1
+}
+
 // A preflight answered as the door answers one: the methods and the one header the page may send.
 func preflight(origin string) answered {
 	return answered{Status: 204, Headers: cors(origin, map[string]string{"Access-Control-Allow-Methods": "GET, POST, DELETE", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600"})}
@@ -76,6 +95,7 @@ const keepWhatIsHanded = `(() => {
     configurable: true,
     get: () => go,
     set(v) {
+      const run = v.prototype.run;
       if (!go) v.prototype.run = function () {
         (globalThis.handed ??= []).push(JSON.stringify({ argv: this.argv, env: this.env }));
         return new Promise(() => {});
@@ -87,10 +107,11 @@ const keepWhatIsHanded = `(() => {
 
 // A game whose page posts its runs, played by someone signed in on /account, asks the relay for a
 // pass with POST /v2/play, and starts the game with TTY1_PLAY, the pass as the relay answered it,
-// and TTY1_RELAY, the relay, both or neither, and its argument as wasm_exec.js gives it. Anything
-// but a pass in tty1's shape, from the relay, plays as a guest, and so does a page with no one
-// signed in, or of a game that does not post, which asks the relay nothing. The pass is kept
-// nowhere: not in the browser's storage, a cookie, the address or the log. In a headless Chrome,
+// and TTY1_RELAY, the relay, both or neither, with them what the player uses, TTY1_USES, and its
+// argument as wasm_exec.js gives it. Anything but a pass in tty1's shape, from the relay, plays as a
+// guest, and so does a page with no one signed in, or of a game that does not post, which asks for
+// none. The handle the relay answers is the one kept from then on. The pass is kept nowhere: not in
+// the browser's storage, a cookie, the address or the log. In a headless Chrome,
 // one for each case, with a stand-in in place of the relay; it skips itself where there is no
 // Chrome, and CI runs it by name and fails it if it skipped.
 func TestAPassInAPage(t *testing.T) {
@@ -124,6 +145,12 @@ func TestAPassInAPage(t *testing.T) {
 		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": keepWhatIsHanded}, &struct{ Identifier string }{})
 		p.stand(func(a asked) answered {
 			seen = append(seen, a)
+			switch {
+			case a.Method == "OPTIONS":
+				return preflight(origin)
+			case a.URL != relay+"/v2/play":
+				return answered{Status: 204, Headers: cors(origin, nil)}
+			}
 			return answer(origin)
 		})
 		if handle != "" {
@@ -144,6 +171,18 @@ func TestAPassInAPage(t *testing.T) {
 		}
 		bar = p.evaluate(`[...document.querySelectorAll(".bar span")].map((s) => s.textContent).join(" | ")`)
 		kept = p.kept()
+		// The start is counted once the game runs.
+		for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
+			p.evaluate(`""`)
+			if _, all := everyones(name, seen); all {
+				break
+			}
+		}
+		rest, all := everyones(name, seen)
+		if !all {
+			t.Errorf("/%s#play: wanted the day's board asked for once and the start counted once, got %+v", name, seen)
+		}
+		seen = rest
 		if at := p.evaluate(`location.href`); at != url+"/"+name+"#play" {
 			t.Errorf("/%s#play: wanted the address as it was, got %s", name, at)
 		}
@@ -159,7 +198,7 @@ func TestAPassInAPage(t *testing.T) {
 	asksOnce := func(t *testing.T, seen []asked) {
 		t.Helper()
 		if len(seen) != 1 || seen[0].Method != "POST" || seen[0].URL != relay+"/v2/play" || seen[0].Body != "" || seen[0].Headers["Authorization"] != "" {
-			t.Errorf("wanted the relay asked once, POST /v2/play with nothing sent but its cookie, got %+v", seen)
+			t.Errorf("wanted the relay asked for a pass once, POST /v2/play with nothing sent but its cookie, got %+v", seen)
 		}
 	}
 	guest := func(t *testing.T, h handed, bar, said string) {
@@ -174,17 +213,50 @@ func TestAPassInAPage(t *testing.T) {
 	const handleAlone, none = `{"local":{"handle":"tester"},"session":{},"cookie":""}`, `{"local":{},"session":{},"cookie":""}`
 	const unreached = " | Playing as a guest: the arcade could not be reached."
 
-	t.Run("signed in, a game that posts is handed the pass and the relay", func(t *testing.T) {
+	t.Run("signed in, a game that posts is handed the pass, the relay and what they use", func(t *testing.T) {
 		h, bar, seen, kept := play(t, posting, "tester", aPlay)
 		asksOnce(t, seen)
-		if len(h.Env) != 2 || h.Env["TTY1_PLAY"] != aPass || h.Env["TTY1_RELAY"] != relay {
-			t.Errorf("wanted the game handed TTY1_PLAY, the pass, and TTY1_RELAY, %s, and nothing else, got %v", relay, h.Env)
+		if want := map[string]string{"TTY1_PLAY": aPass, "TTY1_RELAY": relay, "TTY1_USES": "cue=maple,felt=green,mark=none,title=none"}; !maps.Equal(h.Env, want) {
+			t.Errorf("wanted the game handed %v and nothing else, got %v", want, h.Env)
 		}
 		if want := "Tab leaves the game. | Playing as tester."; bar != want {
 			t.Errorf("wanted the bar to say %q, got %q", want, bar)
 		}
 		if kept != handleAlone {
 			t.Errorf("wanted the browser to keep the handle alone, got %s", kept)
+		}
+	})
+
+	// What the player uses is held to the shapes tty1 holds it to, and what is not in them is left out.
+	for _, c := range []struct{ what, uses, want string }{
+		{"by kind", `, "uses": {"felt": "blue", "cue": "maple", "title": "night-owl"}`, "cue=maple,felt=blue,title=night-owl"},
+		{"none", `, "uses": {}`, ""},
+		{"not sent", ``, ""},
+		{"null", `, "uses": null`, ""},
+		{"a list", `, "uses": ["maple"]`, ""},
+		{"a word", `, "uses": "maple"`, ""},
+		{"some of them no pair", `, "uses": {"cue": "maple,felt=blue", "Felt": "blue", "felt": "", "ball": null, "chalk": ["maple"], "rack": 7, "mark": "Spade", "table": "sand", "abcdefghijklmnopq": "sand", "title": "abcdefghijklmnopqrstuvwxy"}`, "table=sand"},
+	} {
+		t.Run("what they use, "+c.what, func(t *testing.T) {
+			h, _, seen, _ := play(t, posting, "tester", json200(`{"token": "`+aPass+`", "handle": "tester"`+c.uses+`}`))
+			asksOnce(t, seen)
+			want := map[string]string{"TTY1_PLAY": aPass, "TTY1_RELAY": relay}
+			if c.want != "" {
+				want["TTY1_USES"] = c.want
+			}
+			if !maps.Equal(h.Env, want) {
+				t.Errorf("wanted the game handed %v, got %v", want, h.Env)
+			}
+		})
+	}
+
+	t.Run("a handle changed since is the one kept", func(t *testing.T) {
+		_, bar, _, kept := play(t, posting, "tester", json200(`{"token": "`+aPass+`", "handle": "renamed"}`))
+		if want := "Tab leaves the game. | Playing as renamed."; bar != want {
+			t.Errorf("wanted the bar to say %q, got %q", want, bar)
+		}
+		if want := `{"local":{"handle":"renamed"},"session":{},"cookie":""}`; kept != want {
+			t.Errorf("wanted the browser to keep the new handle alone, got %s", kept)
 		}
 	})
 
@@ -240,17 +312,18 @@ func TestAPassInAPage(t *testing.T) {
 		{"signed out, a game that posts", posting, ""},
 		{"with a handle someone else kept, not in a handle's shape, a game that posts", posting, "Tester"},
 	} {
-		t.Run(c.what+" asks the relay nothing", func(t *testing.T) {
+		t.Run(c.what+" asks for no pass", func(t *testing.T) {
 			h, bar, seen, _ := play(t, c.name, c.handle, aPlay)
 			if len(seen) != 0 {
-				t.Errorf("wanted the relay asked nothing, got %+v", seen)
+				t.Errorf("wanted the relay asked for the board and told of the start alone, got %+v too", seen)
 			}
 			guest(t, h, bar, "")
 		})
 	}
 
 	// Beside Play, the page of a game that posts says who it will play as, by the handle /account
-	// keeps, and points a guest to /account; any other page says nothing more. Neither asks the relay.
+	// keeps, and points a guest to /account; any other page says nothing more. Neither asks the relay
+	// for more than the day's board.
 	const asGuest = "Play Playing as a guest. Sign in to keep your scores."
 	for _, c := range []struct{ what, name, handle, want, links string }{
 		{"signed out, a game that posts", posting, "", asGuest, `["/account"]`},
@@ -277,8 +350,8 @@ func TestAPassInAPage(t *testing.T) {
 			if log := p.stop(); strings.Contains(log, "Uncaught") {
 				t.Errorf("/%s: wanted no error from the page's script, got %s", c.name, log)
 			}
-			if len(seen) != 0 {
-				t.Errorf("/%s: wanted the relay asked nothing, got %+v", c.name, seen)
+			if len(seen) != 1 || seen[0].URL != relay+"/v2/board/"+c.name {
+				t.Errorf("/%s: wanted the relay asked for the day's board alone, got %+v", c.name, seen)
 			}
 		})
 	}
@@ -440,6 +513,33 @@ func TestTheAccountPageInABrowser(t *testing.T) {
 			fmt.Sprintf(`POST /v2/login/code {"email":%q,"code":"123457"}`, email), sendCode,
 			`POST /v2/account {"ticket":"`+ticket+`","handle":"tester"}`, "GET /v2/whoami ")
 		keeps(t, "signed in", signedIn)
+	})
+
+	// The word of the link that brought a visitor to a game's page is in this page's address, and goes
+	// with a new account. Anything but one word is not sent.
+	t.Run("a new account says the word of the link", func(t *testing.T) {
+		for query, src := range map[string]string{"?shared": `,"src":"shared"`, "?from=shared": "", "?Shared": "", "?abcdefghijklmnopq": ""} {
+			p.evaluate(`localStorage.clear(), ""`)
+			account, in, seen = "", false, nil
+			p.goTo(t, url+"/account"+query)
+			send(t, email)
+			send(t, "123456")
+			send(t, "tester")
+			wanted(t, "signing up at /account"+query, sendEmail, sendCode, `POST /v2/account {"ticket":"`+ticket+`","handle":"tester"`+src+`}`, "GET /v2/whoami ")
+			keeps(t, "signed up at /account"+query, signedIn)
+		}
+	})
+
+	t.Run("a handle changed since is the one shown and kept", func(t *testing.T) {
+		account = "renamed"
+		p.goTo(t, url+"/account")
+		if !p.until(`document.getElementById("said").textContent === "Signed in as renamed."`) {
+			t.Errorf("wanted the page to say the new handle within 30 seconds, got %q", said())
+		}
+		wanted(t, "a handle changed", "GET /v2/whoami ")
+		keeps(t, "a handle changed", `{"local":{"handle":"renamed"},"session":{},"cookie":""}`)
+		account = "tester"
+		p.evaluate(`localStorage.setItem("handle", "tester"), ""`)
 	})
 
 	t.Run("a reload is still signed in", func(t *testing.T) {

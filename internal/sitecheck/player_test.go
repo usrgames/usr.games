@@ -200,13 +200,15 @@ type asked struct {
 	Headers           map[string]string
 }
 
-// answered is a stand-in's answer: a status, 0 for none, as if the relay could not be reached, and
-// the headers and the body.
+// answered is a stand-in's answer: a status, 0 for none, as if the relay could not be reached, or
+// never, which leaves the request waiting, and the headers and the body.
 type answered struct {
 	Status  int
 	Headers map[string]string
 	Body    string
 }
+
+const never = -1
 
 // open opens url in a headless Chrome 1000 pixels wide, and returns once its page has loaded. It
 // skips the test where there is no Chrome.
@@ -287,6 +289,9 @@ func open(t *testing.T, url string) tab {
 		}
 		a := stub(asked{p.Request.Method, p.Request.URL, p.Request.PostData, p.Request.Headers})
 		held++
+		if a.Status == never {
+			return nil
+		}
 		if a.Status == 0 {
 			return write(held, session, "Fetch.failRequest", map[string]any{"requestId": p.RequestID, "errorReason": "ConnectionRefused"})
 		}
@@ -563,7 +568,7 @@ func TestPlayIsOfferedWhereTheGameFits(t *testing.T) {
 	}
 }
 
-// clicks clicks the button of the bar under a playing game that says words, as a mouse does.
+// clicks clicks the button under a playing game that says words, as a mouse does.
 func (p tab) clicks(t *testing.T, words string) {
 	t.Helper()
 	var at []float64
@@ -571,7 +576,7 @@ func (p tab) clicks(t *testing.T, words string) {
 		b?.scrollIntoView({block: "nearest"});
 		await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 		return JSON.stringify((r => r ? [r.x + r.width / 2, r.y + r.height / 2] : [])(b?.getBoundingClientRect()));
-	})([...document.querySelectorAll(".bar button")].find(b => b.textContent === %q))`, words))), &at); err != nil || len(at) != 2 {
+	})([...document.querySelectorAll(".bar button, .under button")].find(b => b.textContent === %q))`, words))), &at); err != nil || len(at) != 2 {
 		t.Fatalf("wanted a button %q under the game, got %v %v", words, at, err)
 	}
 	for _, kind := range []string{"mousePressed", "mouseReleased"} {

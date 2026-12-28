@@ -44,9 +44,6 @@ func TestTheLiveSite(t *testing.T) {
 	}
 	site := headers(t, "/*")
 	game := strings.Replace(site["Content-Security-Policy"], "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
-	// A game played over the net or whose page posts its runs may also reach the studio's relay, and
-	// so may /account, as _headers says.
-	relayed := reaches(t)
 	policed := func(t *testing.T, url string, res *http.Response, want string) {
 		t.Helper()
 		if got := res.Header.Values("Content-Security-Policy"); len(got) != 1 || got[0] != want {
@@ -78,10 +75,7 @@ func TestTheLiveSite(t *testing.T) {
 			want := site["Content-Security-Policy"]
 			switch {
 			case plays(made):
-				want = game
-				if g := strings.TrimSuffix(name, ".html"); relayed[g] {
-					want = overTheNet(game, g)
-				}
+				want = overTheNet(game, strings.TrimSuffix(name, ".html"))
 			case name == "account.html":
 				want = account(want)
 			}
