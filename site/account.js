@@ -17,6 +17,9 @@
   const label = form.querySelector("label");
   const field = document.getElementById("field");
   const send = form.querySelector("button");
+  // The word of the link a visitor came by, which a game's page passes on in this page's address. It
+  // is counted with a new account, and kept nowhere.
+  const src = /^\?[a-z]{1,16}$/.test(location.search) ? location.search.slice(1) : undefined;
 
   // The hint, held to a handle's shape, as anything in the browser's storage may have been put
   // there by someone else. A browser that keeps nothing shows no one signed in on the games' pages.
@@ -175,7 +178,7 @@
     },
 
     async handle(value) {
-      const r = await call("POST", "account", { ticket, handle: value });
+      const r = await call("POST", "account", { ticket, handle: value, src });
       const handle = r.status === 201 ? handleOf(r.data) : "";
       if (handle) return kept(handle);
       refused(r);

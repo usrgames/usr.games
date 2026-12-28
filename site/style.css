@@ -151,10 +151,17 @@ button.rev:disabled { cursor: progress; }
 /* The game in the whole of the browser's window, its line of buttons under it. Nothing else of the
    page is there, for the keyboard and a screen reader neither, so nothing scrolls. The room round the
    game is its focus ring's. The page's own glass lies over it all. */
-.windowed .skip, .windowed .tube > *, .windowed .side { display: none; }
+.windowed .skip, .windowed .tube > *, .windowed .side, .windowed .under { display: none; }
 .windowed .tube > .page { display: grid; position: fixed; inset: 0; margin: 0; padding: 5px; gap: 5px; grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; background: var(--glass); }
 .windowed .game { justify-self: stretch; display: grid; place-content: center; }
 .windowed .bar { line-height: 1; }
+/* Under the game, what it gives to copy and the day's board. Beside a game that does not play, the
+   page's words take the whole of their column, so that the board follows the screen at once. */
+.under { display: flex; flex-direction: column; gap: 22px; }
+.under > :empty { display: none; }
+.words { margin-bottom: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.board { max-width: 44ch; margin: 0; padding: 0; list-style: none; }
+.board li { display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 0 2ch; }
 
 /* The account page's one form, a label, a field and a button on a line, and the buttons of a
    player signed in. account.js shows one or the other; a display rule would undo the hidden
@@ -173,6 +180,12 @@ ul.cols { padding: 0; margin-bottom: 0; list-style: none; }
 .cols a:hover { text-decoration: underline; }
 .page { margin-top: 30px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3.4vw, 44px); align-items: start; }
 .page .att { padding: 20px 22px 22px; }
+@media (min-width: 821px) {
+  .page { grid-template-rows: auto 1fr; }
+  .page > .side { grid-area: 1 / 2 / span 2; }
+  .page.playing { grid-template-rows: none; }
+  .page.playing > .side { grid-area: auto; }
+}
 .side, .doc { display: flex; flex-direction: column; gap: 22px; }
 .doc article { display: flex; flex-direction: column; gap: 8px; }
 .doc section p + p { margin-top: 8px; }
@@ -219,6 +232,9 @@ h2 a { text-decoration-thickness: 1px; }
 @media print { body::after, .screen::after { display: none; } .game:fullscreen::after { display: none; } }
 @media (max-width: 820px) {
   .page { grid-template-columns: minmax(0, 1fr); }
+  /* On a phone the board comes after the words that say what the game is. */
+  .page > .under { order: 1; }
+  .page.playing > .under { order: 0; }
   /* Here the faced screen's words sit under it, in its ring, so a face moves the rows below. A
      tap faces nothing; only the keys and a mouse do. */
   .cell.on { transform: none; }

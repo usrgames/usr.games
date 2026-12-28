@@ -370,9 +370,9 @@ const headersAround = `# What a browser may load on usr.games: this site's own f
 
 # A game's page plays the game, and a browser compiles the game's WebAssembly only where the
 # policy says 'wasm-unsafe-eval'. Each page that plays takes the policy above off and sets it again
-# with that one word more, and a game played over the net, or whose page posts its runs for a
-# player signed in on the site, may also reach the studio's relay, which answers pages of usr.games
-# alone: by https, and by wss where its page holds a room open as a socket. Its scripts are still
+# with that one word more, and may also reach the studio's relay, for the day's board, a match over
+# the net and what a player signed in on the site posts. The relay answers pages of usr.games
+# alone: by https, and by wss where a page holds a room open as a socket. A page's scripts are still
 # this site's alone. A test holds every page that plays to this, and no other page.
 %s
 # A game's build and glonk's player are kept at addresses that carry their version, so a browser
@@ -400,8 +400,8 @@ https://:preview.:account.workers.dev/*
 
 // headers returns site/_headers, which Cloudflare sends with every answer: a rule for the account
 // page, and for the page of each row that plays, in the order of games.json, giving the policy with
-// 'wasm-unsafe-eval', and the relay for a row played over the net or whose page posts its runs. So
-// a new row's page plays with no hand edit here.
+// 'wasm-unsafe-eval' and the relay, which each asks for the day's board and tells of a play. So a
+// new row's page plays with no hand edit here.
 func headers(rows []games.Game, play map[string]string) string {
 	game := strings.Replace(policy, "script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ", 1)
 	var b strings.Builder
@@ -409,15 +409,12 @@ func headers(rows []games.Game, play map[string]string) string {
 		if play[g.Name] == "" {
 			continue
 		}
-		p := game
-		if strings.Contains(g.Players, "net") || g.Posts {
-			reach := relay
-			// rustwake's page holds its co-op room open as a socket, which a policy names apart.
-			if g.Name == "rustwake" {
-				reach += " wss://relay.usr.games"
-			}
-			p = strings.Replace(p, "connect-src 'self'", "connect-src 'self' "+reach, 1)
+		reach := relay
+		// rustwake's page holds its co-op room open as a socket, which a policy names apart.
+		if g.Name == "rustwake" {
+			reach += " wss://relay.usr.games"
 		}
+		p := strings.Replace(game, "connect-src 'self'", "connect-src 'self' "+reach, 1)
 		fmt.Fprintf(&b, "/%s\n  ! Content-Security-Policy\n  Content-Security-Policy: %s\n", g.Name, p)
 	}
 	account := strings.Replace(policy, "connect-src 'self'", "connect-src 'self' "+relay, 1)

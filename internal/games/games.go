@@ -39,8 +39,7 @@ type Game struct {
 	// one. The wall shows it as the game's tag, and the arcade's page names each game by it.
 	Keeps string `json:"keeps,omitempty"`
 	// Posts says the game's page may post its runs to its board for a player signed in on the
-	// site: play.js asks the relay for a pass and hands it to the game, and the page may reach the
-	// relay. A row without it plays as a guest in its page, a new row among them, until a release
+	// site: play.js asks the relay for a pass and hands it to the game. A row without it plays as a guest in its page, a new row among them, until a release
 	// of it is known to post from a page.
 	Posts bool `json:"posts,omitempty"`
 }
