@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -294,6 +295,135 @@ func TestTheWallInABrowser(t *testing.T) {
 		p.press("ArrowDown", 40)
 		if got := p.state(t); got != (state{n - 1, n - 1}) {
 			t.Errorf("%d screens two columns wide, after the down arrow from screen %d, wanted the last, screen %d, lit and focused, got %+v", n, n-2, n-1, got)
+		}
+	})
+
+	if log := p.stop(); strings.Contains(log, "Uncaught") {
+		t.Errorf("wanted no error from the page's script, got %s", log)
+	}
+}
+
+// The word of the link a visitor came by, as hn in /?hn, goes from the front page to a game's page
+// and to /account, by every way the wall opens one, with #play kept, and with the wall not whole. The
+// game's page then counts its start with it. A query that is no such word changes no link, nor does
+// none. The favourites stay the games' names. In a headless Chrome, with a stand-in for the relay; it
+// skips itself where there is no Chrome, and CI runs it by name and fails it if it skipped.
+func TestTheFrontPageCarriesTheWordOfALink(t *testing.T) {
+	var az []string
+	for _, g := range games.ByName(games.Rows(list(t))) {
+		az = append(az, g.Name)
+	}
+	// The links of the page as it is served, and those that carry ?hn.
+	plain, carried := []string{}, []string{}
+	for _, m := range regexp.MustCompile(`<a [^>]*href="([^"]+)"`).FindAllStringSubmatch(read(t, "site", "index.html"), -1) {
+		to, hash, _ := strings.Cut(m[1], "#")
+		plain = append(plain, m[1])
+		if to == "/account" || slices.Contains(az, strings.TrimPrefix(to, "/")) {
+			to += "?hn"
+		}
+		if hash != "" {
+			to += "#" + hash
+		}
+		carried = append(carried, to)
+	}
+	slices.Sort(plain)
+	slices.Sort(carried)
+	if n := strings.Count(strings.Join(carried, " "), "?hn"); n != 2*len(az)+1 {
+		t.Fatalf("wanted a screen and a Play for each of %d games, and /account, to carry the word, got %d links", len(az), n)
+	}
+
+	p := wall(t)
+	p.size(t, 1280, 800)
+	url := p.evaluate(`location.origin`)
+	a := asksOf(p)
+	p.call("Page.enable", nil, &struct{}{})
+	p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": keepWhatIsHanded}, &struct{}{})
+	links := func() []string {
+		return p.texts(t, `[...document.querySelectorAll("a")].map((a) => a.getAttribute("href").replace(location.origin, "")).sort()`)
+	}
+	for _, query := range []string{"", "?", "?a=b", "?hn=", "?hn&b", "?HN", "?hn2", "?abcdefghijklmnopq", "?%68n"} {
+		p.goTo(t, url+"/plan")
+		p.goTo(t, url+"/"+query)
+		if got := links(); !slices.Equal(got, plain) {
+			t.Errorf("/%s: wanted every link as it was, %q, got %q", query, plain, got)
+		}
+	}
+	p.goTo(t, url+"/?hn")
+	if got := links(); !slices.Equal(got, carried) {
+		t.Errorf("/?hn: wanted the links %q, got %q", carried, got)
+	}
+	if p.goTo(t, url+"/?abcdefghijklmnop"); !strings.HasSuffix(p.texts(t, `[document.querySelector(".wall .row").href]`)[0], "?abcdefghijklmnop#play") {
+		t.Error("/?abcdefghijklmnop: wanted a word of 16 letters carried")
+	}
+
+	click := func(x, y float64) {
+		p.point(x-1, y)
+		p.point(x, y)
+		for _, kind := range []string{"mousePressed", "mouseReleased"} {
+			p.call("Input.dispatchMouseEvent", map[string]any{"type": kind, "x": x, "y": y, "button": "left", "clickCount": 1}, &struct{}{})
+		}
+	}
+	enter := func() {
+		p.call("Input.dispatchKeyEvent", map[string]any{"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13, "text": "\r"}, &struct{}{})
+	}
+	for _, c := range []struct {
+		by    string
+		game  int
+		opens func()
+	}{
+		{"the mouse, on a screen", 3, func() { click(p.middle(t, 3)) }},
+		{"the keyboard, on a screen", 2, func() { p.face(t, 2); enter() }},
+		{"the keyboard, with nothing focused", 0, enter},
+		{"its Play", 0, func() {
+			var at [2]float64
+			if err := json.Unmarshal([]byte(p.evaluate(`JSON.stringify((b => (b.scrollIntoView({block: "center"}), (r => [r.x + r.width / 2, r.y + r.height / 2])(b.getBoundingClientRect())))(document.querySelector(".wall .cell.on .att .rev")))`)), &at); err != nil {
+				t.Fatal(err)
+			}
+			click(at[0], at[1])
+		}},
+	} {
+		t.Run("a game opened by "+c.by, func(t *testing.T) {
+			p.goTo(t, url+"/plan")
+			p.goTo(t, url+"/?hn")
+			a.asks(t, p, 0)
+			c.opens()
+			at := "/" + az[c.game]
+			if !p.until(`location.pathname === "` + at + `" && document.readyState === "complete"`) {
+				t.Fatalf("wanted %s opened, got %s", at, p.evaluate(`location.href`))
+			}
+			if got := p.evaluate(`location.search`); got != "?hn" {
+				t.Errorf("wanted %s?hn opened, got %s", at, p.evaluate(`location.href`))
+			}
+			if got, want := a.asks(t, p, 2), []string{"GET /v2/board" + at, counted(az[c.game], "start", "hn")}; !slices.Equal(got, want) {
+				t.Errorf("wanted the game started there, and the arcade asked %q, got %q", want, got)
+			}
+		})
+	}
+
+	t.Run("the favourites are the games' names", func(t *testing.T) {
+		p.goTo(t, url+"/?hn")
+		p.face(t, 4)
+		p.press("f", 70)
+		if got, want := p.evaluate(`localStorage.getItem("favourites")`), `["`+az[4]+`"]`; got != want {
+			t.Errorf("wanted %s kept, got %s", want, got)
+		}
+		p.again(t)
+		if got, want := p.order(t), first(az, az[4]); !slices.Equal(got, want) {
+			t.Errorf("at the next visit, wanted it first, %q, got %q", want, got)
+		}
+		if got := links(); !slices.Equal(got, carried) {
+			t.Errorf("at the next visit, wanted the links %q, got %q", carried, got)
+		}
+	})
+
+	t.Run("the wall is not whole", func(t *testing.T) {
+		p.call("Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": `document.addEventListener("readystatechange", () => document.querySelector(".faced")?.replaceChildren(), {once: true});`}, &struct{}{})
+		p.goTo(t, url+"/?hn")
+		if got := p.evaluate(`String(document.querySelectorAll(".att").length) + " " + !!document.querySelector(".floor.tile")`); got != "0 false" {
+			t.Fatalf("wanted no words, and so no menu, got %s", got)
+		}
+		if got, want := p.texts(t, `[...document.querySelectorAll('.wall a, a[href*="/account"]')].map((a) => a.search)`), slices.Repeat([]string{"?hn"}, len(az)+1); !slices.Equal(got, want) {
+			t.Errorf("wanted the word on every screen and on /account, %q, got %q", want, got)
 		}
 	})
 

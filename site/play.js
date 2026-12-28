@@ -53,8 +53,9 @@
     typeof WebAssembly === "object" && "DecompressionStream" in window &&
     matchMedia("(any-pointer: fine)").matches && column() >= cols * narrowest * 0.5 && hasWebGL();
 
-  // The word of the link a visitor came by, as shared in ?shared, sent with what is counted. The
-  // page's links to /account carry it on, where it is sent with a new account.
+  // The word of the link a visitor came by, as shared in ?shared, to this page or to the front page,
+  // which hands it on. It is sent with what is counted, and the page's links to /account carry it to
+  // where it is sent with a new account.
   const src = /^\?[a-z]{1,16}$/.test(location.search) ? location.search.slice(1) : "";
   const account = "/account" + (src && "?" + src);
   for (const a of document.querySelectorAll('a[href="/account"]')) a.href = account;

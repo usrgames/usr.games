@@ -254,13 +254,13 @@ func TestPagesAreSelfContainedAndPlain(t *testing.T) {
 
 // A page runs at most one script of the site's, and one more, os.js, where it holds the line that
 // installs tty1 for the visitor's own system. Nothing is written inside a page, so that what runs
-// is a file anyone can read: floor.js on the front page, which asks no one for anything; play.js on a page that plays its game, which loads the game and glonk's player from
-// this site alone, when asked, asks the relay for the day's board and tells it of a play, and for a
-// game whose page posts its runs asks it for a pass; and account.js on /account, which signs a player
-// in at the relay. Those two ask the relay alone,
-// write text and never markup, leave the session's cookie to the browser, log nothing, and keep
-// the handle, and nothing else, in the browser's storage. None of them writes a style into the
-// page, which the policy's style-src 'self' would refuse.
+// is a file anyone can read: floor.js on the front page, which asks no one for anything; play.js on
+// a page that plays its game, which loads the game and glonk's player from this site alone, when
+// asked, asks the relay for the day's board and tells it of a play, and for a game whose page posts
+// its runs asks it for a pass; and account.js on /account, which signs a player in at the relay.
+// Those two ask the relay alone, write text and never markup, leave the session's cookie to the
+// browser, log nothing, and keep the handle, and nothing else, in the browser's storage. None of
+// them writes a style into the page, which the policy's style-src 'self' would refuse.
 func TestTheScriptsAreTheListingAndPlay(t *testing.T) {
 	for _, name := range pages {
 		page := read(t, "site", name)

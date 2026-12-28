@@ -36,19 +36,20 @@ jobs:
       - run: make check
       # A page that plays, in Chrome, under its policy, its game in the window, Play offered where its
       # game fits, and a game in and out of full screen and of a filled window; the front page's wall
-      # at every width, by keys and by pointer, with its favourites; and the pass a page hands its
-      # game, the day's board, what a game gives to copy, an invite, and /account, each with a stand-in
-      # for the relay; and the line that installs tty1 for the
-      # visitor's own system. The tests skip themselves where there is no Chrome, so here they are run by name and have to have passed.
+      # at every width, by keys and by pointer, with its favourites and the word of a visitor's link;
+      # and the pass a page hands its game, the day's board, what a game gives to copy, an invite, and
+      # /account, each with a stand-in for the relay; and the line that installs tty1 for the visitor's
+      # own system. The tests skip themselves where there is no Chrome, so here they are run by name and have to have passed.
       - name: a page that plays breaks no policy, fits where it is offered and fills the screen, the wall works, and so does signing in
         run: |
-          go test ./internal/sitecheck -run '^(TestAPageThatPlaysBreaksNoPolicy|TestAGameStartsInTheWindow|TestPlayIsOfferedWhereTheGameFits|TestFullScreenInAPage|TestAGameFillsTheWindow|TestTheWallInABrowser|TestFavouritesOnTheWallInABrowser|TestAPassInAPage|TestTheDaysBoardInAPage|TestWhatAGameGivesToCopy|TestTheWordALinkCarries|TestAnInviteInAPage|TestAnInviteIsJoinedOnce|TestTheAccountPageInABrowser|TestAVisitorSeesTheirSystemsLineInABrowser)$' -count=1 -v | tee chrome.txt
+          go test ./internal/sitecheck -run '^(TestAPageThatPlaysBreaksNoPolicy|TestAGameStartsInTheWindow|TestPlayIsOfferedWhereTheGameFits|TestFullScreenInAPage|TestAGameFillsTheWindow|TestTheWallInABrowser|TestTheFrontPageCarriesTheWordOfALink|TestFavouritesOnTheWallInABrowser|TestAPassInAPage|TestTheDaysBoardInAPage|TestWhatAGameGivesToCopy|TestTheWordALinkCarries|TestAnInviteInAPage|TestAnInviteIsJoinedOnce|TestTheAccountPageInABrowser|TestAVisitorSeesTheirSystemsLineInABrowser)$' -count=1 -v | tee chrome.txt
           grep -- '--- PASS: TestAPageThatPlaysBreaksNoPolicy ' chrome.txt
           grep -- '--- PASS: TestAGameStartsInTheWindow ' chrome.txt
           grep -- '--- PASS: TestPlayIsOfferedWhereTheGameFits ' chrome.txt
           grep -- '--- PASS: TestFullScreenInAPage ' chrome.txt
           grep -- '--- PASS: TestAGameFillsTheWindow ' chrome.txt
           grep -- '--- PASS: TestTheWallInABrowser ' chrome.txt
+          grep -- '--- PASS: TestTheFrontPageCarriesTheWordOfALink ' chrome.txt
           grep -- '--- PASS: TestFavouritesOnTheWallInABrowser ' chrome.txt
           grep -- '--- PASS: TestAPassInAPage ' chrome.txt
           grep -- '--- PASS: TestTheDaysBoardInAPage ' chrome.txt
