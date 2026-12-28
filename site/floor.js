@@ -5,6 +5,13 @@
 "use strict";
 
 (() => {
+  // The word of the link a visitor came by, as hn in /?hn, goes on to the games' pages and to
+  // /account, whose scripts read it, by the wall or without it. This page keeps and sends nothing
+  // of it.
+  if (/^\?[a-z]{1,16}$/.test(location.search)) {
+    for (const a of document.querySelectorAll('.wall a, .faced a, a[href="/account"]')) a.search = location.search;
+  }
+
   const all = [...document.querySelectorAll(".wall .row")];
   const said = [...document.querySelectorAll(".faced .att")];
   if (!all.length || all.length !== said.length) return;
