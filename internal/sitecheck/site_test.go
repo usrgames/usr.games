@@ -1055,6 +1055,10 @@ func TestNothingTheSiteWritesNamesTheRound(t *testing.T) {
 		if err != nil {
 			return err
 		}
+		// The privacy page's "the round's number" is an ordinary round of any game (arcade#153).
+		if rel == "privacy.html" {
+			data = bytes.Replace(data, []byte("the round's number"), nil, 1)
+		}
 		for _, m := range round.FindAll(data, -1) {
 			t.Errorf("site/%s: wanted the round named nowhere, found %q", rel, m)
 		}
